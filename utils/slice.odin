@@ -14,7 +14,8 @@ get_slice_with_unique_elements :: proc(arr: []$T, allocator := context.allocator
 	seen := make(map[T]struct{}, len(arr), allocator)
 	defer delete(seen)
 
-	unique: [dynamic]T
+	unique := make([dynamic]T, 0, len(arr), allocator)
+	defer delete(unique)
 	for value in arr {
 		if _, exists := seen[value]; exists {
 			continue
@@ -25,7 +26,6 @@ get_slice_with_unique_elements :: proc(arr: []$T, allocator := context.allocator
 
 	out := make([]T, len(unique), allocator)
 	copy(out, unique[:])
-	delete(unique)
 	return out
 }
 

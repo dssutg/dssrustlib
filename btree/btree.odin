@@ -225,7 +225,10 @@ free_list_new_node :: proc(f: ^Free_List($T)) -> ^Node(T) {
 	defer sync.unlock(&f.mu)
 	index := len(f.freelist) - 1
 	if index < 0 {
-		return new(Node(T), f.allocator)
+		n := new(Node(T), f.allocator)
+		n.items.allocator = f.allocator
+		n.children.allocator = f.allocator
+		return n
 	}
 	n := f.freelist[index]
 	f.freelist[index] = nil
@@ -347,8 +350,8 @@ node_mutable_for :: proc(n: ^Node($T), cow: ^Copy_On_Write_Context(T)) -> ^Node(
 		return n
 	}
 	out := copy_on_write_new_node(cow)
-	slice_copy_cap(&out.items, n.items)
-	slice_copy_cap(&out.children, n.children)
+	slice_copy_cap(&out.items, n.items, cow.freelist.allocator)
+	slice_copy_cap(&out.children, n.children, cow.freelist.allocator)
 	for c in out.children {
 		node_ref(c)
 	}

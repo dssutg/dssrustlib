@@ -227,7 +227,7 @@ print_standard_month_calendar :: proc(w: io.Writer, month: datetime.Month, year:
 	// Print space to center header 1.
 	pad := strings.repeat(" ", (len(header2) - header1_len) / 2, allocator)
 	fmt.wprint(w, pad)
-	delete(pad)
+	delete(pad, allocator)
 
 	// Print header 1.
 	fmt.wprintf(w, "%s %d\n", Month_Names[int(month) - 1], year)
@@ -242,7 +242,7 @@ print_standard_month_calendar :: proc(w: io.Writer, month: datetime.Month, year:
 	// Print space to skip previous month's weekdays.
 	pad2 := strings.repeat(" ", start_day * 3, allocator)
 	fmt.wprint(w, pad2)
-	delete(pad2)
+	delete(pad2, allocator)
 
 	// Print the calendar.
 	col := start_day

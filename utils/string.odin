@@ -17,7 +17,7 @@ capitalize_string :: proc(s: string, allocator := context.allocator) -> string {
 
 	// Convert string to a slice of runes to properly handle Unicode characters.
 	runes := utf8.string_to_runes(s, allocator)
-	defer delete(runes)
+	defer delete(runes, allocator)
 
 	// Convert the first rune to uppercase.
 	runes[0] = unicode.to_upper(runes[0])
@@ -35,7 +35,7 @@ uncapitalize_string :: proc(s: string, allocator := context.allocator) -> string
 
 	// Convert string to a slice of runes to properly handle Unicode characters.
 	runes := utf8.string_to_runes(s, allocator)
-	defer delete(runes)
+	defer delete(runes, allocator)
 
 	// Convert the first rune to lowercase.
 	runes[0] = unicode.to_lower(runes[0])

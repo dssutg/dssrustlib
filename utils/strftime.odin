@@ -7,14 +7,30 @@ import "core:time"
 import "core:time/datetime"
 
 // Month_Names are the full names of the months (January, February, ...).
-Month_Names := [12]string{
-	"January", "February", "March", "April", "May", "June",
-	"July", "August", "September", "October", "November", "December",
+Month_Names := [12]string {
+	"January",
+	"February",
+	"March",
+	"April",
+	"May",
+	"June",
+	"July",
+	"August",
+	"September",
+	"October",
+	"November",
+	"December",
 }
 
 // Weekday_Names are the full names of the weekdays (Sunday, Monday, ...).
-Weekday_Names := [7]string{
-	"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
+Weekday_Names := [7]string {
+	"Sunday",
+	"Monday",
+	"Tuesday",
+	"Wednesday",
+	"Thursday",
+	"Friday",
+	"Saturday",
 }
 
 // Timezone describes a fixed time zone used by strftime.
@@ -23,7 +39,7 @@ Weekday_Names := [7]string{
 // and offset have to be supplied explicitly. A zero value denotes UTC.
 Timezone :: struct {
 	name:   string, // alphabetic abbreviation (e.g., "EDT") emitted by %Z
-	offset: i32,    // offset east of UTC in seconds (e.g., -4 * 60 * 60 for EDT)
+	offset: i32, // offset east of UTC in seconds (e.g., -4 * 60 * 60 for EDT)
 }
 
 // strftime is a convenient wrapper around [append_strftime].
@@ -32,9 +48,21 @@ Timezone :: struct {
 // tz is used to format the %Z and %z specifiers (defaults to UTC).
 // The returned string is allocated with allocator, so the caller is
 // responsible for deleting it with `delete`.
-strftime :: proc(format: string, t: time.Time, tz: Timezone = {}, allocator := context.allocator) -> string {
+strftime :: proc(
+	format: string,
+	t: Maybe(time.Time) = nil,
+	tz: Timezone = {},
+	allocator := context.allocator,
+) -> string {
+	time_val: time.Time
+	if val, ok := t.?; ok {
+		time_val = val
+	} else {
+		time_val = time.now()
+	}
+
 	dyn := make([dynamic]u8, 0, len(format) * 2, allocator)
-	_strftime_append(&dyn, format, t, tz)
+	_strftime_append(&dyn, format, time_val, tz)
 	s := strings.clone(string(dyn[:]), allocator)
 	delete(dyn)
 	return s
@@ -53,7 +81,13 @@ strftime :: proc(format: string, t: time.Time, tz: Timezone = {}, allocator := c
 //
 // NOTE: The returned slice is freshly allocated with allocator, so the caller
 // is responsible for deleting it with `delete`.
-append_strftime :: proc(b: []byte, format: string, t: time.Time, tz: Timezone = {}, allocator := context.allocator) -> []byte {
+append_strftime :: proc(
+	b: []byte,
+	format: string,
+	t: time.Time,
+	tz: Timezone = {},
+	allocator := context.allocator,
+) -> []byte {
 	dyn := make([dynamic]u8, len(b), len(b) + len(format) * 2 + 8, allocator)
 	copy(dyn[:], b)
 	_strftime_append(&dyn, format, t, tz)
@@ -68,14 +102,15 @@ append_strftime :: proc(b: []byte, format: string, t: time.Time, tz: Timezone = 
 _strftime_append :: proc(dyn: ^[dynamic]u8, format: string, t: time.Time, tz: Timezone) {
 	// Convert the time to its components once.
 	dt, _ := time.time_to_datetime(t)
-	year   := int(dt.year)
-	month  := int(dt.month)
-	day    := int(dt.day)
-	hour   := int(dt.hour)
+	year := int(dt.year)
+	month := int(dt.month)
+	day := int(dt.day)
+	hour := int(dt.hour)
 	minute := int(dt.minute)
 	second := int(dt.second)
 	ord, _ := datetime.components_to_ordinal(year, month, day)
 	weekday := int(datetime.day_of_week(ord))
+	millisecond := int(dt.nano / 1000_000)
 	yday := year_day_components(year, month, day)
 
 	// f is the remaining format string.
@@ -99,14 +134,14 @@ _strftime_append :: proc(dyn: ^[dynamic]u8, format: string, t: time.Time, tz: Ti
 		append(dyn, f[:i])
 
 		// Skip everything up to percent (inclusive).
-		f = f[i+1:]
+		f = f[i + 1:]
 
 		// Dispatch the padding specifier.
 		read_pad_byte := f[0]
 		pad_byte := read_pad_byte
 		custom_pad := pad_byte == '0' || pad_byte == '-' || pad_byte == '_'
 		if custom_pad {
-			if len(f) == 1 { // if nothing after padding
+			if len(f) == 1 { 	// if nothing after padding
 				append(dyn, '%', read_pad_byte) // append as-is
 				break
 			}
@@ -117,14 +152,16 @@ _strftime_append :: proc(dyn: ^[dynamic]u8, format: string, t: time.Time, tz: Ti
 
 		// Dispatch the f specifier.
 		switch f[0] {
-		case 'F': // full date; like %+4Y-%m-%d
+		case 'F':
+			// full date; like %+4Y-%m-%d
 			m1 := u8(month / 10) + '0'
 			m2 := u8(month % 10) + '0'
 			d1 := u8(day / 10) + '0'
 			d2 := u8(day % 10) + '0'
 			strftime_append_pad_int4(dyn, year, '0')
 			append(dyn, '-', m1, m2, '-', d1, d2)
-		case 'D', 'x': // date; same as %m/%d/%y
+		case 'D', 'x':
+			// date; same as %m/%d/%y
 			// %x is locale's date representation (e.g., 12/31/99)
 			// but we make it the same as %D.
 			y1 := u8(year / 10 % 10) + '0'
@@ -134,7 +171,8 @@ _strftime_append :: proc(dyn: ^[dynamic]u8, format: string, t: time.Time, tz: Ti
 			d1 := u8(day / 10) + '0'
 			d2 := u8(day % 10) + '0'
 			append(dyn, m1, m2, '/', d1, d2, '/', y1, y2)
-		case 'T', 'X': // time; same as %H:%M:%S
+		case 'T', 'X':
+			// time; same as %H:%M:%S
 			// %X is locale's time representation (e.g., 23:13:48)
 			// but we make it the same as %T.
 			h1 := u8(hour / 10) + '0'
@@ -144,13 +182,15 @@ _strftime_append :: proc(dyn: ^[dynamic]u8, format: string, t: time.Time, tz: Ti
 			s1 := u8(second / 10) + '0'
 			s2 := u8(second % 10) + '0'
 			append(dyn, h1, h2, ':', m1, m2, ':', s1, s2)
-		case 'R': // 24-hour hour and minute; same as %H:%M
+		case 'R':
+			// 24-hour hour and minute; same as %H:%M
 			h1 := u8(hour / 10) + '0'
 			h2 := u8(hour % 10) + '0'
 			m1 := u8(minute / 10) + '0'
 			m2 := u8(minute % 10) + '0'
 			append(dyn, h1, h2, ':', m1, m2)
-		case 'r': // locale's 12-hour clock time (e.g., 11:11:04 PM)
+		case 'r':
+			// locale's 12-hour clock time (e.g., 11:11:04 PM)
 			h := hour
 			p := u8('a')
 			if h >= 12 {
@@ -167,7 +207,8 @@ _strftime_append :: proc(dyn: ^[dynamic]u8, format: string, t: time.Time, tz: Ti
 			s1 := u8(second / 10) + '0'
 			s2 := u8(second % 10) + '0'
 			append(dyn, h1, h2, ':', m1, m2, ':', s1, s2, ' ', p, 'm')
-		case 'c': // locale's date and time (e.g., Thu Mar  3 23:05:25 2005)
+		case 'c':
+			// locale's date and time (e.g., Thu Mar  3 23:05:25 2005)
 			append(dyn, Weekday_Names[weekday][:3])
 			append(dyn, ' ')
 			append(dyn, Month_Names[month - 1][:3])
@@ -187,7 +228,8 @@ _strftime_append :: proc(dyn: ^[dynamic]u8, format: string, t: time.Time, tz: Ti
 			s2 := u8(second % 10) + '0'
 			append(dyn, h1, h2, ':', m1, m2, ':', s1, s2, ' ')
 			strftime_append_pad_int4(dyn, year, '0')
-		case 'k': // hour, space padded (0..23); same as %_H
+		case 'k':
+			// hour, space padded (0..23); same as %_H
 			h2 := u8(hour % 10) + '0'
 			if hour >= 10 {
 				h1 := u8(hour / 10) + '0'
@@ -195,7 +237,8 @@ _strftime_append :: proc(dyn: ^[dynamic]u8, format: string, t: time.Time, tz: Ti
 			} else {
 				append(dyn, ' ', h2)
 			}
-		case 'l': // hour, space padded (1..12); same as %_I
+		case 'l':
+			// hour, space padded (1..12); same as %_I
 			h := hour
 			if h >= 12 {
 				h -= 12
@@ -210,7 +253,8 @@ _strftime_append :: proc(dyn: ^[dynamic]u8, format: string, t: time.Time, tz: Ti
 			} else {
 				append(dyn, ' ', h2)
 			}
-		case 'e': // day of month, space padded; same as %_d
+		case 'e':
+			// day of month, space padded; same as %_d
 			d2 := u8(day % 10) + '0'
 			if day >= 10 {
 				d1 := u8(day / 10) + '0'
@@ -218,48 +262,65 @@ _strftime_append :: proc(dyn: ^[dynamic]u8, format: string, t: time.Time, tz: Ti
 			} else {
 				append(dyn, ' ', d2)
 			}
-		case 'H': // hour (00..23)
+		case 'H':
+			// hour (00..23)
 			strftime_append_pad_int2(dyn, hour, pad_byte)
-		case 'M': // minute (00..59)
+		case 'M':
+			// minute (00..59)
 			strftime_append_pad_int2(dyn, minute, pad_byte)
-		case 'S': // second (00..60)
+		case 'S':
+			// second (00..60)
 			strftime_append_pad_int2(dyn, second, pad_byte)
-		case 'Y': // year
+		case 'Y':
+			// year
 			strftime_append_pad_int4(dyn, year, pad_byte)
-		case 'G': // year of ISO week number (see %V); normally useful only with %V
+		case 'G':
+			// year of ISO week number (see %V); normally useful only with %V
 			strftime_append_pad_int4(dyn, year, pad_byte)
-		case 'y': // last two digits of year (00..99)
+		case 'y':
+			// last two digits of year (00..99)
 			strftime_append_pad_int2(dyn, year % 100, pad_byte)
-		case 'g': // last two digits of year of ISO week number (see %G)
+		case 'g':
+			// last two digits of year of ISO week number (see %G)
 			strftime_append_pad_int2(dyn, (year % 100 + 100) % 100, pad_byte)
-		case 'C': // century; like %Y, except omit last two digits (e.g., 20)
+		case 'C':
+			// century; like %Y, except omit last two digits (e.g., 20)
 			strftime_append_pad_int2(dyn, year / 100, pad_byte)
-		case 'q': // quarter of year (1..4)
+		case 'q':
+			// quarter of year (1..4)
 			append(dyn, u8((month - 1) / 3 + 1) + '0')
-		case 'd': // day of month (e.g., 01)
+		case 'd':
+			// day of month (e.g., 01)
 			strftime_append_pad_int2(dyn, day, pad_byte)
-		case 'j': // day of year (001..366)
+		case 'j':
+			// day of year (001..366)
 			strftime_append_pad_int3(dyn, yday, pad_byte)
-		case 'm': // month (01..12)
+		case 'm':
+			// month (01..12)
 			strftime_append_pad_int2(dyn, month, pad_byte)
-		case 'w': // day of week (0..6); 0 is Sunday
+		case 'w':
+			// day of week (0..6); 0 is Sunday
 			append(dyn, u8(weekday) + '0')
-		case 'V': // ISO week number, with Monday as first day of week (01..53)
+		case 'V':
+			// ISO week number, with Monday as first day of week (01..53)
 			_, week := iso_week_components(year, month, day)
 			strftime_append_pad_int2(dyn, week, pad_byte)
-		case 'U': // week number of year, with Sunday as first day of week (00..53)
+		case 'U':
+			// week number of year, with Sunday as first day of week (00..53)
 			jan1_ord, _ := datetime.components_to_ordinal(year, 1, 1)
 			jan1 := int(datetime.day_of_week(jan1_ord))
 			first_sun_off := (7 - jan1) % 7
 			week := (yday - 1 - first_sun_off + 7) / 7
 			strftime_append_pad_int2(dyn, week, pad_byte)
-		case 'W': // week number of year, with Monday as first day of week (00..53)
+		case 'W':
+			// week number of year, with Monday as first day of week (00..53)
 			jan1_ord, _ := datetime.components_to_ordinal(year, 1, 1)
 			jan1 := int(datetime.day_of_week(jan1_ord))
 			first_mon_off := (7 - ((jan1 + 6) % 7)) % 7
 			week := (yday - 1 - first_mon_off + 7) / 7
 			strftime_append_pad_int2(dyn, week, pad_byte)
-		case 'I': // hour (01..12)
+		case 'I':
+			// hour (01..12)
 			h := hour
 			if h >= 12 {
 				h -= 12
@@ -268,45 +329,60 @@ _strftime_append :: proc(dyn: ^[dynamic]u8, format: string, t: time.Time, tz: Ti
 				h = 12
 			}
 			strftime_append_pad_int2(dyn, h, pad_byte)
-		case 'P': // like %p, but lower case
+		case 'P':
+			// like %p, but lower case
 			if hour >= 12 {
 				append(dyn, 'p', 'm')
 			} else {
 				append(dyn, 'a', 'm')
 			}
-		case 'p': // locale's equivalent of either AM or PM; blank if not known
+		case 'p':
+			// locale's equivalent of either AM or PM; blank if not known
 			if hour >= 12 {
 				append(dyn, 'P', 'M')
 			} else {
 				append(dyn, 'A', 'M')
 			}
-		case 's': // seconds since the Epoch (1970-01-01 00:00 UTC)
+		case 's':
+			// seconds since the Epoch (1970-01-01 00:00 UTC)
 			buf: [32]u8
 			s := strconv.write_int(buf[:], time.time_to_unix(t), 10)
 			append(dyn, s)
-		case 'N': // nanoseconds (000000000..999999999)
-			buf: [32]u8
-			s := strconv.write_int(buf[:], time.time_to_unix_nano(t), 10)
+		case 'N':
+			// nanoseconds (000000000..999999999)
+			buf: [9]u8
+			s := strconv.write_int(buf[:], i64(dt.nano), 10)
 			append(dyn, s)
-		case 'u': // day of week (1..7); 1 is Monday
+		case '.':
+			// milliseconds (000..999)
+			strftime_append_pad_int3(dyn, int(dt.nano / 1_000_000), pad_byte)
+		case 'u':
+			// day of week (1..7); 1 is Monday
 			wday := weekday
 			if wday == 0 {
 				wday = 7
 			}
 			append(dyn, u8(wday) + '0')
-		case 'A': // locale's full weekday name (e.g., Sunday)
+		case 'A':
+			// locale's full weekday name (e.g., Sunday)
 			append(dyn, Weekday_Names[weekday])
-		case 'a': // locale's abbreviated weekday name (e.g., Sun)
+		case 'a':
+			// locale's abbreviated weekday name (e.g., Sun)
 			append(dyn, Weekday_Names[weekday][:3])
-		case 'B': // locale's full month name (e.g., January)
+		case 'B':
+			// locale's full month name (e.g., January)
 			append(dyn, Month_Names[month - 1])
-		case 'b', 'h': // locale's abbreviated month name (e.g., Jan)
+		case 'b', 'h':
+			// locale's abbreviated month name (e.g., Jan)
 			append(dyn, Month_Names[month - 1][:3])
-		case 't': // a tab
+		case 't':
+			// a tab
 			append(dyn, '\t')
-		case 'n': // a newline
+		case 'n':
+			// a newline
 			append(dyn, '\n')
-		case 'Z': // alphabetic time zone abbreviation (e.g., EDT)
+		case 'Z':
+			// alphabetic time zone abbreviation (e.g., EDT)
 			if tz.name != "" {
 				append(dyn, tz.name)
 			} else if tz.offset == 0 {
@@ -316,7 +392,8 @@ _strftime_append :: proc(dyn: ^[dynamic]u8, format: string, t: time.Time, tz: Ti
 				append(dyn, "UTC")
 				strftime_append_tz_hm(dyn, tz.offset)
 			}
-		case 'z': // +hhmm numeric time zone (e.g., -0400)
+		case 'z':
+			// +hhmm numeric time zone (e.g., -0400)
 			strftime_append_tz_hhmm(dyn, tz.offset)
 		case ':':
 			n := len(f)
@@ -326,27 +403,29 @@ _strftime_append :: proc(dyn: ^[dynamic]u8, format: string, t: time.Time, tz: Ti
 					// %:::z - numeric time zone with : to necessary precision (e.g., -04, +05:30)
 					strftime_append_tz_colonized(dyn, tz.offset)
 					f = f[4:] // consume :::z
-					continue            // skip consuming any byte because we've already done it
+					continue // skip consuming any byte because we've already done it
 				}
 			case n >= 3:
 				if f[1] == ':' && f[2] == 'z' {
 					// %::z - +hh:mm:ss numeric time zone (e.g., -04:00:00)
 					strftime_append_tz_hms(dyn, tz.offset)
 					f = f[3:] // consume ::z
-					continue            // skip consuming any byte because we've already done it
+					continue // skip consuming any byte because we've already done it
 				}
 			case n >= 2:
 				if f[1] == 'z' {
 					// %:z - +hh:mm numeric time zone (e.g., -04:00)
 					strftime_append_tz_hm(dyn, tz.offset)
 					f = f[2:] // consume :z
-					continue            // skip consuming any byte because we've already done it
+					continue // skip consuming any byte because we've already done it
 				}
 			}
 			append(dyn, '%', ':')
-		case '%': // a literal %
+		case '%':
+			// a literal %
 			append(dyn, '%')
-		case: // append as-is any other byte
+		case:
+			// append as-is any other byte
 			if custom_pad {
 				append(dyn, '%', read_pad_byte, f[0])
 			} else {
@@ -543,7 +622,18 @@ strftime_append_tz_hms :: proc(b: ^[dynamic]u8, offset: i32) {
 	h := m / 60
 	s %= 60
 	m %= 60
-	append(b, sign, u8(h / 10) + '0', u8(h % 10) + '0', ':', u8(m / 10) + '0', u8(m % 10) + '0', ':', u8(s / 10) + '0', u8(s % 10) + '0')
+	append(
+		b,
+		sign,
+		u8(h / 10) + '0',
+		u8(h % 10) + '0',
+		':',
+		u8(m / 10) + '0',
+		u8(m % 10) + '0',
+		':',
+		u8(s / 10) + '0',
+		u8(s % 10) + '0',
+	)
 }
 
 // strftime_append_tz_colonized appends the time zone offset with colons only to
@@ -562,13 +652,13 @@ strftime_append_tz_colonized :: proc(b: ^[dynamic]u8, offset: i32) {
 	m %= 60
 	h1 := u8(h / 10) + '0'
 	h2 := u8(h % 10) + '0'
-	if s != 0 { // if non-zero seconds, minutes must be shown as well
+	if s != 0 { 	// if non-zero seconds, minutes must be shown as well
 		m1 := u8(m / 10) + '0'
 		m2 := u8(m % 10) + '0'
 		s1 := u8(s / 10) + '0'
 		s2 := u8(s % 10) + '0'
 		append(b, sign, h1, h2, ':', m1, m2, ':', s1, s2)
-	} else if m != 0 { // if zero seconds, then only append minutes if non-zero
+	} else if m != 0 { 	// if zero seconds, then only append minutes if non-zero
 		m1 := u8(m / 10) + '0'
 		m2 := u8(m % 10) + '0'
 		append(b, sign, h1, h2, ':', m1, m2)
