@@ -2,7 +2,6 @@
 package utils
 
 import "base:intrinsics"
-import "core:slice"
 import "core:strings"
 import "core:unicode"
 import "core:unicode/utf8"
@@ -83,7 +82,7 @@ string_contains_fold :: proc(s, substr: string) -> bool {
 	if n < m {
 		return false
 	}
-	for i in 0..=n - m {
+	for i in 0 ..= n - m {
 		if strings.equal_fold(s[i:i + m], substr) {
 			return true
 		}
@@ -126,7 +125,7 @@ init_unicode_to_1251_partial :: proc "contextless" () {
 	unicode_to_1251_partial[0x040C] = 141
 	unicode_to_1251_partial[0x040E] = 161
 	unicode_to_1251_partial[0x040F] = 143
-	for i in 0..<32 {
+	for i in 0 ..< 32 {
 		unicode_to_1251_partial[0x0410 + i] = 192 + u8(i)
 		unicode_to_1251_partial[0x0430 + i] = 224 + u8(i)
 	}
@@ -168,22 +167,135 @@ init_unicode_to_1251_partial :: proc "contextless" () {
 
 // win_1251_to_unicode maps a Windows-1251 byte offset (byte - 128) to its
 // Unicode code point.
-win_1251_to_unicode := [128]u16{
-	0x0402, 0x0403, 0x201A, 0x0453, 0x201E, 0x2026, 0x2020, 0x2021, 0x20AC,
-	0x2030, 0x0409, 0x2039, 0x040A, 0x040C, 0x040B, 0x040F, 0x0452, 0x2018,
-	0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014, 0x0000, 0x2122, 0x0459,
-	0x203A, 0x045A, 0x045C, 0x045B, 0x045F, 0x00A0, 0x040E, 0x045E, 0x0408,
-	0x00A4, 0x0490, 0x00A6, 0x00A7, 0x0401, 0x00A9, 0x0404, 0x00AB, 0x00AC,
-	0x00AD, 0x00AE, 0x0407, 0x00B0, 0x00B1, 0x0406, 0x0456, 0x0491, 0x00B5,
-	0x00B6, 0x00B7, 0x0451, 0x2116, 0x0454, 0x00BB, 0x0458, 0x0405, 0x0455,
-	0x0457, 0x0410, 0x0411, 0x0412, 0x0413, 0x0414, 0x0415, 0x0416, 0x0417,
-	0x0418, 0x0419, 0x041A, 0x041B, 0x041C, 0x041D, 0x041E, 0x041F, 0x0420,
-	0x0421, 0x0422, 0x0423, 0x0424, 0x0425, 0x0426, 0x0427, 0x0428, 0x0429,
-	0x042A, 0x042B, 0x042C, 0x042D, 0x042E, 0x042F, 0x0430, 0x0431, 0x0432,
-	0x0433, 0x0434, 0x0435, 0x0436, 0x0437, 0x0438, 0x0439, 0x043A, 0x043B,
-	0x043C, 0x043D, 0x043E, 0x043F, 0x0440, 0x0441, 0x0442, 0x0443, 0x0444,
-	0x0445, 0x0446, 0x0447, 0x0448, 0x0449, 0x044A, 0x044B, 0x044C, 0x044D,
-	0x044E, 0x044F,
+win_1251_to_unicode := [128]u16 {
+	0x0402,
+	0x0403,
+	0x201A,
+	0x0453,
+	0x201E,
+	0x2026,
+	0x2020,
+	0x2021,
+	0x20AC,
+	0x2030,
+	0x0409,
+	0x2039,
+	0x040A,
+	0x040C,
+	0x040B,
+	0x040F,
+	0x0452,
+	0x2018,
+	0x2019,
+	0x201C,
+	0x201D,
+	0x2022,
+	0x2013,
+	0x2014,
+	0x0000,
+	0x2122,
+	0x0459,
+	0x203A,
+	0x045A,
+	0x045C,
+	0x045B,
+	0x045F,
+	0x00A0,
+	0x040E,
+	0x045E,
+	0x0408,
+	0x00A4,
+	0x0490,
+	0x00A6,
+	0x00A7,
+	0x0401,
+	0x00A9,
+	0x0404,
+	0x00AB,
+	0x00AC,
+	0x00AD,
+	0x00AE,
+	0x0407,
+	0x00B0,
+	0x00B1,
+	0x0406,
+	0x0456,
+	0x0491,
+	0x00B5,
+	0x00B6,
+	0x00B7,
+	0x0451,
+	0x2116,
+	0x0454,
+	0x00BB,
+	0x0458,
+	0x0405,
+	0x0455,
+	0x0457,
+	0x0410,
+	0x0411,
+	0x0412,
+	0x0413,
+	0x0414,
+	0x0415,
+	0x0416,
+	0x0417,
+	0x0418,
+	0x0419,
+	0x041A,
+	0x041B,
+	0x041C,
+	0x041D,
+	0x041E,
+	0x041F,
+	0x0420,
+	0x0421,
+	0x0422,
+	0x0423,
+	0x0424,
+	0x0425,
+	0x0426,
+	0x0427,
+	0x0428,
+	0x0429,
+	0x042A,
+	0x042B,
+	0x042C,
+	0x042D,
+	0x042E,
+	0x042F,
+	0x0430,
+	0x0431,
+	0x0432,
+	0x0433,
+	0x0434,
+	0x0435,
+	0x0436,
+	0x0437,
+	0x0438,
+	0x0439,
+	0x043A,
+	0x043B,
+	0x043C,
+	0x043D,
+	0x043E,
+	0x043F,
+	0x0440,
+	0x0441,
+	0x0442,
+	0x0443,
+	0x0444,
+	0x0445,
+	0x0446,
+	0x0447,
+	0x0448,
+	0x0449,
+	0x044A,
+	0x044B,
+	0x044C,
+	0x044D,
+	0x044E,
+	0x044F,
 }
 
 // utf8_to_win1251_soft returns the slice of bytes in Windows-1251 encoding
@@ -219,7 +331,7 @@ utf8_to_win1251_soft :: proc(s: string, allocator := context.allocator) -> []byt
 		}
 	}
 
-	return slice.clone(b[:], allocator)
+	return b[:]
 }
 
 // win1251_to_string_soft returns the UTF-8 encoded string converted from
@@ -232,19 +344,20 @@ win1251_to_string_soft :: proc(b: []byte, allocator := context.allocator) -> str
 	defer strings.builder_destroy(&sb)
 
 	for c in b {
-		if c == 0 { // NUL terminator
+		if c == 0 { 	// NUL terminator
 			break
 		}
-		if c < 128 {
+		switch {
+		case c < 128:
 			strings.write_byte(&sb, c) // ASCII
-		} else if c == 152 {
-			// Ignore non-existent codepoint in Windows-1251
-		} else {
+		case c == 152:
+		// Ignore non-existent codepoint in Windows-1251
+		case:
 			strings.write_rune(&sb, rune(win_1251_to_unicode[c - 128])) // Look up in table
 		}
 	}
 
-	return strings.clone(strings.to_string(sb), allocator)
+	return strings.to_string(sb)
 }
 
 // trim_string_to_rune_count returns s limited to at most max_runes.
@@ -282,11 +395,9 @@ trim_string_to_rune_count :: proc(s: string, max_runes: int) -> string {
 // A new allocation is done only if cleaning is needed and cannot be done
 // by slicing the string.
 string_collapse_spaces :: proc(s: string, allocator := context.allocator) -> string {
-	str := s
-
 	// Remove leading and trailing whitespace.
 	// No allocation, only slicing.
-	str = strings.trim_space(str)
+	str := strings.trim_space(s)
 
 	// Check if this string has already the proper format.
 	// If so, no point to build it - return immediately.
@@ -299,11 +410,7 @@ string_collapse_spaces :: proc(s: string, allocator := context.allocator) -> str
 
 	first := true
 	rest := str
-	for {
-		part, ok := strings.fields_iterator(&rest)
-		if !ok {
-			break
-		}
+	for part in strings.fields_iterator(&rest) {
 		if !first {
 			strings.write_byte(&sb, ' ')
 		}
@@ -311,7 +418,7 @@ string_collapse_spaces :: proc(s: string, allocator := context.allocator) -> str
 		strings.write_string(&sb, part)
 	}
 
-	return strings.clone(strings.to_string(sb), allocator)
+	return strings.to_string(sb)
 }
 
 // string_has_only_non_consecutive_ascii_spaces reports whether s contains only
@@ -321,7 +428,7 @@ string_collapse_spaces :: proc(s: string, allocator := context.allocator) -> str
 string_has_only_non_consecutive_ascii_spaces :: proc(s: string) -> bool {
 	n := len(s)
 	i := 0
-	for i < n { // iterate by bytes to avoid UTF-8 decoding
+	for i < n { 	// iterate by bytes to avoid UTF-8 decoding
 		c := s[i]
 		switch c {
 		case ' ':
@@ -332,7 +439,7 @@ string_has_only_non_consecutive_ascii_spaces :: proc(s: string) -> bool {
 		case '\t', '\n', '\v', '\f', '\r':
 			return false // other ASCII whitespace
 		case:
-			if c < utf8.RUNE_SELF { // ASCII non-space byte
+			if c < utf8.RUNE_SELF { 	// ASCII non-space byte
 				i += 1
 				continue
 			}
@@ -374,7 +481,10 @@ truncate_string_bytes :: proc(s: string, max_bytes: int) -> string {
 
 // is_ascii_control reports whether the provided character
 // is ASCII control character.
-is_ascii_control :: proc(c: $T) -> bool where intrinsics.type_is_integer(T) && (size_of(T) == 1 || size_of(T) == 4) {
+is_ascii_control :: proc(
+	c: $T,
+) -> bool where intrinsics.type_is_integer(T) &&
+	(size_of(T) == 1 || size_of(T) == 4) {
 	return c <= 0x1F || c == 0x7F
 }
 
@@ -386,11 +496,7 @@ is_ascii_control :: proc(c: $T) -> bool where intrinsics.type_is_integer(T) && (
 split_to_slice :: proc(parts: []string, s, sep: string) -> int {
 	n := 0
 	rest := s
-	for {
-		part, ok := strings.split_iterator(&rest, sep)
-		if !ok {
-			break
-		}
+	for part in strings.split_iterator(&rest, sep) {
 		if n < len(parts) {
 			parts[n] = part
 		}
@@ -406,11 +512,7 @@ split_to_slice :: proc(parts: []string, s, sep: string) -> int {
 get_split_part :: proc(s, sep: string, part_idx: int) -> (string, bool) {
 	i := 0
 	rest := s
-	for {
-		part, ok := strings.split_iterator(&rest, sep)
-		if !ok {
-			break
-		}
+	for part in strings.split_iterator(&rest, sep) {
 		if part_idx == i {
 			return part, true
 		}

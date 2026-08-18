@@ -2,13 +2,14 @@
 package utils
 
 import "core:strconv"
+import "core:strings"
 
 // compare_sem_ver returns -1, if version a < version b (older), 1, if a > b (newer), 0, if same.
 compare_sem_ver :: proc(a, b: []int) -> int {
 	la, lb := len(a), len(b)
 	n := max(lb, la)
 
-	for i in 0..<n {
+	for i in 0 ..< n {
 		va, vb := 0, 0
 
 		if i < la {
@@ -36,8 +37,7 @@ compare_sem_ver :: proc(a, b: []int) -> int {
 parse_sem_ver_string_for_sorting :: proc(v: string, allocator := context.allocator) -> []int {
 	// Keep only prefix until first non-digit/dot/underscore char
 	trimmed := v
-	for i in 0..<len(v) {
-		r := v[i]
+	for r, i in v {
 		if r != '.' && r != '_' && (r < '0' || r > '9') {
 			trimmed = v[:i]
 			break
@@ -50,19 +50,16 @@ parse_sem_ver_string_for_sorting :: proc(v: string, allocator := context.allocat
 	}
 
 	// Split by '.' or '_'.
-	parts := make([dynamic]string, 0, 8, allocator)
-	defer delete(parts)
-	start := 0
-	for i in 0..=len(trimmed) {
-		if i == len(trimmed) || trimmed[i] == '.' || trimmed[i] == '_' {
-			append(&parts, trimmed[start:i])
-			start = i + 1
-		}
-	}
+	parts := strings.fields_proc(
+		trimmed,
+		proc(r: rune) -> bool {return r == '.' || r == '_'},
+		allocator,
+	)
+	defer delete(parts, allocator)
 
 	out := make([]int, len(parts), allocator)
-	for i in 0..<len(parts) {
-		if n, ok := strconv.parse_int(parts[i], 10); ok {
+	for p, i in parts {
+		if n, ok := strconv.parse_int(p, 10); ok {
 			out[i] = int(n)
 		} else {
 			out[i] = -1

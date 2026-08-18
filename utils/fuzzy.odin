@@ -14,8 +14,8 @@ import "core:strings"
 fuzzy_search :: proc(
 	query: string,
 	array: []$T,
-	clean_string: proc(string) -> string,
-	get_item_name: proc(T) -> string,
+	clean_string: proc(_: string) -> string,
+	get_item_name: proc(_: T) -> string,
 	allocator := context.allocator,
 ) -> []T {
 	clean_query := clean_string(query)
@@ -69,14 +69,8 @@ fuzzy_search :: proc(
 	}
 
 	// Sort by descending score. Items with highest score remain at top.
-	slice.sort_by_cmp(results[:], proc(a, b: Scored_Item) -> slice.Ordering {
-		if a.score > b.score {
-			return slice.Ordering.Less
-		}
-		if a.score < b.score {
-			return slice.Ordering.Greater
-		}
-		return slice.Ordering.Equal
+	slice.sort_by(results[:], proc(a, b: Scored_Item) -> bool {
+		return a.score < b.score
 	})
 
 	out := make([]T, len(results), allocator)

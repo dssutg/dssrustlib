@@ -2,7 +2,7 @@
 package utils
 
 import "base:intrinsics"
-import "core:sort"
+import "core:slice"
 
 // Map_Entry represents a key-value pair from a map.
 Map_Entry :: struct($K: typeid, $V: typeid) {
@@ -19,7 +19,7 @@ Map_Entries :: struct($K: typeid, $V: typeid) {
 // The returned slice is allocated with allocator, so the caller must delete it.
 map_entries_keys :: proc(e: Map_Entries($K, $V), allocator := context.allocator) -> []K {
 	keys := make([]K, len(e.data), allocator)
-	for v, i in e.data {
+	for &v, i in e.data {
 		keys[i] = v.key
 	}
 	return keys
@@ -29,7 +29,7 @@ map_entries_keys :: proc(e: Map_Entries($K, $V), allocator := context.allocator)
 // The returned slice is allocated with allocator, so the caller must delete it.
 map_entries_values :: proc(e: Map_Entries($K, $V), allocator := context.allocator) -> []V {
 	values := make([]V, len(e.data), allocator)
-	for v, i in e.data {
+	for &v, i in e.data {
 		values[i] = v.value
 	}
 	return values
@@ -39,7 +39,10 @@ map_entries_values :: proc(e: Map_Entries($K, $V), allocator := context.allocato
 // a map with keys of any comparable type K and values of any type V, then
 // iterates over the map to collect all keys into a slice.
 // The returned slice is allocated with allocator, so the caller must delete it.
-get_map_keys :: proc(m: map[$K]$V, allocator := context.allocator) -> []K where intrinsics.type_is_comparable(K) {
+get_map_keys :: proc(
+	m: map[$K]$V,
+	allocator := context.allocator,
+) -> []K where intrinsics.type_is_comparable(K) {
 	keys := make([]K, len(m), allocator)
 	i := 0
 	for k in m {
@@ -53,11 +56,12 @@ get_map_keys :: proc(m: map[$K]$V, allocator := context.allocator) -> []K where 
 // map. It accepts a map with keys of any ordered type K and values of any type
 // V, then iterates over the map to collect all keys into a slice.
 // The returned slice is allocated with allocator, so the caller must delete it.
-get_sorted_map_keys :: proc(m: map[$K]$V, allocator := context.allocator) -> []K where intrinsics.type_is_ordered(K) {
+get_sorted_map_keys :: proc(
+	m: map[$K]$V,
+	allocator := context.allocator,
+) -> []K where intrinsics.type_is_ordered(K) {
 	keys := get_map_keys(m, allocator)
-	sort.quick_sort_proc(keys, proc(a, b: K) -> int {
-		return compare_ordered(a, b)
-	})
+	slice.sort(keys)
 	return keys
 }
 
@@ -82,7 +86,9 @@ get_map_values :: proc(m: map[$K]$V, allocator := context.allocator) -> []V {
 // The returned entries are allocated with allocator, so the caller must delete
 // them with `delete(entries.data)`.
 get_map_entries :: proc(m: map[$K]$V, allocator := context.allocator) -> Map_Entries(K, V) {
-	entries := Map_Entries(K, V){data = make([dynamic]Map_Entry(K, V), 0, len(m), allocator)}
+	entries := Map_Entries(K, V) {
+		data = make([dynamic]Map_Entry(K, V), 0, len(m), allocator),
+	}
 	for k, v in m {
 		append(&entries.data, Map_Entry(K, V){key = k, value = v})
 	}
@@ -93,22 +99,23 @@ get_map_entries :: proc(m: map[$K]$V, allocator := context.allocator) -> Map_Ent
 // map, sorted by key in ascending order. The key type K must be ordered.
 // The returned entries are allocated with allocator, so the caller must delete
 // them with `delete(entries.data)`.
-get_sorted_map_entries :: proc(m: map[$K]$V, allocator := context.allocator) -> Map_Entries(K, V) where intrinsics.type_is_ordered(K) {
+get_sorted_map_entries :: proc(
+	m: map[$K]$V,
+	allocator := context.allocator,
+) -> Map_Entries(K, V) where intrinsics.type_is_ordered(K) {
 	entries := get_map_entries(m, allocator)
-	sort.quick_sort_proc(entries.data[:], proc(a, b: Map_Entry(K, V)) -> int {
-		return compare_ordered(a.key, b.key)
+	slice.stable_sort_by(entries.data[:], proc(a, b: Map_Entry(K, V)) -> bool {
+		return a.key < b.key
 	})
 	return entries
 }
 
-// map_key_exists checks if a key exists in the provided map.
-map_key_exists :: proc(m: map[$K]$V, key: K) -> bool {
-	return key in m
-}
-
 // reversed_map returns the reverse of the map m that maps values to keys.
 // The returned map is allocated with allocator, so the caller must delete it.
-reversed_map :: proc(m: map[$K]$V, allocator := context.allocator) -> map[V]K where intrinsics.type_is_comparable(V) {
+reversed_map :: proc(
+	m: map[$K]$V,
+	allocator := context.allocator,
+) -> map[V]K where intrinsics.type_is_comparable(V) {
 	rv := make(map[V]K, len(m), allocator)
 	for k, v in m {
 		rv[v] = k

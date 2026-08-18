@@ -1,9 +1,12 @@
 package utils
 
+import "base:runtime"
+
 Ring_Buffer :: struct($T: typeid) {
-	data: []T,
-	head: int,
-	full: bool,
+	data:      []T,
+	head:      int,
+	full:      bool,
+	allocator: runtime.Allocator,
 }
 
 // ring_buffer_init initializes the ring buffer with the given capacity.
@@ -14,6 +17,12 @@ ring_buffer_init :: proc(buffer: ^Ring_Buffer($T), size: int, allocator := conte
 		panic("ring buffer size cannot be negative or zero")
 	}
 	buffer.data = make([]T, size, allocator)
+	buffer.allocator = allocator
+}
+
+ring_buffer_destroy :: proc(buffer: ^Ring_Buffer($T)) {
+	delete(buffer.data, buffer.allocator)
+	buffer^ = {}
 }
 
 ring_buffer_append :: proc(buffer: ^Ring_Buffer($T), element: T) {

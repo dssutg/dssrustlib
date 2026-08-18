@@ -6,34 +6,39 @@ import "core:strconv"
 import "core:strings"
 
 // bool_to_string converts boolean to its lowercase string representation.
-bool_to_string :: proc(b: bool) -> string {
-	if b {
-		return "true"
-	}
-	return "false"
-}
+bool_to_string :: proc(b: bool) -> string {return b ? "true" : "false"}
 
 // string_to_bool converts common string representations to bool.
 // Returns true for: "1", "t", "true", "y", "yes", "on" (case-insensitive).
 // Any other value returns false.
 string_to_bool :: proc(s: string) -> bool {
 	switch len(s) {
-	case 1: // "t", "y", or "1"
+	case 1:
+		// "t", "y", or "1"
 		switch s[0] {
 		case 'T', 't', 'Y', 'y', '1':
 			return true
 		case:
 			return false
 		}
-	case 2: // "on"
+	case 2:
+		// "on"
 		return (s[0] == 'O' || s[0] == 'o') && (s[1] == 'N' || s[1] == 'n')
-	case 3: // "yes"
-		return (s[0] == 'Y' || s[0] == 'y') &&
+	case 3:
+		// "yes"
+		return(
+			(s[0] == 'Y' || s[0] == 'y') &&
 			(s[1] == 'E' || s[1] == 'e') &&
-			(s[2] == 'S' || s[2] == 's')
-	case 4: // "true"
-		return (s[0] == 'T' || s[0] == 't') && (s[1] == 'R' || s[1] == 'r') &&
-			(s[2] == 'U' || s[2] == 'u') && (s[3] == 'E' || s[3] == 'e')
+			(s[2] == 'S' || s[2] == 's') \
+		)
+	case 4:
+		// "true"
+		return(
+			(s[0] == 'T' || s[0] == 't') &&
+			(s[1] == 'R' || s[1] == 'r') &&
+			(s[2] == 'U' || s[2] == 'u') &&
+			(s[3] == 'E' || s[3] == 'e') \
+		)
 	case:
 		return false
 	}
@@ -151,14 +156,6 @@ byte_to_bool :: proc(b: byte) -> bool {
 	return b != 0
 }
 
-// bool_to_byte returns the byte representation of the provided boolean value.
-bool_to_byte :: proc(b: bool) -> byte {
-	if b {
-		return 1
-	}
-	return 0
-}
-
 // format_hms_time returns the textual HH:MM:SS representation of the
 // provided time in seconds.
 // The returned string is allocated with allocator, so the caller must delete it.
@@ -272,7 +269,7 @@ format_ipv4_octets :: proc(a, b, c, d: byte, allocator := context.allocator) -> 
 	strings.write_byte(&sb, '.')
 	builder_write_uint(&sb, u64(d), 10)
 
-	return strings.clone(strings.to_string(sb), allocator)
+	return strings.to_string(sb)
 }
 
 // format_ipv4_octet_slice returns the string representation of an IP address
@@ -291,13 +288,13 @@ format_ipv4_octet_slice :: proc(octets: []byte, allocator := context.allocator) 
 	strings.write_byte(&sb, '.')
 	builder_write_uint(&sb, u64(octets[3]), 10)
 
-	return strings.clone(strings.to_string(sb), allocator)
+	return strings.to_string(sb)
 }
 
 // to_string converts v to string as defined by fmt.tprint.
 // The returned string is allocated with allocator, so the caller must delete it.
 to_string :: proc(v: $T, allocator := context.allocator) -> string {
-	return strings.clone(fmt.tprint(v), allocator)
+	return fmt.aprint(v, allocator = allocator)
 }
 
 // builder_write_uint writes the base representation of u into the builder.

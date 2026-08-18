@@ -2,6 +2,8 @@
 // It's useful to make parser error reporting richer and human-readable.
 package filepos
 
+import "core:bytes"
+
 // LinePosition stores a human-readable position of a file offset.
 LinePosition :: struct {
 	byte_offset: int, // Data offset in bytes (0-based)
@@ -29,20 +31,27 @@ byte_offset_to_line_position :: proc(data: []byte, offset: int) -> LinePosition 
 	// locate the start of the line.
 	line_num := 1
 	line_start := 0
-	for i in 0 ..< off {
-		if data[i] == '\n' {
-			line_num += 1
-			line_start = i + 1
+	rest := data[:off]
+	for {
+		idx := bytes.index_byte(rest, '\n')
+		if idx < 0 {
+			break
 		}
+		line_num += 1
+		line_start += idx + 1
+		rest = rest[idx + 1:]
 	}
 
 	// Column is byte offset minus the start-of-line index.
 	column := off - line_start
 
 	// Find the end of line (next '\n') after lineStart.
+	idx := bytes.index_byte(data[line_start:], '\n')
 	line_end := line_start
-	for line_end < len(data) && data[line_end] != '\n' {
-		line_end += 1
+	if idx >= 0 {
+		line_end = line_start + idx
+	} else {
+		line_end = len(data)
 	}
 
 	return {

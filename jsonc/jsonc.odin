@@ -2,6 +2,7 @@
 // with Go-like single-line and multi-line comments.
 package jsonc
 
+import "core:bytes"
 import "core:encoding/json"
 import "core:strings"
 import "core:unicode/utf8"
@@ -11,12 +12,6 @@ Invalid_UTF8_Error :: enum {
 	Invalid_UTF8,
 }
 
-// Unsupported_Type_Error is returned by unmarshal when the target type is not
-// supported by the underlying JSON parser.
-Unsupported_Type_Error :: enum {
-	Unsupported_Type,
-}
-
 // Error is the error type returned by the functions of this package. It is
 // either an Invalid_UTF8_Error, an Unsupported_Type_Error, or an error
 // reported by the underlying JSON parser.
@@ -24,7 +19,7 @@ Error :: union {
 	Invalid_UTF8_Error,
 	json.Error,
 	json.Unmarshal_Data_Error,
-	Unsupported_Type_Error,
+	json.Unsupported_Type_Error,
 }
 
 // State machine flags.
@@ -157,20 +152,18 @@ unmarshal :: proc(data: []byte, v: ^$T, allocator := context.allocator) -> (err:
 // Caveat: if the data contains a string that looks like a comment as
 // '{"url": "//"}', has_comment_runes returns true.
 has_comment_runes :: proc(data: []byte) -> bool {
-	state: bit_set[Flag;u8]
-	for b in data {
-		if state & {.check_next} != {} {
-			if b == '/' || b == '*' {
-				state += {.has_comment_runes}
-				return true
-			}
-			state -= {.check_next}
+	rest := data
+	for {
+		idx := bytes.index_byte(rest, '/')
+		if idx < 0 || idx + 1 >= len(rest) {
+			return false
 		}
-		if b == '/' {
-			state += {.check_next}
+		lookahead := rest[idx + 1]
+		if lookahead == '/' || lookahead == '*' {
+			return true
 		}
+		rest = rest[idx + 2:]
 	}
-	return state & {.has_comment_runes} != {}
 }
 
 @(private)
@@ -181,7 +174,7 @@ error_from_unmarshal :: proc(e: json.Unmarshal_Error) -> Error {
 	case json.Unmarshal_Data_Error:
 		return v
 	case json.Unsupported_Type_Error:
-		return Unsupported_Type_Error.Unsupported_Type
+		return v
 	}
 	return nil
 }

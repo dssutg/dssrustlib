@@ -12,12 +12,12 @@ natural_cmp :: proc(a, b: string) -> int {
 	ai, bi := 0, 0
 	an, bn := len(a), len(b)
 
-	for ai < an || bi < bn { // while either of the strings can be iterated
-		if ai >= an || bi >= bn { // if one of the strings exhausted
-			if ai >= an { // a ended earlier, b has remaining, so a < b
+	for ai < an || bi < bn { 	// while either of the strings can be iterated
+		if ai >= an || bi >= bn { 	// if one of the strings exhausted
+			if ai >= an { 	// a ended earlier, b has remaining, so a < b
 				return -1
 			}
-			if bi >= bn { // b ended earlier, a has remaining, so a > b
+			if bi >= bn { 	// b ended earlier, a has remaining, so a > b
 				return 1
 			}
 		}
@@ -74,7 +74,7 @@ natural_cmp :: proc(a, b: string) -> int {
 			}
 
 			// Same length -> lexicographic compare of digit runs.
-			for i in 0..<a_digits_len {
+			for i in 0 ..< a_digits_len {
 				ac := a[ai_digits_start + i]
 				bc := b[bi_digits_start + i]
 				if ac != bc {
@@ -120,9 +120,9 @@ natural_cmp :: proc(a, b: string) -> int {
 		}
 
 		// Compare lexicographically the bytes that are in both runs.
-		aLen := ai - ai_start
-		bLen := bi - bi_start
-		for i in 0..<min(aLen, bLen) {
+		a_len := ai - ai_start
+		b_len := bi - bi_start
+		for i in 0 ..< min(a_len, b_len) {
 			ac := a[ai_start + i]
 			bc := b[bi_start + i]
 			if ac != bc {
@@ -134,8 +134,8 @@ natural_cmp :: proc(a, b: string) -> int {
 		}
 
 		// If one run shorter, shorter run sorts first.
-		if aLen != bLen {
-			if aLen < bLen {
+		if a_len != b_len {
+			if a_len < b_len {
 				return -1
 			}
 			return 1

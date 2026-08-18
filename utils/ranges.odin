@@ -2,7 +2,6 @@ package utils
 
 import "base:intrinsics"
 import "core:slice"
-import "core:sort"
 
 // Num_Range represents a numeric interval [Start, End].
 Num_Range :: struct($T: typeid) where intrinsics.type_is_ordered(T) {
@@ -19,8 +18,8 @@ merge_num_ranges :: proc(ranges: []Num_Range($T)) -> []Num_Range(T) {
 	}
 
 	// Sort by Start.
-	sort.quick_sort_proc(ranges, proc(a, b: Num_Range(T)) -> int {
-		return compare_ordered(a.start, b.start)
+	slice.sort_by(ranges, proc(a, b: Num_Range(T)) -> bool {
+		return a.start < b.start
 	})
 
 	write := 0 // write index for merged ranges (the Squeeze algorithm)
@@ -31,10 +30,13 @@ merge_num_ranges :: proc(ranges: []Num_Range($T)) -> []Num_Range(T) {
 			continue
 		}
 		last := &ranges[write - 1]
-		if last.end < cur.start { // non-overlapping: move cur into next write pos
+		switch {
+		case last.end < cur.start:
+			// non-overlapping: move cur into next write pos
 			ranges[write] = cur
 			write += 1
-		} else if cur.end > last.end { // overlapping/adjacent: extend the end if needed
+		case cur.end > last.end:
+			// overlapping/adjacent: extend the end if needed
 			last.end = cur.end
 		}
 	}
@@ -44,7 +46,10 @@ merge_num_ranges :: proc(ranges: []Num_Range($T)) -> []Num_Range(T) {
 
 // merge_nums_to_ranges merges the array of numbers to ranges.
 // The returned slice is allocated with allocator, so the caller must delete it.
-merge_nums_to_ranges :: proc(v: []$T, allocator := context.allocator) -> []Num_Range(T) where intrinsics.type_is_integer(T) {
+merge_nums_to_ranges :: proc(
+	v: []$T,
+	allocator := context.allocator,
+) -> []Num_Range(T) where intrinsics.type_is_integer(T) {
 	n := len(v)
 	if n == 0 {
 		return nil
@@ -53,7 +58,7 @@ merge_nums_to_ranges :: proc(v: []$T, allocator := context.allocator) -> []Num_R
 	// Determine how many merges there are going to be
 	// to preallocate the result array of ranges.
 	merged_cap := 0
-	for i in 1..<n {
+	for i in 1 ..< n {
 		if v[i] != v[i - 1] + 1 {
 			merged_cap += 1
 		}
@@ -66,7 +71,7 @@ merge_nums_to_ranges :: proc(v: []$T, allocator := context.allocator) -> []Num_R
 	start := v[0]
 	end := start
 	for val in v[1:] {
-		if val != end + 1 { // if differs, end the previous range
+		if val != end + 1 { 	// if differs, end the previous range
 			append(&merged, Num_Range(T){start = start, end = end})
 			start = val
 		}
@@ -74,7 +79,5 @@ merge_nums_to_ranges :: proc(v: []$T, allocator := context.allocator) -> []Num_R
 	}
 	append(&merged, Num_Range(T){start = start, end = end}) // final range
 
-	res := slice.clone(merged[:], allocator)
-	delete(merged)
-	return res
+	return merged[:]
 }

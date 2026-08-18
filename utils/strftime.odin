@@ -62,10 +62,9 @@ strftime :: proc(
 	}
 
 	dyn := make([dynamic]u8, 0, len(format) * 2, allocator)
+	defer delete(dyn)
 	_strftime_append(&dyn, format, time_val, tz)
-	s := strings.clone(string(dyn[:]), allocator)
-	delete(dyn)
-	return s
+	return string(dyn[:])
 }
 
 // append_strftime is the famous strftime() function that provides a very
@@ -652,17 +651,21 @@ strftime_append_tz_colonized :: proc(b: ^[dynamic]u8, offset: i32) {
 	m %= 60
 	h1 := u8(h / 10) + '0'
 	h2 := u8(h % 10) + '0'
-	if s != 0 { 	// if non-zero seconds, minutes must be shown as well
+	switch {
+	case s != 0:
+		// if non-zero seconds, minutes must be shown as well
 		m1 := u8(m / 10) + '0'
 		m2 := u8(m % 10) + '0'
 		s1 := u8(s / 10) + '0'
 		s2 := u8(s % 10) + '0'
 		append(b, sign, h1, h2, ':', m1, m2, ':', s1, s2)
-	} else if m != 0 { 	// if zero seconds, then only append minutes if non-zero
+	case m != 0:
+		// if zero seconds, then only append minutes if non-zero
 		m1 := u8(m / 10) + '0'
 		m2 := u8(m % 10) + '0'
 		append(b, sign, h1, h2, ':', m1, m2)
-	} else {
+	case:
+		// both seconds and minutes are zero, append only hour
 		append(b, sign, h1, h2)
 	}
 }
