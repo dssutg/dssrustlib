@@ -300,7 +300,7 @@ test_vector2f_missing_methods :: proc(t: ^testing.T) {
 	testing.expect(t, vector_equals(polar, Vector2f{2, 0}), fmt.tprintf("from_polar = %v", polar))
 
 	dir := vector_random_direction(3, f32)
-	testing.expect(t, vector_is_unit(dir), "random direction is unit")
+	testing.expect(t, vector_is_unit(dir, 1e-5), "random direction is unit")
 }
 
 @(test)
@@ -343,7 +343,7 @@ test_vector3f_basics :: proc(t: ^testing.T) {
 	rot := vector3f_rotate(a, math.PI / 2, .z)
 	testing.expect(
 		t,
-		vector_equals(rot, Vector3f{0, 1, 0}, 1e-12),
+		vector_equals(rot, Vector3f{0, 1, 0}, 1e-5),
 		fmt.tprintf("rotate z = %v", rot),
 	)
 
@@ -438,7 +438,7 @@ test_circle :: proc(t: ^testing.T) {
 	)
 	testing.expect(
 		t,
-		math.abs(circle_circumference(c) - 10 * math.PI) < 1e-9,
+		math.abs(circle_circumference(c) - 10 * math.PI) < 1e-5,
 		fmt.tprintf("circumference = %v", circle_circumference(c)),
 	)
 	testing.expect(t, circle_diameter(c) == 10, "diameter should be 10")

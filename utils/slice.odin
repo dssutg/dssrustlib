@@ -40,18 +40,16 @@ trim_slice_to_max :: proc(s: []$T, max_length: int) -> []T {
 	return s
 }
 
-// squeeze_slice returns a slice holding only the non-zero value elements. The
-// underlying array is modified during the call. The rest of the underlying array
-// is filled with zero value. The complexity of this function is O(n).
-squeeze_slice :: proc(v: []$T) -> []T where intrinsics.type_is_comparable(T) {
-	zero: T
+// squeeze_slice removes the provided del element from a slice.
+// The underlying array is modified during the call. The rest of the underlying array
+// is not filled with zero value. The complexity of this function is O(n).
+squeeze_slice :: proc(v: []$T, del: T) -> []T where intrinsics.type_is_comparable(T) {
 	i := 0
-	for e, j in v {
-		if e == zero {
-			continue
+	for e in v {
+		if e != del {
+			v[i] = e
+			i += 1
 		}
-		v[i] = e
-		i += 1
 	}
 	return v[:i]
 }
@@ -113,7 +111,6 @@ join_slice_to_string :: proc(s: []$V, delim: string, allocator := context.alloca
 
 	avg :: 16 // heuristic bytes per element
 	sb := strings.builder_make_len_cap(0, avg * len(s) + len(delim) * (len(s) - 1), allocator)
-	defer strings.builder_destroy(&sb)
 
 	for &x, i in s {
 		if i > 0 {
@@ -492,7 +489,6 @@ mode_in_slice :: proc(
 	}
 
 	modes := make([dynamic]T, 0, 4, allocator)
-	defer delete(modes)
 	added := make(map[T]struct{}, 4, allocator)
 	defer delete(added)
 	for element in s {

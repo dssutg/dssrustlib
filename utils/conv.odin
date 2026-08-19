@@ -259,7 +259,6 @@ format_hm_time :: proc(seconds: u64, allocator := context.allocator) -> string {
 // The returned string is allocated with allocator, so the caller must delete it.
 format_ipv4_octets :: proc(a, b, c, d: byte, allocator := context.allocator) -> string {
 	sb := strings.builder_make_len_cap(0, 15, allocator) // enough to hold xxx.xxx.xxx.xxx
-	defer strings.builder_destroy(&sb)
 
 	builder_write_uint(&sb, u64(a), 10)
 	strings.write_byte(&sb, '.')
@@ -278,7 +277,6 @@ format_ipv4_octets :: proc(a, b, c, d: byte, allocator := context.allocator) -> 
 // The returned string is allocated with allocator, so the caller must delete it.
 format_ipv4_octet_slice :: proc(octets: []byte, allocator := context.allocator) -> string {
 	sb := strings.builder_make_len_cap(0, 15, allocator) // enough to hold xxx.xxx.xxx.xxx
-	defer strings.builder_destroy(&sb)
 
 	builder_write_uint(&sb, u64(octets[0]), 10)
 	strings.write_byte(&sb, '.')

@@ -139,7 +139,6 @@ sanitize_string_to_filename :: proc(
 	allocator := context.allocator,
 ) -> string {
 	b := strings.builder_make_len_cap(0, len(s), allocator)
-	defer strings.builder_destroy(&b)
 
 	for r in s {
 		switch {
@@ -153,7 +152,6 @@ sanitize_string_to_filename :: proc(
 	}
 
 	collapsed := string_collapse_spaces(strings.to_string(b), allocator)
-	defer delete(collapsed, allocator)
 
 	collapsed = truncate_string_bytes(collapsed, 255 - len(extension))
 

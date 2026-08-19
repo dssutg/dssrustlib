@@ -306,7 +306,6 @@ utf8_to_win1251_soft :: proc(s: string, allocator := context.allocator) -> []byt
 	// Windows-1251 always takes less bytes than UTF-8 so
 	// we can preallocate the buffer to the max possible size.
 	b := make([dynamic]byte, 0, len(s), allocator)
-	defer delete(b)
 
 	for c in s {
 		// Ignore invalid runes.
@@ -341,7 +340,6 @@ utf8_to_win1251_soft :: proc(s: string, allocator := context.allocator) -> []byt
 win1251_to_string_soft :: proc(b: []byte, allocator := context.allocator) -> string {
 	// Preallocate for UCS-2 (BMP characters).
 	sb := strings.builder_make_len_cap(0, len(b) * 2, allocator)
-	defer strings.builder_destroy(&sb)
 
 	for c in b {
 		if c == 0 { 	// NUL terminator
@@ -406,7 +404,6 @@ string_collapse_spaces :: proc(s: string, allocator := context.allocator) -> str
 	}
 
 	sb := strings.builder_make_len_cap(0, len(str), allocator) // preallocate to the max possible length
-	defer strings.builder_destroy(&sb)
 
 	first := true
 	rest := str

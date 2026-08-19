@@ -62,7 +62,6 @@ strftime :: proc(
 	}
 
 	dyn := make([dynamic]u8, 0, len(format) * 2, allocator)
-	defer delete(dyn)
 	_strftime_append(&dyn, format, time_val, tz)
 	return string(dyn[:])
 }

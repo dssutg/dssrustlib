@@ -35,15 +35,7 @@ compare_sem_ver :: proc(a, b: []int) -> int {
 // Non-parsable components are treated as -1 so they sort lower.
 // The returned slice must be deleted with delete() by the caller.
 parse_sem_ver_string_for_sorting :: proc(v: string, allocator := context.allocator) -> []int {
-	// Keep only prefix until first non-digit/dot/underscore char
-	trimmed := v
-	for r, i in v {
-		if r != '.' && r != '_' && (r < '0' || r > '9') {
-			trimmed = v[:i]
-			break
-		}
-	}
-	if trimmed == "" {
+	if v == "" {
 		out := make([]int, 1, allocator)
 		out[0] = 0
 		return out
@@ -51,19 +43,36 @@ parse_sem_ver_string_for_sorting :: proc(v: string, allocator := context.allocat
 
 	// Split by '.' or '_'.
 	parts := strings.fields_proc(
-		trimmed,
+		v,
 		proc(r: rune) -> bool {return r == '.' || r == '_'},
 		allocator,
 	)
 	defer delete(parts, allocator)
 
-	out := make([]int, len(parts), allocator)
-	for p, i in parts {
-		if n, ok := strconv.parse_int(p, 10); ok {
-			out[i] = int(n)
+	out := make([dynamic]int, 0, len(parts), allocator)
+	for p in parts {
+		// Trim to leading digits only.
+		trimmed := p
+		for r, i in p {
+			if r < '0' || r > '9' {
+				trimmed = p[:i]
+				break
+			}
+		}
+		if trimmed == "" {
+			append(&out, -1)
+			break
+		}
+		if n, ok := strconv.parse_int(trimmed, 10); ok {
+			append(&out, int(n))
 		} else {
-			out[i] = -1
+			append(&out, -1)
+			break
 		}
 	}
-	return out
+
+	if len(out) == 0 {
+		append(&out, 0)
+	}
+	return out[:]
 }

@@ -34,13 +34,15 @@ test_squeeze_slice :: proc(t: ^testing.T) {
 		{[]string{"", "", "a"}, 1, []string{"a", "", ""}},
 		{[]string{"", "a", "b"}, 2, []string{"a", "b", ""}},
 		{[]string{"a", "b", "c"}, 3, []string{"a", "b", "c"}},
+		{[]string{"a", "b", "b"}, 3, []string{"a", "b", "b"}},
+		{[]string{"a", "", "a"}, 2, []string{"a", "a", ""}},
 		{[]string{"a", "", "", "b", "c"}, 3, []string{"a", "b", "c", "", ""}},
 	}
 
 	for tc in cases {
 		orig := slice.clone(tc.input)
 		defer delete(orig)
-		got := squeeze_slice(orig)
+		got := squeeze_slice(orig, "")
 		testing.expect(
 			t,
 			len(got) == tc.want_len,
@@ -48,11 +50,14 @@ test_squeeze_slice :: proc(t: ^testing.T) {
 		)
 		testing.expect(
 			t,
-			slice.equal(orig, tc.want_backing),
-			fmt.tprintf("orig = %v, want %v", orig, tc.want_backing),
+			slice.equal(orig[:len(got)], tc.want_backing[:len(got)]),
+			fmt.tprintf("orig = %v, want %v", orig[:len(got)], tc.want_backing[:len(got)]),
 		)
 	}
+}
 
+@(test)
+test_slice_every :: proc(t: ^testing.T) {
 	testing.expect(
 		t,
 		!slice_every([]int{11, 22, 33}, proc(x: int) -> bool {return x < 0}),

@@ -75,13 +75,13 @@ test_allocator_parameter_respected :: proc(t: ^testing.T) {
 
 	// itoa must allocate the returned string with the given allocator.
 	s := itoa(123, alloc)
-	defer delete(s, alloc)
 	testing.expect(t, s == "123", fmt.tprintf("itoa got %q", s))
 	testing.expect(
 		t,
 		cd.live == 1 && cd.total == 1,
 		fmt.tprintf("itoa: expected 1 live/1 total, got %d/%d", cd.live, cd.total),
 	)
+	delete(s, alloc)
 	testing.expect(
 		t,
 		cd.live == 0,
@@ -97,13 +97,13 @@ test_allocator_parameter_respected :: proc(t: ^testing.T) {
 		offset = -4 * 60 * 60,
 	}
 	f := strftime("%Y-%m-%d %z", time.unix(0, 0), edt, alloc)
-	defer delete(f, alloc)
 	testing.expect(t, f == "1970-01-01 -0400", fmt.tprintf("strftime got %q", f))
 	testing.expect(
 		t,
-		cd.live == 1 && cd.total == 2,
-		fmt.tprintf("strftime: expected 1 live/2 total, got %d/%d", cd.live, cd.total),
+		cd.live == 1 && cd.total == 1,
+		fmt.tprintf("strftime: expected 1 live/1 total, got %d/%d", cd.live, cd.total),
 	)
+	delete(f, alloc)
 	testing.expect(
 		t,
 		cd.live == 0,
@@ -122,10 +122,6 @@ test_allocator_parameter_map_and_slice :: proc(t: ^testing.T) {
 	// map_int_slice_to_string threads the allocator to both the result slice
 	// and each itoa string inside it.
 	strs := map_int_slice_to_string([]int{1, 20, 300}, alloc)
-	defer delete(strs, alloc)
-	defer for str in strs {
-		delete(str, alloc)
-	}
 	testing.expect(
 		t,
 		strs[0] == "1" && strs[1] == "20" && strs[2] == "300",
@@ -140,6 +136,10 @@ test_allocator_parameter_map_and_slice :: proc(t: ^testing.T) {
 			cd.total,
 		),
 	)
+	for str in strs {
+		delete(str, alloc)
+	}
+	delete(strs, alloc)
 	testing.expect(
 		t,
 		cd.live == 0,
@@ -148,11 +148,9 @@ test_allocator_parameter_map_and_slice :: proc(t: ^testing.T) {
 
 	// bcd_to_string_be with a custom allocator.
 	buf := make([]byte, 2, alloc)
-	defer delete(buf, alloc)
 	buf[0] = 0x12
 	buf[1] = 0x34
 	bcd := bcd_to_string_be(buf, alloc)
-	defer delete(bcd, alloc)
 	testing.expect(t, bcd == "1234", fmt.tprintf("bcd got %q", bcd))
 	// 2 live allocations: buf and the returned string; the internal builder
 	// is freed by builder_destroy.
@@ -161,6 +159,8 @@ test_allocator_parameter_map_and_slice :: proc(t: ^testing.T) {
 		cd.live == 2,
 		fmt.tprintf("bcd: expected 2 live allocations, got %d", cd.live),
 	)
+	delete(bcd, alloc)
+	delete(buf, alloc)
 	testing.expect(
 		t,
 		cd.live == 0,
@@ -183,13 +183,13 @@ test_allocator_param_distinct_context :: proc(t: ^testing.T) {
 	// capitalize_string frees its intermediate rune slice internally; it must
 	// use the passed allocator for that free.
 	s := capitalize_string("привет", alloc)
-	defer delete(s, alloc)
 	testing.expect(t, s == "Привет", fmt.tprintf("capitalize_string got %q", s))
 	testing.expect(
 		t,
 		cd.live == 1 && cd.total == 2,
 		fmt.tprintf("capitalize: expected 1 live/2 total, got %d/%d", cd.live, cd.total),
 	)
+	delete(s, alloc)
 	testing.expect(
 		t,
 		cd.live == 0,
@@ -199,13 +199,13 @@ test_allocator_param_distinct_context :: proc(t: ^testing.T) {
 	cd.total = 0
 
 	u := uncapitalize_string("Привет", alloc)
-	defer delete(u, alloc)
 	testing.expect(t, u == "привет", fmt.tprintf("uncapitalize_string got %q", u))
 	testing.expect(
 		t,
 		cd.live == 1 && cd.total == 2,
 		fmt.tprintf("uncapitalize: expected 1 live/2 total, got %d/%d", cd.live, cd.total),
 	)
+	delete(u, alloc)
 	testing.expect(
 		t,
 		cd.live == 0,
@@ -216,9 +216,9 @@ test_allocator_param_distinct_context :: proc(t: ^testing.T) {
 
 	// string_collapse_spaces must free its internal builder through allocator.
 	c := string_collapse_spaces("  a  b ", alloc)
-	defer delete(c, alloc)
 	testing.expect(t, c == "a b", fmt.tprintf("collapse got %q", c))
 	testing.expect(t, cd.live == 1, fmt.tprintf("collapse: expected 1 live, got %d", cd.live))
+	delete(c, alloc)
 	testing.expect(
 		t,
 		cd.live == 0,
@@ -231,12 +231,17 @@ test_allocator_param_distinct_context :: proc(t: ^testing.T) {
 	// through the passed allocator.
 	sb: strings.Builder
 	strings.builder_init(&sb, alloc)
-	defer strings.builder_destroy(&sb)
 	print_standard_month_calendar(strings.to_writer(&sb), datetime.Month.October, 2023, alloc)
 	testing.expect(
 		t,
 		cd.live == 1,
 		fmt.tprintf("calendar: expected 1 live (the writer builder), got %d", cd.live),
+	)
+	delete(sb.buf)
+	testing.expect(
+		t,
+		cd.live == 0,
+		fmt.tprintf("calendar: expected 0 live after destroy, got %d", cd.live),
 	)
 }
 
@@ -251,27 +256,27 @@ test_allocator_param_new_slice_features :: proc(t: ^testing.T) {
 		data      = &cd,
 	}
 
-	// median_in_sorted_slice allocates a sorted copy and frees it internally.
+	// median_in_sorted_slice does not allocate; verify no counting-allocator traffic.
 	cd.total = 0
 	m := median_in_sorted_slice([]int{1, 2, 3})
 	testing.expect(t, m == 2, fmt.tprintf("median got %v", m))
 	testing.expect(
 		t,
-		cd.live == 0 && cd.total >= 1,
-		fmt.tprintf("median: expected 0 live, got %d live/%d total", cd.live, cd.total),
+		cd.live == 0 && cd.total == 0,
+		fmt.tprintf("median: expected 0 live/0 total, got %d live/%d total", cd.live, cd.total),
 	)
 
 	// remove_duplicate_objects_from_array must allocate its result with alloc
 	// and free the JSON data through alloc as well.
 	cd.total = 0
 	unique := remove_duplicates_from_slice([]int{1, 1, 2}, alloc)
-	defer delete(unique)
 	testing.expect(t, len(unique) == 2, fmt.tprintf("unique got %v", unique))
 	testing.expect(
 		t,
 		cd.live == 1,
 		fmt.tprintf("unique: expected 1 live (result), got %d live/%d total", cd.live, cd.total),
 	)
+	delete(unique, alloc)
 	testing.expect(
 		t,
 		cd.live == 0,
@@ -282,8 +287,6 @@ test_allocator_param_new_slice_features :: proc(t: ^testing.T) {
 	// with alloc.
 	cd.total = 0
 	lines := get_string_slice_as_column_lines([]string{"a", "bb"}, 2, alloc)
-	defer delete(lines, alloc)
-	defer delete(lines[0], alloc)
 	testing.expect(t, len(lines) == 1, fmt.tprintf("column lines got %v", lines))
 	testing.expect(
 		t,
@@ -294,6 +297,8 @@ test_allocator_param_new_slice_features :: proc(t: ^testing.T) {
 			cd.total,
 		),
 	)
+	delete(lines[0], alloc)
+	delete(lines, alloc)
 	testing.expect(
 		t,
 		cd.live == 0,
@@ -304,11 +309,11 @@ test_allocator_param_new_slice_features :: proc(t: ^testing.T) {
 	// group backing slices with alloc.
 	cd.total = 0
 	groups := group_slice_by_property([]int{1, 2, 3}, proc(v: int) -> string {return "k"}, alloc)
-	defer delete(groups)
-	defer for _, values in groups {
+	testing.expect(t, len(groups) == 1, fmt.tprintf("groups got %v", groups))
+	for _, values in groups {
 		delete(values)
 	}
-	testing.expect(t, len(groups) == 1, fmt.tprintf("groups got %v", groups))
+	delete(groups)
 	testing.expect(
 		t,
 		cd.live == 0,

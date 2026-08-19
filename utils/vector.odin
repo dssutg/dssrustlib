@@ -64,7 +64,7 @@ vector_to_string :: proc(a: $T/[$N]$E, allocator := context.allocator) -> string
 
 	strings.write_string(&sb, "Vector{")
 	for x, i in a {
-		if i == 0 {
+		if i > 0 {
 			fmt.sbprintf(&sb, ", ")
 		}
 		fmt.sbprintf(&sb, "%g", x)
