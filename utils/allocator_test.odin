@@ -410,7 +410,7 @@ test_no_memory_leaks :: proc(t: ^testing.T) {
 	{
 		rb: Ring_Buffer(int)
 		ring_buffer_init(&rb, 4, allocator = context.allocator)
-		defer delete(rb.data, context.allocator)
+		defer ring_buffer_destroy(&rb)
 		ring_buffer_append(&rb, 1)
 		ring_buffer_append(&rb, 2)
 	}

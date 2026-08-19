@@ -15,8 +15,8 @@ test_vector2f_basic :: proc(t: ^testing.T) {
 	a := Vector2f{1, 2}
 	b := Vector2f{3, 4}
 
-	testing.expect(t, vector2f_is_nan(new_nan_vector2f()), "NaN vector")
-	testing.expect(t, !vector2f_is_nan(a), "not NaN")
+	testing.expect(t, vector_is_nan(new_nan_vector2f()), "NaN vector")
+	testing.expect(t, !vector_is_nan(a), "not NaN")
 
 	testing.expect(t, nearly_equal((a + b).x, 4, 1e-9) && nearly_equal((a + b).y, 6, 1e-9), "add")
 	testing.expect(
@@ -44,7 +44,7 @@ test_vector2f_basic :: proc(t: ^testing.T) {
 
 	unit := linalg.normalize(Vector2f{3, 0})
 	testing.expect(t, nearly_equal(unit.x, 1, 1e-9) && nearly_equal(unit.y, 0, 1e-9), "unit")
-	testing.expect(t, vector2f_is_nan(linalg.normalize(Vector2f{})), "unit of zero is NaN")
+	testing.expect(t, vector_is_nan(linalg.normalize(Vector2f{})), "unit of zero is NaN")
 
 	testing.expect(
 		t,
@@ -89,7 +89,7 @@ test_vector2f_transforms :: proc(t: ^testing.T) {
 	testing.expect(t, nearly_equal(proj.x, 1, 1e-9) && nearly_equal(proj.y, 0, 1e-9), "project")
 	testing.expect(
 		t,
-		vector2f_is_nan(linalg.projection(Vector2f{1, 1}, Vector2f{})),
+		vector_is_nan(linalg.projection(Vector2f{1, 1}, Vector2f{})),
 		"project onto zero -> NaN",
 	)
 
@@ -164,7 +164,7 @@ test_vector2f_rounding :: proc(t: ^testing.T) {
 
 	testing.expect(
 		t,
-		vector2f_is_nan(vector_snapped_round(Vector2f{1, 1}, Vector2f{0, 1})),
+		vector_is_nan(vector_snapped_round(Vector2f{1, 1}, Vector2f{0, 1})),
 		"snapped with zero -> NaN",
 	)
 }

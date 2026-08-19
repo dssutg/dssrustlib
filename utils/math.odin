@@ -6,15 +6,13 @@ import "core:math"
 import "core:math/bits"
 import "core:math/linalg"
 
-Float32Epsilon :: 1.1920929e-07 // pre-computed math.nextafter32(1, 2) - 1
-Float64Epsilon :: 2.220446049250313e-16 // pre-computed math.nextafter(1, 2) - 1
-
 // MinFloat64SafeInt is the minimum exactly representable integer in float64.
 MinFloat64SafeInt :: -(1 << 53)
 
 // MaxFloat64SafeInt is the maximum exactly representable integer in float64.
 MaxFloat64SafeInt :: 1 << 53
 
+// MaxUintptr is the maximum value of uintptr.
 MaxUintptr :: ~uintptr(0)
 
 // compare_ordered returns -1 if a < b, 1 if a > b, and 0 if a == b.
@@ -371,8 +369,8 @@ bit_size_of :: proc(x: $T) -> int {
 // nearly_equal reports whether a nearly equals b.
 // The distance between a and b is less or equals to epsilon eps.
 // If eps is zero, then the result is the same as a == b.
-// This function is designed to be used with Float32Epsilon and
-// Float64Epsilon epsilons but it is not necessary.
+// This function is designed to be used with math.F32_EPSILON and
+// math.F64_EPSILON but it is not necessary.
 nearly_equal :: proc(a, b, eps: $T) -> bool where intrinsics.type_is_numeric(T) {
 	if a > b {
 		return a - b <= eps

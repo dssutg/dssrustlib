@@ -5,19 +5,26 @@ import "core:os"
 import "core:path/filepath"
 import "core:strings"
 
+// FILE_PERM is the default file permission (rw-r--r--).
 FILE_PERM :: 0o644
+
+// DIR_PERM is the default directory permission (rwxr-xr-x).
 DIR_PERM :: 0o755
 
+// Json_Read_File_Error describes an error that occurred while reading a JSON file.
 Json_Read_File_Error :: union #shared_nil {
 	os.Error,
 	json.Unmarshal_Error,
 }
 
+// Json_Write_File_Error describes an error that occurred while writing a JSON file.
 Json_Write_File_Error :: union #shared_nil {
 	os.Error,
 	json.Marshal_Error,
 }
 
+// read_json_file reads a JSON file at path and unmarshals it into ptr.
+// Returns a Json_Read_File_Error on failure.
 read_json_file :: proc(
 	path: string,
 	ptr: ^$T,
@@ -32,6 +39,8 @@ read_json_file :: proc(
 	return json.unmarshal(data, ptr, spec, allocator = allocator)
 }
 
+// write_json_file marshals v as pretty-printed JSON and writes it to the file
+// at path. Returns a Json_Write_File_Error on failure.
 write_json_file :: proc(
 	path: string,
 	v: any,
@@ -53,6 +62,7 @@ write_json_file :: proc(
 	return json.marshal_to_writer(os.to_writer(f), v, &opt)
 }
 
+// remove_filename_extension returns the filename without its file extension.
 remove_filename_extension :: proc(filename: string) -> string {
 	return strings.trim_suffix(filename, filepath.ext(filename))
 }

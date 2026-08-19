@@ -35,30 +35,42 @@ Vector3f_East :: Vector3f{1, 0, 0}
 Vector3f_Up :: Vector3f{0, 0, 1}
 Vector3f_Down :: Vector3f{0, 0, -1}
 
+// Vector3f_Axis identifies one of the three spatial axes.
 Vector3f_Axis :: enum {
 	x,
 	y,
 	z,
 }
 
+// new_nan_vector2f returns a Vector2f with both components set to NaN.
 new_nan_vector2f :: proc() -> Vector2f {return {math.nan_f32(), math.nan_f32()}}
+
+// new_nan_vector3f returns a Vector3f with all components set to NaN.
 new_nan_vector3f :: proc() -> Vector3f {return {math.nan_f32(), math.nan_f32(), math.nan_f32()}}
 
+// vector2f_from_radians returns a unit vector pointing in the given direction
+// specified by radians from the positive x-axis.
 vector2f_from_radians :: proc(radians: f32) -> Vector2f {
 	s, c := math.sincos(radians)
 	return {c, s}
 }
+// vector2f_from_polar returns a vector from the given polar coordinates.
 vector2f_from_polar :: proc(angle, radius: f32) -> Vector2f {
 	return vector2f_from_radians(angle) * radius
 }
 
-vector2f_is_nan :: proc(a: Vector2f) -> bool {
-	return math.is_nan(a.x) || math.is_nan(a.y)
-}
-vector3f_is_nan :: proc(a: Vector3f) -> bool {
-	return math.is_nan(a.x) || math.is_nan(a.y) || math.is_nan(a.z)
+// vector_is_nan reports whether any component of a is NaN.
+vector_is_nan :: proc(a: $T/[$N]$E) -> bool {
+	for x in a {
+		if math.is_nan(x) {
+			return true
+		}
+	}
+	return false
 }
 
+// vector_to_string returns a human-readable representation of the vector.
+// The returned string is allocated with allocator, so the caller must delete it.
 vector_to_string :: proc(a: $T/[$N]$E, allocator := context.allocator) -> string {
 	sb := strings.builder_make(allocator)
 
@@ -74,6 +86,7 @@ vector_to_string :: proc(a: $T/[$N]$E, allocator := context.allocator) -> string
 	return strings.to_string(sb)
 }
 
+// vector_equals reports whether a and b are equal within the given tolerance.
 vector_equals :: proc "contextless" (
 	a, b: $T/[$N]$E,
 	tolerance: f32 = Default_Equality_Tolerance,
@@ -86,59 +99,86 @@ vector_equals :: proc "contextless" (
 	return true
 }
 
+// vector_is_zero reports whether a is the zero vector within the default tolerance.
 vector_is_zero :: proc(a: $T/[$N]$E) -> bool {
 	return linalg.vector_length2(a) < Default_Equality_Tolerance
 }
 
+// vector_is_zero_with_tolerance reports whether a is the zero vector within the
+// given tolerance.
 vector_is_zero_with_tolerance :: proc(
 	a: $T/[$N]$E,
 	tolerance: f32 = Default_Equality_Tolerance,
 ) -> bool {
 	return linalg.vector_length2(a) < tolerance
 }
+// vector_is_unit reports whether a is a unit vector within the given tolerance.
 vector_is_unit :: proc(a: $T/[$N]$E, tolerance: f32 = Default_Equality_Tolerance) -> bool {
 	return math.abs(linalg.vector_length(a) - 1) < tolerance
 }
 
+// vector_scale_to returns a in the direction of a scaled to the given length.
 vector_scale_to :: proc(a: $T/[$N]$E, length: f32) -> Vector2f {
 	return linalg.normalize(a) * length
 }
 
+// vector_inside_radius reports whether the length of a is less than or equal to
+// radius.
 vector_inside_radius :: proc(a: $T/[$N]$E, radius: f32) -> bool {
 	return linalg.vector_length(a) <= radius
 }
 
+// vector_snapped_round snaps each component of a to the nearest multiple of the
+// corresponding component in b.
 vector_snapped_round :: proc(a, b: $T/[$N]$E) -> T {return linalg.round(a / b) * b}
+
+// vector_snapped_floor snaps each component of a down to the nearest multiple of
+// the corresponding component in b.
 vector_snapped_floor :: proc(a, b: $T/[$N]$E) -> T {return linalg.floor(a / b) * b}
+
+// vector_snapped_ceil snaps each component of a up to the nearest multiple of the
+// corresponding component in b.
 vector_snapped_ceil :: proc(a, b: $T/[$N]$E) -> T {return linalg.ceil(a / b) * b}
 
+// vector2f_polar_angle returns the angle in radians of a measured from the
+// positive x-axis.
 vector2f_polar_angle :: proc(a: Vector2f) -> f32 {
 	return math.atan2(a.y, a.x)
 }
 
+// vector2f_polar returns the polar coordinates (radius and angle in radians) of
+// a.
 vector2f_polar :: proc(a: Vector2f) -> (radius: f32, radians: f32) {
 	radius = linalg.vector_length(a)
 	radians = math.atan2(a.y, a.x)
 	return
 }
 
+// vector2f_rotate returns a rotated by the given angle in radians.
 vector2f_rotate :: proc(a: Vector2f, radians: f32) -> Vector2f {
 	s, c := math.sincos(radians)
 	return {a.x * c - a.y * s, a.x * s + a.y * c}
 }
 
+// vector2f_rotate_around returns a rotated around point p by the given angle in
+// radians.
 vector2f_rotate_around :: proc(a, p: Vector2f, radians: f32) -> Vector2f {
 	return vector2f_rotate(a - p, radians) + p
 }
 
+// vector2f_normal returns a 90-degree counter-clockwise rotation of a (the
+// perpendicular / outward normal).
 vector2f_normal :: proc(a: Vector2f) -> Vector2f {
 	return {-a.y, a.x}
 }
 
+// vector2f_aspect returns the aspect ratio (x / y) of a.
 vector2f_aspect :: proc(a: Vector2f) -> f32 {
 	return a.x / a.y
 }
 
+// vector2f_get_intersection returns the intersection point of the two line
+// segments. Returns ok=false if the segments do not intersect.
 vector2f_get_intersection :: proc(
 	v1_start, v1_end, v2_start, v2_end: Vector2f,
 ) -> (
@@ -160,6 +200,8 @@ vector2f_get_intersection :: proc(
 	return linalg.lerp(v1_start, v1_end, t), true
 }
 
+// vector3f_rotate returns a rotated around the given axis by the specified angle
+// in radians.
 vector3f_rotate :: proc(a: Vector3f, radians: f32, axis: Vector3f_Axis) -> Vector3f {
 	switch axis {
 	case .x:
@@ -176,10 +218,15 @@ vector3f_rotate :: proc(a: Vector3f, radians: f32, axis: Vector3f_Axis) -> Vecto
 	}
 }
 
+// vector3f_normal returns the surface normal of the triangle defined by vertices
+// a, b, and c.
 vector3f_normal :: proc(a, b, c: Vector3f) -> Vector3f {
 	return linalg.cross(b - a, c - a)
 }
 
+// vector3f_get_intersection returns the intersection point of the two line
+// segments projected onto the xy-plane. Returns ok=false if the segments do
+// not intersect.
 vector3f_get_intersection :: proc(
 	v1_start, v1_end, v2_start, v2_end: Vector3f,
 ) -> (
@@ -208,6 +255,8 @@ vector3f_get_intersection :: proc(
 	return linalg.lerp(v1_start, v1_end, t), true
 }
 
+// vector_random_direction returns a random unit vector of dimension N with
+// element type E.
 vector_random_direction :: proc(
 	$N: int,
 	$E: typeid,

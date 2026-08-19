@@ -9,13 +9,23 @@ import "core:time/datetime"
 // DayDuration is the duration of one day.
 Day_Duration :: 24 * time.Hour
 
+// Days_Per_Week is the number of days in a week.
 Days_Per_Week :: 7
 
+// Seconds_Per_Minute is the number of seconds in a minute.
 Seconds_Per_Minute :: 60
+
+// Seconds_Per_Hour is the number of seconds in an hour.
 Seconds_Per_Hour :: 60 * Seconds_Per_Minute
+
+// Seconds_Per_Day is the number of seconds in a day.
 Seconds_Per_Day :: 24 * Seconds_Per_Hour
+
+// Seconds_Per_Week is the number of seconds in a week.
 Seconds_Per_Week :: Days_Per_Week * Seconds_Per_Day
 
+// Days_Per_400_Years is the number of days in a 400-year cycle (146097),
+// which is the period after which the Gregorian calendar repeats.
 Days_Per_400_Years :: 365 * 400 + 97
 
 // Hour_12 describes 12-hour format.
