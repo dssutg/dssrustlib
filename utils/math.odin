@@ -17,6 +17,12 @@ MaxFloat64SafeInt :: 1 << 53
 
 MaxUintptr :: ~uintptr(0)
 
+// compare_ordered returns -1 if a < b, 1 if a > b, and 0 if a == b.
+// The type T must be ordered (integers, floats, strings, ...).
+compare_ordered :: proc(a, b: $T) -> int where intrinsics.type_is_ordered(T) {
+	return a < b ? -1 : (a > b ? 1 : 0)
+}
+
 // wrap_with_offset returns (i + offset) wrapped into [0, n). n must be > 0.
 wrap_with_offset :: proc(
 	i, offset, n: $T,

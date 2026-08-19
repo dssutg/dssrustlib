@@ -180,10 +180,6 @@ vector3f_normal :: proc(a, b, c: Vector3f) -> Vector3f {
 	return linalg.cross(b - a, c - a)
 }
 
-vector3f_calc_normal :: proc(v0, v1, v2: Vector3f) -> Vector3f {
-	return linalg.cross(v1 - v0, v2 - v0)
-}
-
 vector3f_get_intersection :: proc(
 	v1_start, v1_end, v2_start, v2_end: Vector3f,
 ) -> (

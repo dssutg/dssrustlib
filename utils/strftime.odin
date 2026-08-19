@@ -467,7 +467,7 @@ iso_week_components :: proc(year, month, day: int) -> (iso_year, week: int) {
 weeks_in_iso_year :: proc(year: int) -> int {
 	jan1_ord, _ := datetime.components_to_ordinal(year, 1, 1)
 	jan1_mon := (int(datetime.day_of_week(jan1_ord)) + 6) % 7 + 1 // Monday = 1
-	if jan1_mon == 4 || (is_leap_year(year) && jan1_mon == 3) {
+	if jan1_mon == 4 || (time.is_leap_year(year) && jan1_mon == 3) {
 		return 53
 	}
 	return 52

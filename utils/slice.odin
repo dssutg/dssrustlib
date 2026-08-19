@@ -505,7 +505,7 @@ mode_in_slice :: proc(
 // This sort is not guaranteed to be stable.
 sorted_slice :: proc(data: $T/[]$E, allocator := context.allocator) {
 	clone := slice.clone(data, allocator)
-	slice.sort(data)
+	slice.sort(clone)
 	return clone
 }
 
@@ -513,6 +513,6 @@ sorted_slice :: proc(data: $T/[]$E, allocator := context.allocator) {
 // It maintains the relative order of elements with the same key.
 sorted_slice_stable :: proc(data: $T/[]$E, allocator := context.allocator) {
 	clone := slice.clone(data, allocator)
-	slice.stable_sort(data)
+	slice.stable_sort(clone)
 	return clone
 }

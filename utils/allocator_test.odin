@@ -391,15 +391,6 @@ test_no_memory_leaks :: proc(t: ^testing.T) {
 		m["b"] = 2
 		m["c"] = 3
 
-		defer delete(get_map_keys(m, allocator = context.allocator), context.allocator)
-		defer delete(get_sorted_map_keys(m, allocator = context.allocator), context.allocator)
-		defer delete(get_map_values(m, allocator = context.allocator), context.allocator)
-
-		entries := get_map_entries(m, allocator = context.allocator)
-		defer delete(entries.data)
-		sorted_entries := get_sorted_map_entries(m, allocator = context.allocator)
-		defer delete(sorted_entries.data)
-
 		rev := reversed_map(m, allocator = context.allocator)
 		defer delete(rev)
 

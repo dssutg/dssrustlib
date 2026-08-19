@@ -347,14 +347,14 @@ test_vector3f_basics :: proc(t: ^testing.T) {
 		fmt.tprintf("rotate z = %v", rot),
 	)
 
-	normal := vector3f_calc_normal(Vector3f{0, 0, 0}, Vector3f{1, 0, 0}, Vector3f{0, 1, 0})
+	normal := vector3f_normal(Vector3f{0, 0, 0}, Vector3f{1, 0, 0}, Vector3f{0, 1, 0})
 	testing.expect(
 		t,
 		vector_equals(normal, Vector3f{0, 0, 1}, 1e-12),
-		fmt.tprintf("calc_normal = %v", normal),
+		fmt.tprintf("normal = %v", normal),
 	)
 
-	deg := vector3f_calc_normal(Vector3f{0, 0, 0}, Vector3f{1, 0, 0}, Vector3f{0, 0, 0})
+	deg := vector3f_normal(Vector3f{0, 0, 0}, Vector3f{1, 0, 0}, Vector3f{0, 0, 0})
 	testing.expect(t, deg == 0, "degenerate triangle normal is zero")
 
 	testing.expect(t, vector_is_zero(Vector3f{1e-12, 0, 0}), "is zero within tolerance")

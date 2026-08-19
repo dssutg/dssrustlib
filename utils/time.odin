@@ -127,25 +127,11 @@ sleep_until_hms :: proc(hour, minute, second: int) {
 	time.sleep(duration)
 }
 
-// is_leap_year reports whether the provided year is leap.
-is_leap_year :: proc(year: int) -> bool {
-	// year%4 == 0 && (year%100 != 0 || year%400 == 0)
-	// Bottom 2 bits must be clear.
-	// For multiples of 25, bottom 4 bits must be clear.
-	// Thanks to Cassio Neri for this trick.
-	mask := 0xf
-	if year % 25 != 0 {
-		mask = 3
-	}
-
-	return year & mask == 0
-}
-
 // days_in_month returns the number of days in the provided month.
 // Leap years are considered.
 days_in_month :: proc(month: datetime.Month, year: int) -> int {
 	if month == .February {
-		if is_leap_year(year) {
+		if time.is_leap_year(year) {
 			return 29
 		}
 		return 28
@@ -221,7 +207,7 @@ DaysBeforeMonthLeap := [12]int {
 // days_before_month returns the number of days in the provided month.
 // Leap years are considered.
 days_before_month :: proc(month: datetime.Month, year: int) -> int {
-	if is_leap_year(year) {
+	if time.is_leap_year(year) {
 		return DaysBeforeMonthLeap[int(month) - 1]
 	}
 	return DaysBeforeMonthNonLeap[int(month) - 1]
