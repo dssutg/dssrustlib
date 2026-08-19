@@ -60,6 +60,7 @@ parse_sem_ver_string_for_sorting :: proc(v: string, allocator := context.allocat
 			}
 		}
 		if trimmed == "" {
+			// Invalid prefix: append -1 to signal parse error and stop.
 			append(&out, -1)
 			break
 		}

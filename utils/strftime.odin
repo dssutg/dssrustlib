@@ -62,7 +62,7 @@ strftime :: proc(
 	}
 
 	dyn := make([dynamic]u8, 0, len(format) * 2, allocator)
-	_strftime_append(&dyn, format, time_val, tz)
+	strftime_append_core(&dyn, format, time_val, tz)
 	return string(dyn[:])
 }
 
@@ -88,16 +88,17 @@ append_strftime :: proc(
 ) -> []byte {
 	dyn := make([dynamic]u8, len(b), len(b) + len(format) * 2 + 8, allocator)
 	copy(dyn[:], b)
-	_strftime_append(&dyn, format, t, tz)
+	strftime_append_core(&dyn, format, t, tz)
 	return dyn[:]
 }
 
-// _strftime_append is the workhorse behind both [append_strftime] and
+// strftime_append_core is the workhorse behind both [append_strftime] and
 // [strftime].
 //
 // Our primary goal is to make this function very fast,
 // so we sacrifice readability a lot.
-_strftime_append :: proc(dyn: ^[dynamic]u8, format: string, t: time.Time, tz: Timezone) {
+@(private="file")
+strftime_append_core :: proc(dyn: ^[dynamic]u8, format: string, t: time.Time, tz: Timezone) {
 	// Convert the time to its components once.
 	dt, _ := time.time_to_datetime(t)
 	year := int(dt.year)

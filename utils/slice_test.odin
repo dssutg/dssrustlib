@@ -6,7 +6,7 @@ import "core:testing"
 
 @(test)
 test_get_slice_with_unique_elements :: proc(t: ^testing.T) {
-	got := get_slice_with_unique_elements([]int{3, 1, 3, 2, 1})
+	got := remove_duplicates_from_slice([]int{3, 1, 3, 2, 1})
 	defer delete(got)
 	want := []int{3, 1, 2}
 	testing.expect(t, slice.equal(got, want), fmt.tprintf("got %v, want %v", got, want))
@@ -57,25 +57,6 @@ test_squeeze_slice :: proc(t: ^testing.T) {
 }
 
 @(test)
-test_slice_every :: proc(t: ^testing.T) {
-	testing.expect(
-		t,
-		!slice_every([]int{11, 22, 33}, proc(x: int) -> bool {return x < 0}),
-		"slice_every must return false (< 0)",
-	)
-	testing.expect(
-		t,
-		slice_every([]int{11, 22, 33}, proc(x: int) -> bool {return x >= 0}),
-		"slice_every must return true (>= 0)",
-	)
-	testing.expect(
-		t,
-		slice_every([]int{}, proc(x: int) -> bool {return x >= 0}),
-		"slice_every must return true for empty arrays",
-	)
-}
-
-@(test)
 test_slice_get_elem_or_zero :: proc(t: ^testing.T) {
 	a := []int{10, 20, 30}
 	testing.expect(t, slice_get_elem_or_zero(a, 1) == 20, "in-range index")
@@ -118,17 +99,111 @@ test_map_slice_family :: proc(t: ^testing.T) {
 
 @(test)
 test_find_one_missing_int :: proc(t: ^testing.T) {
-	missing, ok := find_one_missing_int([]int{1, 2, 3, 4, 6})
-	testing.expect(t, ok && missing == 5, fmt.tprintf("got (%d, %v)", missing, ok))
-
-	missing2, ok2 := find_one_missing_int([]int{0, 2})
-	testing.expect(t, ok2 && missing2 == 1, fmt.tprintf("got (%d, %v)", missing2, ok2))
-
-	_, ok3 := find_one_missing_int([]int{1, 2, 3})
-	testing.expect(t, !ok3, "no missing element must return ok=false")
-
-	_, ok4 := find_one_missing_int([]int{1})
-	testing.expect(t, !ok4, "too short slice must return ok=false")
+	// Missing at second position.
+	{
+		missing, ok := find_one_missing_int([]int{1, 3, 4, 5})
+		testing.expect(
+			t,
+			ok && missing == 2,
+			fmt.tprintf("got %v, ok=%v, want (2, true)", missing, ok),
+		)
+	}
+	// Missing at second-to-last position.
+	{
+		missing, ok := find_one_missing_int([]int{1, 2, 3, 5})
+		testing.expect(
+			t,
+			ok && missing == 4,
+			fmt.tprintf("got %v, ok=%v, want (4, true)", missing, ok),
+		)
+	}
+	// Missing in middle.
+	{
+		missing, ok := find_one_missing_int([]int{1, 2, 4, 5})
+		testing.expect(
+			t,
+			ok && missing == 3,
+			fmt.tprintf("got %v, ok=%v, want (3, true)", missing, ok),
+		)
+	}
+	// Missing at start boundary.
+	{
+		missing, ok := find_one_missing_int([]int{1, 3})
+		testing.expect(
+			t,
+			ok && missing == 2,
+			fmt.tprintf("got %v, ok=%v, want (2, true)", missing, ok),
+		)
+	}
+	// Missing at end boundary.
+	{
+		missing, ok := find_one_missing_int([]int{1, 2, 4})
+		testing.expect(
+			t,
+			ok && missing == 3,
+			fmt.tprintf("got %v, ok=%v, want (3, true)", missing, ok),
+		)
+	}
+	// Single element - too short.
+	{
+		_, ok := find_one_missing_int([]int{1})
+		testing.expect(t, !ok, "single element should return ok=false")
+	}
+	// No missing element - complete sequence.
+	{
+		_, ok := find_one_missing_int([]int{1, 2, 3})
+		testing.expect(t, !ok, "no missing element must return ok=false")
+	}
+	// Complete consecutive sequence, no gap.
+	{
+		_, ok := find_one_missing_int([]int{2, 3, 4, 5})
+		testing.expect(t, !ok, "complete sequence must return ok=false")
+	}
+	// Large slice, missing in first half.
+	{
+		n := 1000
+		s := make([]int, n - 1)
+		defer delete(s)
+		j := 0
+		for i in 0 ..< n {
+			if i == 500 {continue}
+			s[j] = i
+			j += 1
+		}
+		missing, ok := find_one_missing_int(s)
+		testing.expect(
+			t,
+			ok && missing == 500,
+			fmt.tprintf("got %v, ok=%v, want (500, true)", missing, ok),
+		)
+	}
+	// Large slice, missing in second half.
+	{
+		n := 1000
+		s := make([]int, n - 1)
+		defer delete(s)
+		j := 0
+		for i in 0 ..< n {
+			if i == 700 {continue}
+			s[j] = i
+			j += 1
+		}
+		missing, ok := find_one_missing_int(s)
+		testing.expect(
+			t,
+			ok && missing == 700,
+			fmt.tprintf("got %v, ok=%v, want (700, true)", missing, ok),
+		)
+	}
+	// Negative start.
+	{
+		missing, ok := find_one_missing_int([]int{-5, -4, -3, -1})
+		testing.expect(
+			t,
+			ok && missing == -2,
+			fmt.tprintf("got %v, ok=%v, want (-2, true)", missing, ok),
+		)
+	}
 }
 
 @(test)

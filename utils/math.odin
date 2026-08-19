@@ -351,93 +351,15 @@ abs_to_uint64 :: proc(x: i64) -> u64 {
 	return u64(x)
 }
 
-// clamp_uint8 converts x of int type to u8 ensuring that x is clamped.
-// The result value is of u8 type so no type cast is needed
-// that could fire overflow detectors.
-clamp_uint8 :: proc(x: i64) -> u8 {
-	switch {
-	case x < 0:
-		return 0
-	case x > i64(max(u8)):
-		return max(u8)
-	case:
-		return u8(x)
+// clamp_to_narrow converts x of i64 to the narrower integer type T,
+// clamping to the representable range of T. The result value is of T type
+// so no type cast is needed that could fire overflow detectors.
+clamp_to_narrow :: proc($T: typeid, x: i64) -> T where intrinsics.type_is_integer(T) {
+	when intrinsics.type_is_unsigned(T) {
+		return T(clamp(x, 0, i64(max(T))))
+	} else {
+		return T(clamp(x, i64(min(T)), i64(max(T))))
 	}
-}
-
-// clamp_int8 converts x of int type to i8 ensuring that x is clamped.
-// The result value is of i8 type so no type cast is needed
-// that could fire overflow detectors.
-clamp_int8 :: proc(x: i64) -> i8 {
-	switch {
-	case x < i64(min(i8)):
-		return min(i8)
-	case x > i64(max(i8)):
-		return max(i8)
-	case:
-		return i8(x)
-	}
-}
-
-// clamp_uint16 converts x of int type to u16 ensuring that x is clamped.
-// The result value is of u16 type so no type cast is needed
-// that could fire overflow detectors.
-clamp_uint16 :: proc(x: i64) -> u16 {
-	switch {
-	case x < 0:
-		return 0
-	case x > i64(max(u16)):
-		return max(u16)
-	case:
-		return u16(x)
-	}
-}
-
-// clamp_int16 converts x of int type to i16 ensuring that x is clamped.
-// The result value is of i16 type so no type cast is needed
-// that could fire overflow detectors.
-clamp_int16 :: proc(x: i64) -> i16 {
-	switch {
-	case x < i64(min(i16)):
-		return min(i16)
-	case x > i64(max(i16)):
-		return max(i16)
-	case:
-		return i16(x)
-	}
-}
-
-// clamp_uint32 converts x of int type to u32 ensuring that x is clamped.
-// The result value is of u32 type so no type cast is needed
-// that could fire overflow detectors.
-clamp_uint32 :: proc(x: i64) -> u32 {
-	switch {
-	case x < 0:
-		return 0
-	case x > i64(max(u32)):
-		return max(u32)
-	case:
-		return u32(x)
-	}
-}
-
-// clamp_int32 converts x of int type to i32 ensuring that x is clamped.
-// The result value is of i32 type so no type cast is needed
-// that could fire overflow detectors.
-clamp_int32 :: proc(x: i64) -> i32 {
-	switch {
-	case x < i64(min(i32)):
-		return min(i32)
-	case x > i64(max(i32)):
-		return max(i32)
-	case:
-		return i32(x)
-	}
-}
-
-// clamp_port converts port of int type to u16 ensuring that the port is clamped.
-clamp_port :: proc(port: i64) -> u16 {
-	return clamp_uint16(port)
 }
 
 // bit_size_of returns the bit size of the given value.
@@ -589,23 +511,22 @@ calculate_square_size_fitting_container :: proc(
 }
 
 // round_to_power_of_two rounds n up to the next power of two.
-// If n is not positive, zero is returned.
+// If n is not positive, zero is returned. If n is already a power of two,
+// n itself is returned. Uses bits.len_u64 (CLZ-based) for O(1) performance.
 round_to_power_of_two :: proc(n: $T) -> T where intrinsics.type_is_integer(T) {
 	when intrinsics.type_is_unsigned(T) {
-		if n == 0 {
-			return 0
+		if n <= 1 {
+			return n
 		}
 	} else {
 		if n <= 0 {
 			return 0
 		}
 	}
-
-	power: T = 1
-	for power < n {
-		power *= 2
-	}
-	return power
+	// n-1 ensures that exact powers of two (e.g. 8->7) don't round up.
+	// bits.len_u64 returns the bit-width of n-1, so 1<<result gives the
+	// smallest power of two >= n.
+	return T(1) << uint(bits.len_u64(u64(n) - 1))
 }
 
 // is_point_within_ndc reports whether the point is

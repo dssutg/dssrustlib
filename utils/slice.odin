@@ -6,28 +6,6 @@ import "core:fmt"
 import "core:slice"
 import "core:strings"
 
-// get_slice_with_unique_elements returns a new slice containing only the unique
-// elements from the provided slice. It preserves the order in which the
-// elements first appeared in the original slice.
-// The returned slice must be deleted with delete() by the caller.
-get_slice_with_unique_elements :: proc(
-	arr: []$T,
-	allocator := context.allocator,
-) -> []T where intrinsics.type_is_comparable(T) {
-	seen := make(map[T]struct{}, len(arr), allocator)
-	defer delete(seen)
-
-	unique := make([dynamic]T, 0, len(arr), allocator)
-	for value in arr {
-		if value not_in seen {
-			seen[value] = {}
-			append(&unique, value)
-		}
-	}
-
-	return unique[:]
-}
-
 // trim_slice_to_max ensures that the given slice has at most max_length elements.
 // If the slice length exceeds max_length, it returns a new slice that only
 // contains the first max_length elements. Otherwise, it returns the original
@@ -52,17 +30,6 @@ squeeze_slice :: proc(v: []$T, del: T) -> []T where intrinsics.type_is_comparabl
 		}
 	}
 	return v[:i]
-}
-
-// slice_every returns true if f returns true for all elements
-// of the array. The function always returns true for empty arrays.
-slice_every :: proc(s: []$E, f: proc(_: E) -> bool) -> bool {
-	for x in s {
-		if !f(x) {
-			return false
-		}
-	}
-	return true
 }
 
 // slice_get_elem_or_zero returns the element at the slice index or
@@ -126,36 +93,32 @@ join_slice_to_string :: proc(s: []$V, delim: string, allocator := context.alloca
 // Assumes exactly one element is missing from what would otherwise be a consecutive
 // sequence. If no missing element is detected, returns ok=false.
 find_one_missing_int :: proc(v: []int) -> (missing: int, ok: bool) {
-	// If sequence is too short to have anything missing.
 	if len(v) < 2 {
 		return 0, false
 	}
-
-	// If missing at the boundaries.
+	// Check boundaries first.
 	if v[1] - v[0] != 1 {
 		return v[0] + 1, true
 	}
 	if v[len(v) - 1] - v[len(v) - 2] != 1 {
 		return v[len(v) - 2] + 1, true
 	}
-
-	// Binary search the missing slot.
+	// Binary search: find the first index i where v[i] != v[0] + i.
+	// The gap value is v[0] + i.
 	lo, hi := 0, len(v) - 1
-	for lo <= hi {
-		mid := int(uint(lo + hi) >> 1) // avoid overflow when computing mid
-		want := v[0] + mid // wanted value at index mid if sequence were consecutive from a[0]
-		if v[mid] == want {
-			lo = mid + 1 // left side has no missing; move right
-		} else if mid == 0 || v[mid - 1] == v[0] + (mid - 1) {
-			// Missing is at or left of mid.
-			// Check if this is 1st index where mismatch occurs.
-			return want, true
+	for lo < hi {
+		mid := lo + (hi - lo) / 2
+		if v[mid] == v[0] + mid {
+			lo = mid + 1
 		} else {
-			hi = mid - 1 // right side has no missing; move left
+			hi = mid
 		}
 	}
-
-	return 0, false
+	// lo is now the first index where the sequence deviates.
+	if v[lo] == v[0] + lo {
+		return 0, false // sequence is fully consecutive
+	}
+	return v[0] + lo, true
 }
 
 // move_in_slice_to moves slice s element at index src to dst.
@@ -259,7 +222,7 @@ chunk_slice :: proc(s: []$T, chunk_size: int, allocator := context.allocator) ->
 	return result
 }
 
-// remove_duplicates_from_slice returns a new dynamic array containing only the
+// remove_duplicates_from_slice returns a slice containing only the
 // unique elements from the provided slice. The order of the elements is preserved.
 // The duplicate elements can be anywhere in the slice, i.e., not only consecutive.
 // The returned array must be deleted with delete() by the caller.
@@ -501,17 +464,19 @@ mode_in_slice :: proc(
 	return modes[:]
 }
 
-// sorted_slice returns a sorted slice of the provided one.
+// sorted_slice returns a sorted clone of the provided slice.
 // This sort is not guaranteed to be stable.
-sorted_slice :: proc(data: $T/[]$E, allocator := context.allocator) {
+// The returned slice must be deleted with delete() by the caller.
+sorted_slice :: proc(data: $T/[]$E, allocator := context.allocator) -> []E {
 	clone := slice.clone(data, allocator)
 	slice.sort(clone)
 	return clone
 }
 
-// sorted_slice_stable returns a sorted slice of the provided one.
+// sorted_slice_stable returns a sorted clone of the provided slice.
 // It maintains the relative order of elements with the same key.
-sorted_slice_stable :: proc(data: $T/[]$E, allocator := context.allocator) {
+// The returned slice must be deleted with delete() by the caller.
+sorted_slice_stable :: proc(data: $T/[]$E, allocator := context.allocator) -> []E {
 	clone := slice.clone(data, allocator)
 	slice.stable_sort(clone)
 	return clone

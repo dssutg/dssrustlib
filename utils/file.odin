@@ -118,7 +118,6 @@ is_filename_windows_reserved :: proc(name: string) -> bool {
 
 // is_illegal_windows_filename_char reports whether the provided
 // character cannot be part of filename on Windows.
-//SanitizeStringToFilename
 // The invalid characters are:
 // '/', '\\', '<', '>', ':', '"', '|', '?', '*'.
 is_illegal_windows_filename_char :: proc(c: rune) -> bool {

@@ -458,7 +458,7 @@ test_no_memory_leaks :: proc(t: ^testing.T) {
 	// slice
 	{
 		defer delete(
-			get_slice_with_unique_elements([]int{1, 1, 2, 3, 3}, allocator = context.allocator),
+			remove_duplicates_from_slice([]int{1, 1, 2, 3, 3}, allocator = context.allocator),
 			context.allocator,
 		)
 
