@@ -1,0 +1,51 @@
+# dssodinlib
+
+A collection of standalone Odin utility packages. Each subdirectory is an independent package with no inter-package dependencies — use only what you need.
+
+## Packages
+
+| Package | Description |
+|---------|-------------|
+| `btree` | In-memory B-Tree with reference-counted nodes, COW cloning, and free-list recycling. Port of [google/btree](https://github.com/google/btree). |
+| `colors` | RGB, RGBA, CMYK, HSL/HSV color types with conversions and basic filters (grayscale, sepia, alpha blend). |
+| `filepos` | Maps byte offsets to human-readable line/column positions for parser error messages. |
+| `i18n` | Internationalization basics — plural form dispatch and relative date formatting (English, Russian). |
+| `jsonc` | Strip `//` and `/* */` comments from JSON before parsing. |
+| `kvcfg` | Parser and serializer for a simple `key = value` config format with comments. |
+| `rect_pack` | Skyline rectangle bin-packer. Pure Odin rewrite of [stb_rect_pack.h](https://github.com/nothings/stb). |
+| `utils` | Grab-bag: math, string ops, slice helpers, semver, strftime, vectors/matrices, geometry, ring buffer, fuzzy search, and more. |
+
+## Requirements
+
+- [Odin](https://odin-lang.org/) compiler (July 2025 or newer)
+- No external dependencies — only `core:*` and `base:*` standard library imports
+
+## Usage
+
+Import any package by path:
+
+```odin
+import "path/to/dssodinlib/btree"
+import "path/to/dssodinlib/utils"
+```
+
+Add the repository root to your project's import path via `-I` or `ODIN_ROOT`.
+
+## Testing
+
+```bash
+odin test btree        # run all tests for a single package
+odin test colors
+odin test filepos
+odin test i18n
+odin test jsonc
+odin test kvcfg
+odin test rect_pack
+odin test utils
+```
+
+All packages include `_test.odin` files using `core:testing`. The `btree` and `rect_pack` tests use `mem.Tracking_Allocator` to verify zero memory leaks.
+
+## License
+
+See individual package headers for attribution. `btree` and `rect_pack` are ports of externally-licensed code.
