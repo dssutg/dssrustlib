@@ -14,18 +14,11 @@ compare_sem_ver :: proc(a, b: []int) -> int {
 	for i in 0 ..< n {
 		va, vb := 0, 0
 
-		if i < la {
-			va = a[i]
-		}
-		if i < lb {
-			vb = b[i]
-		}
+		if i < la do va = a[i]
+		if i < lb do vb = b[i]
 
 		if va != vb {
-			if va < vb {
-				return -1
-			}
-			return 1
+			return va < vb ? -1 : 1
 		}
 	}
 
@@ -44,11 +37,7 @@ parse_sem_ver_string_for_sorting :: proc(v: string, allocator := context.allocat
 	}
 
 	// Split by '.' or '_'.
-	parts := strings.fields_proc(
-		v,
-		proc(r: rune) -> bool {return r == '.' || r == '_'},
-		allocator,
-	)
+	parts := strings.fields_proc(v, proc(r: rune) -> bool {return r == '.' || r == '_'}, allocator)
 	defer delete(parts, allocator)
 
 	out := make([dynamic]int, 0, len(parts), allocator)

@@ -12,8 +12,7 @@ Num_Range :: struct($T: typeid) where intrinsics.type_is_ordered(T) {
 // merge_num_ranges merges the provided ranges in-place (no allocations) and
 // returns the merged, sorted slice with the same backing array.
 merge_num_ranges :: proc(ranges: []Num_Range($T)) -> []Num_Range(T) {
-	n := len(ranges)
-	if n == 0 {
+	if len(ranges) == 0 {
 		return ranges[:0]
 	}
 

@@ -1,20 +1,8 @@
 package utils
 
 import "core:fmt"
+import "core:slice"
 import "core:testing"
-
-// slice_equal is a small helper to compare two byte slices.
-slice_equal :: proc(a, b: []byte) -> bool {
-	if len(a) != len(b) {
-		return false
-	}
-	for i in 0 ..< len(a) {
-		if a[i] != b[i] {
-			return false
-		}
-	}
-	return true
-}
 
 @(test)
 test_bcd_round_trip :: proc(t: ^testing.T) {
@@ -95,7 +83,7 @@ test_bcd_be_vs_le_encoding_differences :: proc(t: ^testing.T) {
 	)
 
 	// but raw bytes should differ (nibble ordering).
-	testing.expect(t, !slice_equal(be, le), "got equal bytes for BE and LE; want different")
+	testing.expect(t, !slice.equal(be, le), "got equal bytes for BE and LE; want different")
 }
 
 @(test)

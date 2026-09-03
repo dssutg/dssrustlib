@@ -6,16 +6,12 @@ import "core:fmt"
 import "core:slice"
 import "core:strings"
 
-// trim_slice_to_max ensures that the given slice has at most max_length elements.
-// If the slice length exceeds max_length, it returns a new slice that only
-// contains the first max_length elements. Otherwise, it returns the original
+// trim_slice_to_max ensures that the given slice has at most n elements.
+// If the slice length exceeds n, it returns a new slice that only
+// contains the first n elements. Otherwise, it returns the original
 // slice.
-trim_slice_to_max :: proc(s: []$T, max_length: int) -> []T {
-	if len(s) > max_length {
-		// Creating a new slice that contains only the first max_length elements.
-		return s[:max_length]
-	}
-	return s
+trim_slice_to_max :: proc(s: []$T, n: int) -> []T {
+	return s[:min(n, len(s))]
 }
 
 // squeeze_slice removes the provided del element from a slice.
@@ -25,6 +21,17 @@ squeeze_slice :: proc(v: []$T, del: T) -> []T where intrinsics.type_is_comparabl
 	i := 0
 	for e in v {
 		if e != del {
+			v[i] = e
+			i += 1
+		}
+	}
+	return v[:i]
+}
+
+squeeze_slice_proc :: proc(v: []$T, del: proc(T) -> bool) -> []T where intrinsics.type_is_comparable(T) {
+	i := 0
+	for e in v {
+		if !del(e) {
 			v[i] = e
 			i += 1
 		}
@@ -42,27 +49,13 @@ slice_get_elem_or_zero :: proc(s: []$V, index: int) -> V {
 	return s[index]
 }
 
-// map_int_slice_to_string returns the new slice whose each element
-// is converted to decimal int string.
-// The returned slice and each string inside must be deleted with delete().
-map_int_slice_to_string :: proc(
-	s: []$V,
-	allocator := context.allocator,
-) -> []string where intrinsics.type_is_integer(V) {
-	result := make([]string, len(s), allocator)
-	for &x, i in s {
-		result[i] = itoa(x, allocator)
-	}
-	return result
-}
-
 // map_to_string_slice returns the new slice whose each element
 // is converted to string as defined by to_string.
 // The returned slice and each string inside must be deleted with delete().
 map_to_string_slice :: proc(s: []$V, allocator := context.allocator) -> []string {
 	result := make([]string, len(s), allocator)
 	for &x, i in s {
-		result[i] = to_string(x, allocator)
+		result[i] = fmt.aprint(x, allocator = allocator)
 	}
 	return result
 }
@@ -72,17 +65,13 @@ map_to_string_slice :: proc(s: []$V, allocator := context.allocator) -> []string
 // The returned string must be deleted with delete() by the caller.
 join_slice_to_string :: proc(s: []$V, delim: string, allocator := context.allocator) -> string {
 	// Fast path for empty slice.
-	if len(s) == 0 {
-		return ""
-	}
+	if len(s) == 0 do return ""
 
 	avg :: 16 // heuristic bytes per element
 	sb := strings.builder_make_len_cap(0, avg * len(s) + len(delim) * (len(s) - 1), allocator)
 
 	for &x, i in s {
-		if i > 0 {
-			strings.write_string(&sb, delim)
-		}
+		if i > 0 do strings.write_string(&sb, delim)
 		fmt.sbprint(&sb, x)
 	}
 
@@ -93,9 +82,7 @@ join_slice_to_string :: proc(s: []$V, delim: string, allocator := context.alloca
 // Assumes exactly one element is missing from what would otherwise be a consecutive
 // sequence. If no missing element is detected, returns ok=false.
 find_one_missing_int :: proc(v: []int) -> (missing: int, ok: bool) {
-	if len(v) < 2 {
-		return 0, false
-	}
+	if len(v) < 2 do return 0, false
 	// Check boundaries first.
 	if v[1] - v[0] != 1 {
 		return v[0] + 1, true
@@ -133,9 +120,10 @@ move_in_slice_to :: proc(s: []$T, dst, src: int) {
 
 	// Clamp the destination index.
 	d := dst
-	if d < 0 {
+	switch {
+	case d < 0:
 		d = 0
-	} else if d >= n {
+	case d >= n:
 		d = n - 1
 	}
 
@@ -184,9 +172,7 @@ move_in_slice_circular :: proc(s: []$T, src, offset: int) {
 // shift_slice moves the slice element at src index to dst index.
 // No safety checks are performed.
 shift_slice :: proc(s: []$T, dst, src: int) {
-	if dst == src {
-		return // nothing to move
-	}
+	if dst == src do return // nothing to move
 
 	val := s[src] // save element to move
 
@@ -204,9 +190,7 @@ shift_slice :: proc(s: []$T, dst, src: int) {
 // The returned slice and each chunk inside must be deleted with delete()
 // by the caller.
 chunk_slice :: proc(s: []$T, chunk_size: int, allocator := context.allocator) -> [][]T {
-	if chunk_size <= 0 {
-		return nil
-	}
+	if chunk_size <= 0 do return nil
 
 	chunk_count := (len(s) + chunk_size - 1) / chunk_size
 	result := make([][]T, chunk_count, allocator)
@@ -339,9 +323,7 @@ max_in_slice_mapped :: proc(
 	max_element_index: int,
 	ok: bool,
 ) {
-	if len(s) == 0 {
-		return
-	}
+	if len(s) == 0 do return
 
 	max = element_mapper(s[0], 0)
 	max_element_index = 0
@@ -371,9 +353,7 @@ min_in_slice_mapped :: proc(
 	min_element_index: int,
 	ok: bool,
 ) {
-	if len(s) == 0 {
-		return
-	}
+	if len(s) == 0 do return
 
 	min = element_mapper(s[0], 0)
 	min_element_index = 0
@@ -404,19 +384,14 @@ sum_slice :: proc(s: []$T) -> T where intrinsics.type_is_numeric(T) {
 // average_slice returns the arithmetic mean of the provided slice.
 // The average of an empty slice is zero.
 average_slice :: proc(s: []$T) -> f64 where intrinsics.type_is_numeric(T) {
-	if len(s) == 0 {
-		return 0
-	}
-	return f64(sum_slice(s)) / f64(len(s))
+	return len(s) == 0 ? 0 : f64(sum_slice(s)) / f64(len(s))
 }
 
 // median_in_sorted_slice returns the median of the provided slice sorted in ascending order.
 // The slice is not modified. If the slice is empty, zero is returned.
 median_in_sorted_slice :: proc(s: []$T) -> f64 where intrinsics.type_is_numeric(T) {
 	n := len(s)
-	if n == 0 {
-		return 0
-	}
+	if n == 0 do return 0
 	middle := n / 2
 	if n % 2 == 0 {
 		return (f64(s[middle - 1]) + f64(s[middle])) / 2
@@ -433,9 +408,7 @@ mode_in_slice :: proc(
 	s: []$T,
 	allocator := context.allocator,
 ) -> []T where intrinsics.type_is_comparable(T) {
-	if len(s) == 0 {
-		return nil
-	}
+	if len(s) == 0 do return nil
 
 	frequency_map := make(map[T]int, len(s), allocator)
 	defer delete(frequency_map)

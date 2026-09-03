@@ -14,12 +14,8 @@ natural_cmp :: proc(a, b: string) -> int {
 
 	for ai < an || bi < bn { 	// while either of the strings can be iterated
 		if ai >= an || bi >= bn { 	// if one of the strings exhausted
-			if ai >= an { 	// a ended earlier, b has remaining, so a < b
-				return -1
-			}
-			if bi >= bn { 	// b ended earlier, a has remaining, so a > b
-				return 1
-			}
+			if ai >= an do return -1 // a ended earlier, b has remaining, so a < b
+			if bi >= bn do return 1 // b ended earlier, a has remaining, so a > b
 		}
 
 		// Get next segment type: digit run or non-digit run.
@@ -31,22 +27,14 @@ natural_cmp :: proc(a, b: string) -> int {
 			ai_start, bi_start := ai, bi
 
 			// Skip leading zeros but count them.
-			for ai < an && a[ai] == '0' {
-				ai += 1
-			}
-			for bi < bn && b[bi] == '0' {
-				bi += 1
-			}
+			for ai < an && a[ai] == '0' do ai += 1
+			for bi < bn && b[bi] == '0' do bi += 1
 
 			// Find end of number (remaining digits after leading zeros).
 			ai_digits_start := ai
-			for ai < an && a[ai] >= '0' && a[ai] <= '9' {
-				ai += 1
-			}
+			for ai < an && a[ai] >= '0' && a[ai] <= '9' do ai += 1
 			bi_digits_start := bi
-			for bi < bn && b[bi] >= '0' && b[bi] <= '9' {
-				bi += 1
-			}
+			for bi < bn && b[bi] >= '0' && b[bi] <= '9' do bi += 1
 
 			a_digits_len := ai - ai_digits_start
 			b_digits_len := bi - bi_digits_start
@@ -57,20 +45,14 @@ natural_cmp :: proc(a, b: string) -> int {
 				a_leading := ai_digits_start - ai_start
 				b_leading := bi_digits_start - bi_start
 				if a_leading != b_leading {
-					if a_leading < b_leading {
-						return -1
-					}
-					return 1
+					return a_leading < b_leading ? -1 : 1
 				}
 				continue
 			}
 
 			// Compare by length of significant digits.
 			if a_digits_len != b_digits_len {
-				if a_digits_len < b_digits_len {
-					return -1
-				}
-				return 1
+				return a_digits_len < b_digits_len ? -1 : 1
 			}
 
 			// Same length -> lexicographic compare of digit runs.
@@ -78,10 +60,7 @@ natural_cmp :: proc(a, b: string) -> int {
 				ac := a[ai_digits_start + i]
 				bc := b[bi_digits_start + i]
 				if ac != bc {
-					if ac < bc {
-						return -1
-					}
-					return 1
+					return ac < bc ? -1 : 1
 				}
 			}
 
@@ -89,10 +68,7 @@ natural_cmp :: proc(a, b: string) -> int {
 			a_leading := ai_digits_start - ai_start
 			b_leading := bi_digits_start - bi_start
 			if a_leading != b_leading {
-				if a_leading < b_leading {
-					return -1
-				}
-				return 1
+				return a_leading < b_leading ? -1 : 1
 			}
 
 			// Continue from current ai, bi (they already point after digit runs).
@@ -102,22 +78,15 @@ natural_cmp :: proc(a, b: string) -> int {
 		if a_is_digit != b_is_digit {
 			// One digit-run vs non-digit-run: decide by comparing the first character types.
 			// We consider digit < non-digit (matches common natural sort).
-			if a_is_digit {
-				return -1
-			}
-			return 1
+			return a_is_digit ? -1 : 1
 		}
 
 		// Both non-digits: compare run of non-digits.
 
 		// Find the end of both non-digit runs.
 		ai_start, bi_start := ai, bi
-		for ai < an && (a[ai] < '0' || a[ai] > '9') {
-			ai += 1
-		}
-		for bi < bn && (b[bi] < '0' || b[bi] > '9') {
-			bi += 1
-		}
+		for ai < an && (a[ai] < '0' || a[ai] > '9') do ai += 1
+		for bi < bn && (b[bi] < '0' || b[bi] > '9') do bi += 1
 
 		// Compare lexicographically the bytes that are in both runs.
 		a_len := ai - ai_start
@@ -126,19 +95,13 @@ natural_cmp :: proc(a, b: string) -> int {
 			ac := a[ai_start + i]
 			bc := b[bi_start + i]
 			if ac != bc {
-				if ac < bc {
-					return -1
-				}
-				return 1
+				return ac < bc ? -1 : 1
 			}
 		}
 
 		// If one run shorter, shorter run sorts first.
 		if a_len != b_len {
-			if a_len < b_len {
-				return -1
-			}
-			return 1
+			return a_len < b_len ? -1 : 1
 		}
 	}
 

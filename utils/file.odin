@@ -1,15 +1,11 @@
 package utils
 
+import "base:runtime"
+import "core:bytes"
 import "core:encoding/json"
 import "core:os"
 import "core:path/filepath"
 import "core:strings"
-
-// FILE_PERM is the default file permission (rw-r--r--).
-FILE_PERM :: 0o644
-
-// DIR_PERM is the default directory permission (rwxr-xr-x).
-DIR_PERM :: 0o755
 
 // Json_Read_File_Error describes an error that occurred while reading a JSON file.
 Json_Read_File_Error :: union #shared_nil {
@@ -31,11 +27,8 @@ read_json_file :: proc(
 	spec := json.DEFAULT_SPECIFICATION,
 	allocator := context.allocator,
 ) -> Json_Read_File_Error {
-	data, err := os.read_entire_file(path, allocator = allocator)
+	data := os.read_entire_file(path, allocator = allocator) or_return
 	defer delete(data, allocator)
-	if err != nil {
-		return err
-	}
 	return json.unmarshal(data, ptr, spec, allocator = allocator)
 }
 
@@ -54,10 +47,7 @@ write_json_file :: proc(
 	if truncate {
 		flags |= {.Trunc}
 	}
-	f, err := os.open(path, flags, perm)
-	if err != nil {
-		return err
-	}
+	f := os.open(path, flags, perm) or_return
 	defer os.close(f)
 	return json.marshal_to_writer(os.to_writer(f), v, &opt)
 }
@@ -84,43 +74,33 @@ is_filename_windows_reserved :: proc(name: string) -> bool {
 		switch name[0] {
 		case 'c', 'C':
 			// CON
-			if (name[1] == 'o' || name[1] == 'O') && (name[2] == 'n' || name[2] == 'N') {
-				return true
-			}
+			return (name[1] == 'o' || name[1] == 'O') && (name[2] == 'n' || name[2] == 'N')
 		case 'p', 'P':
 			// PRN
-			if (name[1] == 'r' || name[1] == 'R') && (name[2] == 'n' || name[2] == 'N') {
-				return true
-			}
+			return (name[1] == 'r' || name[1] == 'R') && (name[2] == 'n' || name[2] == 'N')
 		case 'a', 'A':
 			// AUX
-			if (name[1] == 'u' || name[1] == 'U') && (name[2] == 'x' || name[2] == 'X') {
-				return true
-			}
+			return (name[1] == 'u' || name[1] == 'U') && (name[2] == 'x' || name[2] == 'X')
 		case 'n', 'N':
 			// NUL
-			if (name[1] == 'u' || name[1] == 'U') && (name[2] == 'l' || name[2] == 'L') {
-				return true
-			}
+			return (name[1] == 'u' || name[1] == 'U') && (name[2] == 'l' || name[2] == 'L')
 		}
 	case 4:
 		switch name[0] {
 		case 'c', 'C':
 			// COM1 .. COM9
-			if (name[1] == 'o' || name[1] == 'O') && (name[2] == 'm' || name[2] == 'M') {
-				num := name[3]
-				if num >= '1' && num <= '9' {
-					return true
-				}
-			}
+			return(
+				(name[1] == 'o' || name[1] == 'O') &&
+				(name[2] == 'm' || name[2] == 'M') &&
+				(name[3] >= '1' && name[3] <= '9') \
+			)
 		case 'l', 'L':
 			// LPT1 .. LPT9
-			if (name[1] == 'p' || name[1] == 'P') && (name[2] == 't' || name[2] == 'T') {
-				num := name[3]
-				if num >= '1' && num <= '9' {
-					return true
-				}
-			}
+			return(
+				(name[1] == 'p' || name[1] == 'P') &&
+				(name[2] == 't' || name[2] == 'T') &&
+				(name[3] >= '1' && name[3] <= '9') \
+			)
 		}
 	}
 	return false
@@ -134,9 +114,8 @@ is_illegal_windows_filename_char :: proc(c: rune) -> bool {
 	switch c {
 	case '/', '\\', '<', '>', ':', '"', '|', '?', '*':
 		return true
-	case:
-		return false
 	}
+	return false
 }
 
 // sanitize_string_to_filename converts s to filename with appended extension.
@@ -148,6 +127,7 @@ sanitize_string_to_filename :: proc(
 	allocator := context.allocator,
 ) -> string {
 	b := strings.builder_make_len_cap(0, len(s), allocator)
+	defer strings.builder_destroy(&b)
 
 	for r in s {
 		switch {
@@ -167,4 +147,144 @@ sanitize_string_to_filename :: proc(
 	components := []string{collapsed == "" ? "file" : collapsed, extension}
 
 	return strings.concatenate(components, allocator = allocator)
+}
+
+// Writes the file only if its on-disk content differs from data,
+// preserving its modification time otherwise and avoiding wearing
+// out the disk.
+write_entire_file_if_content_differs :: proc(
+	filename: string,
+	data: []byte,
+	allocator := context.allocator,
+) -> (
+	written: bool,
+	err: os.Error,
+) {
+	// If cannot get the file metadata,
+	// for example it doesn't exist, then write.
+	info, stat_err := os.stat(filename, allocator)
+	defer os.file_info_delete(info, allocator)
+	if stat_err != nil {
+		return true, os.write_entire_file(filename, data)
+	}
+
+	// Fast path for different file sizes. The file content
+	// is definitely different if the size differs.
+	if info.size != i64(len(data)) {
+		return true, os.write_entire_file(filename, data)
+	}
+
+	// If the size is the same, ensure it's the same contents.
+	// If there's any read errors or the content is different,
+	// then force write.
+	existing, read_err := os.read_entire_file(filename, allocator)
+	defer delete(existing, allocator = allocator)
+	if read_err != nil {
+		return true, os.write_entire_file(filename, data)
+	}
+	if !bytes.equal(existing, data) {
+		return true, os.write_entire_file(filename, data)
+	}
+
+	// All difference tests passed, the content is
+	// the same - no write needed.
+	return false, nil
+}
+
+read_entire_file_aligned :: proc {
+	read_entire_file_from_path_aligned,
+	read_entire_file_from_file_aligned,
+}
+
+// read_entire_file_from_path_aligned does the same as os.read_entire_file_from_path
+// but accepts an optional alignment.
+@(require_results)
+read_entire_file_from_path_aligned :: proc(
+	name: string,
+	alignment: int,
+	allocator: runtime.Allocator,
+	loc := #caller_location,
+) -> (
+	data: []byte,
+	err: os.Error,
+) {
+	f := os.open(name) or_return
+	defer os.close(f)
+	return read_entire_file_from_file_aligned(
+		f = f,
+		alignment = alignment,
+		allocator = allocator,
+		loc = loc,
+	)
+}
+
+// read_entire_file_from_file_aligned does the same as os.read_entire_file_from_file
+// but accepts an optional alignment.
+@(require_results)
+read_entire_file_from_file_aligned :: proc(
+	f: ^os.File,
+	alignment: int,
+	allocator: runtime.Allocator,
+	loc := #caller_location,
+) -> (
+	data: []byte,
+	err: os.Error,
+) {
+	size: int
+	has_size := false
+	if size64, serr := os.file_size(f); serr == nil {
+		if i64(int(size64)) == size64 {
+			has_size = true
+			size = int(size64)
+		}
+	}
+
+	if has_size && size > 0 {
+		total: int
+		data = make_aligned([]byte, size, alignment, allocator, loc) or_return
+		for total < len(data) {
+			n: int
+			n, err = os.read(f, data[total:])
+			total += n
+			if err != nil {
+				if err == .EOF {
+					err = nil
+				}
+				data = data[:total]
+				break
+			}
+		}
+		return
+	} else {
+		buffer: [1024]byte
+
+		// Workaround to allocate an aligned dynamic array.
+		out_buffer: [dynamic]byte
+		{
+			out_len :: 0
+			out_cap :: 0
+			runtime.make_dynamic_array_error_loc(loc, out_len, out_cap)
+			out_buffer.allocator = allocator // initialize allocator before just in case it fails to allocate any memory
+			data := runtime.mem_alloc_bytes(out_cap, alignment, allocator, loc) or_return
+			use_zero := data == nil
+			raw_out_buffer := (^runtime.Raw_Dynamic_Array)(&out_buffer)
+			raw_out_buffer.data = raw_data(data)
+			raw_out_buffer.len = 0 if use_zero else out_len
+			raw_out_buffer.cap = 0 if use_zero else out_cap
+		}
+
+		for {
+			n: int
+			n, err = os.read(f, buffer[:])
+			if _, aerr := append_elems(&out_buffer, ..buffer[:n], loc = loc); aerr != nil {
+				return out_buffer[:], aerr
+			}
+			if err != nil {
+				if err == .EOF || err == .Broken_Pipe {
+					err = nil
+				}
+				return out_buffer[:], err
+			}
+		}
+	}
 }

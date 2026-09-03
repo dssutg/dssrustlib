@@ -1,7 +1,5 @@
 package utils
 
-import "core:fmt"
-import "core:io"
 import "core:strings"
 import "core:time"
 import "core:time/datetime"
@@ -12,22 +10,6 @@ Day_Duration :: 24 * time.Hour
 // Days_Per_Week is the number of days in a week.
 Days_Per_Week :: 7
 
-// Seconds_Per_Minute is the number of seconds in a minute.
-Seconds_Per_Minute :: 60
-
-// Seconds_Per_Hour is the number of seconds in an hour.
-Seconds_Per_Hour :: 60 * Seconds_Per_Minute
-
-// Seconds_Per_Day is the number of seconds in a day.
-Seconds_Per_Day :: 24 * Seconds_Per_Hour
-
-// Seconds_Per_Week is the number of seconds in a week.
-Seconds_Per_Week :: Days_Per_Week * Seconds_Per_Day
-
-// Days_Per_400_Years is the number of days in a 400-year cycle (146097),
-// which is the period after which the Gregorian calendar repeats.
-Days_Per_400_Years :: 365 * 400 + 97
-
 // Hour_12 describes 12-hour format.
 Hour_12 :: struct {
 	hour:  int, // 12-hour format (1..12)
@@ -37,10 +19,10 @@ Hour_12 :: struct {
 // hour12_string returns the string representation of the 12-hour format.
 // The returned string is allocated with allocator, so the caller must delete it.
 hour12_string :: proc(hour12: Hour_12, allocator := context.allocator) -> string {
-	if hour12.is_pm {
-		return fmt.aprintf("%d PM", hour12.hour, allocator = allocator)
-	}
-	return fmt.aprintf("%d AM", hour12.hour, allocator = allocator)
+	sb := strings.builder_make_len_cap(0, len("12 PM"), allocator = allocator)
+	strings.write_int(&sb, hour12.hour)
+	strings.write_string(&sb, hour12.is_pm ? " PM" : " AM")
+	return strings.to_string(sb)
 }
 
 // hour12_to_24_format returns the 24-hour format of the 12-format time.
@@ -48,16 +30,10 @@ hour12_string :: proc(hour12: Hour_12, allocator := context.allocator) -> string
 hour12_to_24_format :: proc(hour12: Hour_12) -> int {
 	// Handle special case.
 	if hour12.hour == 12 {
-		if hour12.is_pm {
-			return 12
-		}
-		return 0
+		return hour12.is_pm ? 12 : 0
 	}
 	// General conversion.
-	if hour12.is_pm {
-		return hour12.hour + 12
-	}
-	return hour12.hour
+	return hour12.is_pm ? hour12.hour + 12 : hour12.hour
 }
 
 // make_hour12_from_24 returns the 12-hour format of the 24-format time.
@@ -74,11 +50,7 @@ make_hour12_from_24 :: proc(hour24: int) -> Hour_12 {
 	h %= 12
 
 	// Handle special case.
-	if h == 0 {
-		hour12.hour = 12
-	} else {
-		hour12.hour = h
-	}
+	hour12.hour = h == 0 ? 12 : h
 
 	return hour12
 }
@@ -111,12 +83,7 @@ get_day_duration :: proc(t: time.Time) -> time.Duration {
 // (wraps around if negative).
 duration_between_day_times :: proc(start, end: time.Duration) -> time.Duration {
 	diff := end - start
-
-	if diff < 0 {
-		return diff + Day_Duration
-	}
-
-	return diff
+	return diff < 0 ? diff + Day_Duration : diff
 }
 
 // hms_to_duration returns the duration of the provided 24-hour
@@ -131,20 +98,14 @@ hms_to_duration :: proc(hour, minute, second: int) -> time.Duration {
 sleep_until_hms :: proc(hour, minute, second: int) {
 	start := get_day_duration(time.now())
 	end := hms_to_duration(hour, minute, second)
-
-	duration := duration_between_day_times(start, end)
-
-	time.sleep(duration)
+	time.sleep(duration_between_day_times(start, end))
 }
 
 // days_in_month returns the number of days in the provided month.
 // Leap years are considered.
 days_in_month :: proc(month: datetime.Month, year: int) -> int {
 	if month == .February {
-		if time.is_leap_year(year) {
-			return 29
-		}
-		return 28
+		return time.is_leap_year(year) ? 29 : 28
 	}
 
 	// With the special case of February eliminated, the pattern is
@@ -177,50 +138,17 @@ days_in_month :: proc(month: datetime.Month, year: int) -> int {
 	//    11   1_01_1 + 1 = 110_0  0
 	//    12   1_10_0 + 1 = 110_1  1
 	m := int(month)
-	return 30 + int((m + (m >> 3)) & 1)
-}
-
-// The running sum of the number of days before each month.
-// This is only for non-leap years.
-DaysBeforeMonthNonLeap := [12]int {
-	0, // before January
-	0 + 31, // before February
-	0 + 31 + 28, // before March
-	0 + 31 + 28 + 31, // before April
-	0 + 31 + 28 + 31 + 30, // before May
-	0 + 31 + 28 + 31 + 30 + 31, // before June
-	0 + 31 + 28 + 31 + 30 + 31 + 30, // before July
-	0 + 31 + 28 + 31 + 30 + 31 + 30 + 31, // before August
-	0 + 31 + 28 + 31 + 30 + 31 + 30 + 31 + 31, // before September
-	0 + 31 + 28 + 31 + 30 + 31 + 30 + 31 + 31 + 30, // before October
-	0 + 31 + 28 + 31 + 30 + 31 + 30 + 31 + 31 + 30 + 31, // before November
-	0 + 31 + 28 + 31 + 30 + 31 + 30 + 31 + 31 + 30 + 31 + 30, // before December
-}
-
-// The running sum of the number of days before each month.
-// This is only for leap years.
-DaysBeforeMonthLeap := [12]int {
-	0, // before January
-	0 + 31, // before February
-	0 + 31 + 29, // before March
-	0 + 31 + 29 + 31, // before April
-	0 + 31 + 29 + 31 + 30, // before May
-	0 + 31 + 29 + 31 + 30 + 31, // before June
-	0 + 31 + 29 + 31 + 30 + 31 + 30, // before July
-	0 + 31 + 29 + 31 + 30 + 31 + 30 + 31, // before August
-	0 + 31 + 29 + 31 + 30 + 31 + 30 + 31 + 31, // before September
-	0 + 31 + 29 + 31 + 30 + 31 + 30 + 31 + 31 + 30, // before October
-	0 + 31 + 29 + 31 + 30 + 31 + 30 + 31 + 31 + 30 + 31, // before November
-	0 + 31 + 29 + 31 + 30 + 31 + 30 + 31 + 31 + 30 + 31 + 30, // before December
+	return 30 + int((m + m >> 3) & 1)
 }
 
 // days_before_month returns the number of days in the provided month.
 // Leap years are considered.
 days_before_month :: proc(month: datetime.Month, year: int) -> int {
-	if time.is_leap_year(year) {
-		return DaysBeforeMonthLeap[int(month) - 1]
+	days := int(time.days_before[int(month) - 1])
+	if time.is_leap_year(year) && month >= .February {
+		return days + 1 // add one day to February (28 -> 29)
 	}
-	return DaysBeforeMonthNonLeap[int(month) - 1]
+	return days
 }
 
 // month_start_weekday returns the weekday (0 is Sunday) of the first day in this month.
@@ -232,51 +160,61 @@ month_start_weekday :: proc(month: datetime.Month, year: int) -> int {
 }
 
 // print_standard_month_calendar prints the standard calendar
-// starting with Sunday. Internal padding is allocated with allocator.
+// starting with Sunday.
 print_standard_month_calendar :: proc(
-	w: io.Writer,
 	month: datetime.Month,
 	year: int,
 	allocator := context.allocator,
-) {
-	header1_len :=
-		len(Month_Names[int(month) - 1]) + 1 + digit_count_uint64(abs_to_uint64(i64(year)))
+) -> string {
+	sb := strings.builder_make_len_cap(0, 256, allocator = allocator)
+
+	header1_len := len(Month_Names[int(month) - 1]) + 1 + digit_count_uint64(abs_to_uint64(i64(year)))
 	if year < 0 {
 		header1_len += 1 // for minus sign
 	}
 
-	header2 := "Su Mo Tu We Th Fr Sa"
+	header2 :: "Su Mo Tu We Th Fr Sa"
 
 	// Print space to center header 1.
-	pad := strings.repeat(" ", (len(header2) - header1_len) / 2, allocator)
-	defer delete(pad, allocator)
-	fmt.wprint(w, pad)
+	for i in 0 ..< (len(header2) - header1_len) / 2 {
+		strings.write_byte(&sb, ' ')
+	}
 
 	// Print header 1.
-	fmt.wprintf(w, "%s %d\n", Month_Names[int(month) - 1], year)
+	strings.write_string(&sb, Month_Names[int(month) - 1])
+	strings.write_byte(&sb, ' ')
+	strings.write_int(&sb, year)
+	strings.write_byte(&sb, '\n')
 
 	// Print header 2.
-	fmt.wprintln(w, header2)
+	strings.write_string(&sb, header2)
+	strings.write_byte(&sb, '\n')
 
 	// Compute calendar properties.
 	start_day := month_start_weekday(month, year)
 	days := days_in_month(month, year)
 
 	// Print space to skip previous month's weekdays.
-	pad2 := strings.repeat(" ", start_day * 3, allocator)
-	defer delete(pad2, allocator)
-	fmt.wprint(w, pad2)
+	for i in 0 ..< start_day * 3 {
+		strings.write_byte(&sb, ' ')
+	}
 
 	// Print the calendar.
 	col := start_day
 	for day in 1 ..= days {
-		fmt.wprintf(w, "%2d ", day)
+		day_hi := day / 10 % 10
+		day_lo := day % 10
+		strings.write_byte(&sb, day_hi == 0 ? ' ' : byte(day_hi) + '0')
+		strings.write_byte(&sb, byte(day_lo) + '0')
+		strings.write_byte(&sb, ' ')
 		col += 1
 		if col % 7 == 0 {
-			fmt.wprintln(w)
+			strings.write_byte(&sb, '\n')
 		}
 	}
 	if col % 7 != 0 {
-		fmt.wprintln(w)
+		strings.write_byte(&sb, '\n')
 	}
+
+	return strings.to_string(sb)
 }

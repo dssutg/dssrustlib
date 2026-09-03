@@ -38,25 +38,24 @@ string_to_bcd_slice_le :: proc(arr: []byte, s: string, end: byte = 0xa) {
 // (first digit in the MSB nibble, second - LSB).
 // The returned string is allocated with allocator, so the caller must delete it.
 bcd_to_string_be :: proc(bcd: []byte, allocator := context.allocator) -> string {
-	out := make([dynamic]byte, 0, len(bcd) * 2, allocator)
+	out := make([]byte, len(bcd) * 2, allocator = allocator)
+	out_len := 0
 
 	for d in bcd {
 		high, low := d >> 4, d & 0xF
 
 		// Decode high.
-		if high > 9 {
-			break
-		}
-		append(&out, high + '0')
+		if high > 9 do break
+		out[out_len] = high + '0'
+		out_len += 1
 
 		// Decode low.
-		if low > 9 {
-			break
-		}
-		append(&out, low + '0')
+		if low > 9 do break
+		out[out_len] = low + '0'
+		out_len += 1
 	}
-	return string(out[:])
 
+	return string(out[:out_len])
 }
 
 // bcd_to_bytes_be converts the BCD byte stream to a slice of bytes, each
@@ -65,25 +64,24 @@ bcd_to_string_be :: proc(bcd: []byte, allocator := context.allocator) -> string 
 // (first digit in the MSB nibble, second - LSB).
 // The returned slice is allocated with allocator, so the caller must delete it.
 bcd_to_bytes_be :: proc(bcd: []byte, allocator := context.allocator) -> []byte {
-	out := make([dynamic]byte, 0, len(bcd) * 2, allocator)
+	out := make([dynamic]byte, len(bcd) * 2, allocator = allocator)
+	out_len := 0
 
 	for d in bcd {
 		high, low := d >> 4, d & 0xF
 
 		// Decode high.
-		if high > 9 {
-			break
-		}
-		append(&out, high + '0')
+		if high > 9 do break
+		out[out_len] = high + '0'
+		out_len += 1
 
 		// Decode low.
-		if low > 9 {
-			break
-		}
-		append(&out, low + '0')
+		if low > 9 do break
+		out[out_len] = low + '0'
+		out_len += 1
 	}
 
-	return out[:]
+	return out[:out_len]
 }
 
 // bcd_to_string_le returns the string representation of the Binary Encoded
@@ -92,25 +90,24 @@ bcd_to_bytes_be :: proc(bcd: []byte, allocator := context.allocator) -> []byte {
 // (first digit in the LSB nibble, second - MSB).
 // The returned string is allocated with allocator, so the caller must delete it.
 bcd_to_string_le :: proc(bcd: []byte, allocator := context.allocator) -> string {
-	out := make([dynamic]byte, 0, len(bcd) * 2, allocator)
+	out := make([]byte, len(bcd) * 2, allocator = allocator)
+	out_len := 0
 
 	for d in bcd {
 		low, high := d >> 4, d & 0xF
 
 		// Decode high.
-		if high > 9 {
-			break
-		}
-		append(&out, high + '0')
+		if high > 9 do break
+		out[out_len] = high + '0'
+		out_len += 1
 
 		// Decode low.
-		if low > 9 {
-			break
-		}
-		append(&out, low + '0')
+		if low > 9 do break
+		out[out_len] = low + '0'
+		out_len += 1
 	}
 
-	return string(out[:])
+	return string(out[:out_len])
 }
 
 // bcd_to_bytes_le converts the BCD byte stream to a slice of bytes, each
@@ -119,23 +116,22 @@ bcd_to_string_le :: proc(bcd: []byte, allocator := context.allocator) -> string 
 // Endian (first digit in the LSB nibble, second - MSB).
 // The returned slice is allocated with allocator, so the caller must delete it.
 bcd_to_bytes_le :: proc(bcd: []byte, allocator := context.allocator) -> []byte {
-	out := make([dynamic]byte, 0, len(bcd) * 2, allocator)
+	out := make([]byte, len(bcd) * 2, allocator = allocator)
+	out_len := 0
 
 	for d in bcd {
 		low, high := d >> 4, d & 0xF
 
 		// Decode high.
-		if high > 9 {
-			break
-		}
-		append(&out, high + '0')
+		if high > 9 do break
+		out[out_len] = high + '0'
+		out_len += 1
 
 		// Decode low.
-		if low > 9 {
-			break
-		}
-		append(&out, low + '0')
+		if low > 9 do break
+		out[out_len] = low + '0'
+		out_len += 1
 	}
 
-	return out[:]
+	return out[:out_len]
 }

@@ -9,9 +9,7 @@ test_digit_count_uint64 :: proc(t: ^testing.T) {
 	// Slow but surely correct implementation of the same function.
 	digit_count_slow :: proc(x: u64) -> int {
 		n := x
-		if n == 0 {
-			return 1
-		}
+		if n == 0 do return 1
 		c := 0
 		for n > 0 {
 			n /= 10

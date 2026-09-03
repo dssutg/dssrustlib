@@ -8,12 +8,11 @@ import "core:math/linalg"
 
 // mat4_translation returns the translation matrix based on vector v.
 mat4_translation :: proc(v: Vector3f) -> matrix[4, 4]f32 {
-	return matrix[4, 4]f32{
-		1, 0, 0, v.x,
-		0, 1, 0, v.y,
-		0, 0, 1, v.z,
-		0, 0, 0, 1,
-	}
+	m: matrix[4, 4]f32 = 1
+	m[0, 3] = v.x
+	m[1, 3] = v.y
+	m[2, 3] = v.z
+	return m
 }
 
 // mat4_perspective generates a perspective projection matrix with the given

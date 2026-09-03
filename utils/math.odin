@@ -15,12 +15,6 @@ MaxFloat64SafeInt :: 1 << 53
 // MaxUintptr is the maximum value of uintptr.
 MaxUintptr :: ~uintptr(0)
 
-// compare_ordered returns -1 if a < b, 1 if a > b, and 0 if a == b.
-// The type T must be ordered (integers, floats, strings, ...).
-compare_ordered :: proc(a, b: $T) -> int where intrinsics.type_is_ordered(T) {
-	return a < b ? -1 : (a > b ? 1 : 0)
-}
-
 // wrap_with_offset returns (i + offset) wrapped into [0, n). n must be > 0.
 wrap_with_offset :: proc(
 	i, offset, n: $T,
@@ -39,10 +33,7 @@ wrap_index :: proc(
 	index, length: $T,
 ) -> T where intrinsics.type_is_integer(T) &&
 	!intrinsics.type_is_unsigned(T) {
-	if length == 0 {
-		return 0
-	}
-	return index %% length
+	return length == 0 ? 0 : index %% length
 }
 
 // is_whole_float64 reports whether x is an integer value.
@@ -142,12 +133,6 @@ safely_increment :: proc(v: $T) -> T where intrinsics.type_is_integer(T) {
 	return v
 }
 
-// compare_bool returns 1 if a > b; -1 if a < b; 0 if a = b.
-// The function compiles to branchless code and is inline-friendly.
-compare_bool :: proc(a, b: bool) -> int {
-	return int(a) - int(b)
-}
-
 // Pow10TabUint64[i] = 10^i for u64.
 Pow10TabUint64 := [20]u64 {
 	1,
@@ -177,13 +162,8 @@ Pow10TabUint64 := [20]u64 {
 // If the power results in the integer that cannot be represented by u64,
 // max(u64) is returned.
 pow10_uint64 :: proc(pow: int) -> u64 {
-	if pow < 0 {
-		return 0
-	}
-	if pow >= len(Pow10TabUint64) {
-		return max(u64)
-	}
-	return Pow10TabUint64[pow]
+	if pow < 0 do return 0
+	return pow >= len(Pow10TabUint64) ? max(u64) : Pow10TabUint64[pow]
 }
 
 // bit64_len_to_near_pow10_tab[bits.len_64(i)] = max(1, decimalDigitCount(i) - 1) for u64.
@@ -299,10 +279,7 @@ digit_count_uint64 :: proc(x: u64) -> int {
 abs_to_uint8 :: proc(x: i8) -> u8 {
 	if x < 0 {
 		// Special case for the minimum possible value.
-		if x == min(i8) {
-			return u8(max(i8)) + 1
-		}
-		return u8(-x)
+		return x == min(i8) ? u8(max(i8)) + 1 : u8(-x)
 	}
 	return u8(x)
 }
@@ -313,10 +290,7 @@ abs_to_uint8 :: proc(x: i8) -> u8 {
 abs_to_uint16 :: proc(x: i16) -> u16 {
 	if x < 0 {
 		// Special case for the minimum possible value.
-		if x == min(i16) {
-			return u16(max(i16)) + 1
-		}
-		return u16(-x)
+		return x == min(i16) ? u16(max(i16)) + 1 : u16(-x)
 	}
 	return u16(x)
 }
@@ -327,10 +301,7 @@ abs_to_uint16 :: proc(x: i16) -> u16 {
 abs_to_uint32 :: proc(x: i32) -> u32 {
 	if x < 0 {
 		// Special case for the minimum possible value.
-		if x == min(i32) {
-			return u32(max(i32)) + 1
-		}
-		return u32(-x)
+		return x == min(i32) ? u32(max(i32)) + 1 : u32(-x)
 	}
 	return u32(x)
 }
@@ -341,10 +312,7 @@ abs_to_uint32 :: proc(x: i32) -> u32 {
 abs_to_uint64 :: proc(x: i64) -> u64 {
 	if x < 0 {
 		// Special case for the minimum possible value.
-		if x == min(i64) {
-			return u64(max(i64)) + 1
-		}
-		return u64(-x)
+		return x == min(i64) ? u64(max(i64)) + 1 : u64(-x)
 	}
 	return u64(x)
 }
@@ -451,13 +419,8 @@ get_min_distance_between_radians :: proc(
 // binomial computes the binomial coefficient n choose k. If k is outside the
 // range [0, n], zero is returned.
 binomial :: proc(n, k: $T) -> T where intrinsics.type_is_integer(T) {
-	if k < 0 || k > n {
-		return 0
-	}
-
-	if k == 0 || k == n {
-		return 1
-	}
+	if k < 0 || k > n do return 0
+	if k == 0 || k == n do return 1
 
 	coefficient: T = 1
 
@@ -513,13 +476,9 @@ calculate_square_size_fitting_container :: proc(
 // n itself is returned. Uses bits.len_u64 (CLZ-based) for O(1) performance.
 round_to_power_of_two :: proc(n: $T) -> T where intrinsics.type_is_integer(T) {
 	when intrinsics.type_is_unsigned(T) {
-		if n <= 1 {
-			return n
-		}
+		if n <= 1 do return n
 	} else {
-		if n <= 0 {
-			return 0
-		}
+		if n <= 0 do return 0
 	}
 	// n-1 ensures that exact powers of two (e.g. 8->7) don't round up.
 	// bits.len_u64 returns the bit-width of n-1, so 1<<result gives the
@@ -549,14 +508,12 @@ multiply_matrices :: proc(
 	ok: bool,
 ) where intrinsics.type_is_numeric(T) {
 	rows_a := len(a)
-	if rows_a == 0 {
-		return
-	}
+	if rows_a == 0 do return
+
 	cols_a := len(a[0])
 	rows_b := len(b)
-	if rows_b == 0 || cols_a != rows_b {
-		return
-	}
+	if rows_b == 0 || cols_a != rows_b do return
+
 	cols_b := len(b[0])
 
 	result = make([][]T, rows_a, allocator)

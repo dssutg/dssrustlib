@@ -66,17 +66,6 @@ test_slice_get_elem_or_zero :: proc(t: ^testing.T) {
 
 @(test)
 test_map_slice_family :: proc(t: ^testing.T) {
-	strs := map_int_slice_to_string([]int{1, 20, 300})
-	defer delete(strs)
-	defer for s in strs {
-		defer delete(s)
-	}
-	testing.expect(
-		t,
-		len(strs) == 3 && strs[0] == "1" && strs[1] == "20" && strs[2] == "300",
-		fmt.tprintf("got %v", strs),
-	)
-
 	strs2 := map_to_string_slice([]int{1, 2, 3})
 	defer delete(strs2)
 	defer for s in strs2 {

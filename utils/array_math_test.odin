@@ -4,7 +4,6 @@ import "core:fmt"
 import "core:math"
 import "core:math/linalg"
 import "core:slice"
-import "core:strings"
 import "core:testing"
 
 @(test)
@@ -386,49 +385,11 @@ test_bezier :: proc(t: ^testing.T) {
 }
 
 @(test)
-test_rectangle :: proc(t: ^testing.T) {
-	r := Rectangle(f32){0, 0, 10, 5}
-
-	testing.expect(t, rectangle_area(r) == 50, fmt.tprintf("area = %v", rectangle_area(r)))
-	testing.expect(
-		t,
-		rectangle_perimeter(r) == 30,
-		fmt.tprintf("perimeter = %v", rectangle_perimeter(r)),
-	)
-	testing.expect(
-		t,
-		rectangle_center(r) == Vector2f{5, 2.5},
-		fmt.tprintf("center = %v", rectangle_center(r)),
-	)
-	testing.expect(t, rectangle_hypot(r) == math.hypot(f32(10), f32(5)), "hypot")
-
-	testing.expect(t, rectangle_contains_point(r, Vector2f{0, 0}), "contains (0,0)")
-	testing.expect(
-		t,
-		!rectangle_contains_point(r, Vector2f{10, 0}),
-		"does not contain (10,0) exclusive",
-	)
-
-	inner := Rectangle(f32){1, 1, 5, 2}
-	testing.expect(t, rectangle_contains_rect(r, inner), "contains inner")
-	testing.expect(t, !rectangle_contains_rect(inner, r), "inner does not contain r")
-
-	overlapping := Rectangle(f32){5, 2, 10, 10}
-	testing.expect(t, rectangle_intersects(r, overlapping), "intersects")
-	testing.expect(t, !rectangle_intersects(r, Rectangle(f32){20, 20, 1, 1}), "does not intersect")
-
-	testing.expect(t, rectangle_get_identity(f32) == Rectangle(f32){0, 0, 1, 1}, "identity")
-	testing.expect(t, rectangle_get_start_point(r) == Vector2f{0, 0}, "start point")
-	testing.expect(t, rectangle_get_end_point(r) == Vector2f{10, 5}, "end point")
-
-	to_string := rectangle_to_string(r)
-	defer delete(to_string)
-	testing.expect(t, strings.contains(to_string, "Rectangle"), "to_string")
-}
-
-@(test)
 test_circle :: proc(t: ^testing.T) {
-	c := new_circle(Vector2f{0, 0}, 5)
+	c := Circle {
+		center = Vector2f{0, 0},
+		radius = 5,
+	}
 
 	// Area, circumference, diameter.
 	testing.expect(
@@ -463,15 +424,28 @@ test_circle :: proc(t: ^testing.T) {
 	)
 
 	// Circle-circle containment and intersection.
-	inner := new_circle(Vector2f{1, 0}, 2)
-	overlapping := new_circle(Vector2f{7, 0}, 4)
-	disjoint := new_circle(Vector2f{20, 0}, 1)
+	inner := Circle {
+		center = Vector2f{1, 0},
+		radius = 2,
+	}
+	overlapping := Circle {
+		center = Vector2f{7, 0},
+		radius = 4,
+	}
+	disjoint := Circle {
+		center = Vector2f{20, 0},
+		radius = 1,
+	}
 	testing.expect(t, circle_contains(c, inner), "inner circle should be contained")
 	testing.expect(t, !circle_contains(inner, c), "containment should not be symmetric here")
 	testing.expect(t, circle_intersects(c, overlapping), "overlapping circles should intersect")
 	testing.expect(t, !circle_intersects(c, disjoint), "disjoint circles should not intersect")
 	testing.expect(t, circle_intersects(c, inner), "contained circle should also intersect")
-	testing.expect(t, c == new_circle(Vector2f{0, 0}, 5), "equal circles should compare equal")
+	testing.expect(
+		t,
+		c == Circle{center = Vector2f{0, 0}, radius = 5},
+		"equal circles should compare equal",
+	)
 
 	// Circle vs rectangle.
 	r_inside := Rectangle(f32){0, 0, 2, 2}

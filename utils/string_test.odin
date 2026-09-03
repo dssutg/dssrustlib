@@ -88,6 +88,7 @@ test_string_collapse_spaces :: proc(t: ^testing.T) {
 	// Already clean: no allocation, the original slice is returned.
 	s := "a b c"
 	got2 := string_collapse_spaces(s)
+	defer delete(got2)
 	testing.expect(t, got2 == "a b c", fmt.tprintf("got %q", got2))
 }
 

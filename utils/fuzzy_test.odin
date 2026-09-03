@@ -10,25 +10,19 @@ test_fuzzy_search :: proc(t: ^testing.T) {
 		id:   int,
 	}
 
-	identity :: proc(s: string) -> string {
-		return s
-	}
+	identity :: proc(s: string) -> string {return s}
+	get_name :: proc(it: Item) -> string {return it.name}
 
-	get_name :: proc(it: Item) -> string {
-		return it.name
-	}
-
-	items := []Item{
-		{"Apple", 1},
-		{"Banana", 2},
-		{"Avocado", 3},
-		{"Cherry", 4},
-	}
+	items := []Item{{"Apple", 1}, {"Banana", 2}, {"Avocado", 3}, {"Cherry", 4}}
 
 	// Empty query returns a clone of the whole array.
 	all := fuzzy_search("", items, identity, get_name)
 	defer delete(all)
-	testing.expect(t, len(all) == len(items), fmt.tprintf("empty query: got %d items, want %d", len(all), len(items)))
+	testing.expect(
+		t,
+		len(all) == len(items),
+		fmt.tprintf("empty query: got %d items, want %d", len(all), len(items)),
+	)
 
 	// Exact substring match wins (identity clean is case-sensitive).
 	res := fuzzy_search("Apple", items, identity, get_name)

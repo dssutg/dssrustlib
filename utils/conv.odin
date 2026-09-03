@@ -1,7 +1,5 @@
 package utils
 
-import "base:intrinsics"
-import "core:fmt"
 import "core:strconv"
 import "core:strings"
 
@@ -18,9 +16,8 @@ string_to_bool :: proc(s: string) -> bool {
 		switch s[0] {
 		case 'T', 't', 'Y', 'y', '1':
 			return true
-		case:
-			return false
 		}
+		return false
 	case 2:
 		// "on"
 		return (s[0] == 'O' || s[0] == 'o') && (s[1] == 'N' || s[1] == 'n')
@@ -41,17 +38,6 @@ string_to_bool :: proc(s: string) -> bool {
 		)
 	case:
 		return false
-	}
-}
-
-// itoa converts any integer type to its base-10 string representation.
-// The returned string is allocated with allocator, so the caller must delete it.
-itoa :: proc(v: $T, allocator := context.allocator) -> string where intrinsics.type_is_integer(T) {
-	buf: [40]byte
-	when intrinsics.type_is_unsigned(T) {
-		return strings.clone(strconv.write_uint(buf[:], u64(v), 10), allocator)
-	} else {
-		return strings.clone(strconv.write_int(buf[:], i64(v), 10), allocator)
 	}
 }
 
@@ -115,26 +101,6 @@ parse_decimal_int32 :: proc(s: string) -> (i32, bool) {
 	return i32(x), ok
 }
 
-// parse_decimal_uint64 is a type-safe wrapper around strconv.parse_u64_of_base.
-parse_decimal_uint64 :: proc(s: string) -> (u64, bool) {
-	return strconv.parse_u64_of_base(s, 10)
-}
-
-// parse_decimal_int64 is a type-safe wrapper around strconv.parse_i64_of_base.
-parse_decimal_int64 :: proc(s: string) -> (i64, bool) {
-	return strconv.parse_i64_of_base(s, 10)
-}
-
-// parse_float32 is a type-safe wrapper around strconv.parse_f32.
-parse_float32 :: proc(s: string) -> (f32, bool) {
-	return strconv.parse_f32(s)
-}
-
-// parse_float64 is a type-safe wrapper around strconv.parse_f64.
-parse_float64 :: proc(s: string) -> (f64, bool) {
-	return strconv.parse_f64(s)
-}
-
 // format_float32 is a type-safe wrapper around strconv.write_float
 // with the 'f' format, shortest representation, and 32-bit size.
 // The returned string is allocated with allocator, so the caller must delete it.
@@ -149,11 +115,6 @@ format_float32 :: proc(x: f32, allocator := context.allocator) -> string {
 format_float64 :: proc(x: f64, allocator := context.allocator) -> string {
 	buf: [40]byte
 	return strings.clone(strconv.write_float(buf[:], x, 'f', -1, 64), allocator)
-}
-
-// byte_to_bool returns the boolean representation of the provided byte value.
-byte_to_bool :: proc(b: byte) -> bool {
-	return b != 0
 }
 
 // format_hms_time returns the textual HH:MM:SS representation of the
@@ -260,13 +221,13 @@ format_hm_time :: proc(seconds: u64, allocator := context.allocator) -> string {
 format_ipv4_octets :: proc(a, b, c, d: byte, allocator := context.allocator) -> string {
 	sb := strings.builder_make_len_cap(0, 15, allocator) // enough to hold xxx.xxx.xxx.xxx
 
-	builder_write_uint(&sb, u64(a), 10)
+	strings.write_uint(&sb, uint(a))
 	strings.write_byte(&sb, '.')
-	builder_write_uint(&sb, u64(b), 10)
+	strings.write_uint(&sb, uint(b))
 	strings.write_byte(&sb, '.')
-	builder_write_uint(&sb, u64(c), 10)
+	strings.write_uint(&sb, uint(c))
 	strings.write_byte(&sb, '.')
-	builder_write_uint(&sb, u64(d), 10)
+	strings.write_uint(&sb, uint(d))
 
 	return strings.to_string(sb)
 }
@@ -278,31 +239,13 @@ format_ipv4_octets :: proc(a, b, c, d: byte, allocator := context.allocator) -> 
 format_ipv4_octet_slice :: proc(octets: []byte, allocator := context.allocator) -> string {
 	sb := strings.builder_make_len_cap(0, 15, allocator) // enough to hold xxx.xxx.xxx.xxx
 
-	builder_write_uint(&sb, u64(octets[0]), 10)
+	strings.write_uint(&sb, uint(octets[0]))
 	strings.write_byte(&sb, '.')
-	builder_write_uint(&sb, u64(octets[1]), 10)
+	strings.write_uint(&sb, uint(octets[1]))
 	strings.write_byte(&sb, '.')
-	builder_write_uint(&sb, u64(octets[2]), 10)
+	strings.write_uint(&sb, uint(octets[2]))
 	strings.write_byte(&sb, '.')
-	builder_write_uint(&sb, u64(octets[3]), 10)
+	strings.write_uint(&sb, uint(octets[3]))
 
 	return strings.to_string(sb)
-}
-
-// to_string converts v to string as defined by fmt.tprint.
-// The returned string is allocated with allocator, so the caller must delete it.
-to_string :: proc(v: $T, allocator := context.allocator) -> string {
-	return fmt.aprint(v, allocator = allocator)
-}
-
-// builder_write_uint writes the base representation of u into the builder.
-builder_write_uint :: proc(b: ^strings.Builder, u: u64, base: int) {
-	buf: [40]byte
-	strings.write_string(b, strconv.write_uint(buf[:], u, base))
-}
-
-// builder_write_int writes the base representation of i into the builder.
-builder_write_int :: proc(b: ^strings.Builder, i: i64, base: int) {
-	buf: [40]byte
-	strings.write_string(b, strconv.write_int(buf[:], i, base))
 }

@@ -1,7 +1,6 @@
 // Map manipulation routines.
 package utils
 
-import "base:intrinsics"
 import "base:runtime"
 import "core:slice"
 
@@ -37,27 +36,4 @@ get_sorted_map_entries :: proc(
 		return a.key < b.key
 	})
 	return
-}
-
-// reversed_map returns the reverse of the map m that maps values to keys.
-// The returned map is allocated with allocator, so the caller must delete it.
-reversed_map :: proc(
-	m: map[$K]$V,
-	allocator := context.allocator,
-) -> map[V]K where intrinsics.type_is_comparable(V) {
-	rv := make(map[V]K, len(m), allocator)
-	for k, v in m {
-		rv[v] = k
-	}
-	return rv
-}
-
-// init_map ensures the map is initialized. If the map has already been
-// initialized, this procedure is a no-op. A newly created map is allocated
-// with allocator.
-init_map :: proc(m: map[$K]$V, allocator := context.allocator) -> map[K]V {
-	if m == nil {
-		return make(map[K]V, 0, allocator)
-	}
-	return m
 }

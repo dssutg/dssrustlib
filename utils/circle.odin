@@ -13,25 +13,9 @@ Circle :: struct {
 	radius: f32,
 }
 
-// new_circle returns a new Circle with the given center and radius.
-new_circle :: proc(center: Vector2f, radius: f32) -> Circle {
-	return Circle{center, radius}
-}
-
-// circle_area returns the area of the circle.
-circle_area :: proc(c: Circle) -> f32 {
-	return math.PI * c.radius * c.radius
-}
-
-// circle_circumference returns the circumference of the circle.
-circle_circumference :: proc(c: Circle) -> f32 {
-	return math.TAU * c.radius
-}
-
-// circle_diameter returns the diameter of the circle.
-circle_diameter :: proc(c: Circle) -> f32 {
-	return 2 * c.radius
-}
+circle_area          :: proc(c: Circle) -> f32 {return math.PI * c.radius * c.radius}
+circle_circumference :: proc(c: Circle) -> f32 {return math.TAU * c.radius}
+circle_diameter      :: proc(c: Circle) -> f32 {return 2 * c.radius}
 
 // circle_to_string returns a human-readable representation of the circle.
 // The returned string is allocated with allocator, so the caller must delete
@@ -49,9 +33,7 @@ circle_contains_point :: proc(c: Circle, point: Vector2f) -> bool {
 // circle_contains reports whether the other circle is fully contained in c,
 // boundaries inclusive.
 circle_contains :: proc(c, other: Circle) -> bool {
-	if c.radius < other.radius {
-		return false
-	}
+	if c.radius < other.radius do return false
 	max_distance := c.radius - other.radius
 	return linalg.vector_length2(other.center - c.center) <= max_distance * max_distance
 }

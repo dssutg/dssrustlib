@@ -61,8 +61,12 @@ vector2f_from_polar :: proc(angle, radius: f32) -> Vector2f {
 
 // vector_is_nan reports whether any component of a is NaN.
 vector_is_nan :: proc(a: $T/[$N]$E) -> bool {
+	return vector_is_any_of(a, proc(x: E) -> bool {return math.is_nan(x)})
+}
+
+vector_is_any_of :: proc(a: $T/[$N]$E, f: proc(_: E) -> bool) -> bool {
 	for x in a {
-		if math.is_nan(x) {
+		if f(x) {
 			return true
 		}
 	}
@@ -77,9 +81,9 @@ vector_to_string :: proc(a: $T/[$N]$E, allocator := context.allocator) -> string
 	strings.write_string(&sb, "Vector{")
 	for x, i in a {
 		if i > 0 {
-			fmt.sbprintf(&sb, ", ")
+			strings.write_string(&sb, ", ")
 		}
-		fmt.sbprintf(&sb, "%g", x)
+		fmt.sbprint(&sb, x)
 	}
 	strings.write_byte(&sb, '}')
 
@@ -142,9 +146,7 @@ vector_snapped_ceil :: proc(a, b: $T/[$N]$E) -> T {return linalg.ceil(a / b) * b
 
 // vector2f_polar_angle returns the angle in radians of a measured from the
 // positive x-axis.
-vector2f_polar_angle :: proc(a: Vector2f) -> f32 {
-	return math.atan2(a.y, a.x)
-}
+vector2f_polar_angle :: proc(a: Vector2f) -> f32 {return math.atan2(a.y, a.x)}
 
 // vector2f_polar returns the polar coordinates (radius and angle in radians) of
 // a.
@@ -168,14 +170,10 @@ vector2f_rotate_around :: proc(a, p: Vector2f, radians: f32) -> Vector2f {
 
 // vector2f_normal returns a 90-degree counter-clockwise rotation of a (the
 // perpendicular / outward normal).
-vector2f_normal :: proc(a: Vector2f) -> Vector2f {
-	return {-a.y, a.x}
-}
+vector2f_normal :: proc(a: Vector2f) -> Vector2f {return {-a.y, a.x}}
 
 // vector2f_aspect returns the aspect ratio (x / y) of a.
-vector2f_aspect :: proc(a: Vector2f) -> f32 {
-	return a.x / a.y
-}
+vector2f_aspect :: proc(a: Vector2f) -> f32 {return a.x / a.y}
 
 // vector2f_get_intersection returns the intersection point of the two line
 // segments. Returns ok=false if the segments do not intersect.
@@ -220,9 +218,7 @@ vector3f_rotate :: proc(a: Vector3f, radians: f32, axis: Vector3f_Axis) -> Vecto
 
 // vector3f_normal returns the surface normal of the triangle defined by vertices
 // a, b, and c.
-vector3f_normal :: proc(a, b, c: Vector3f) -> Vector3f {
-	return linalg.cross(b - a, c - a)
-}
+vector3f_normal :: proc(a, b, c: Vector3f) -> Vector3f {return linalg.cross(b - a, c - a)}
 
 // vector3f_get_intersection returns the intersection point of the two line
 // segments projected onto the xy-plane. Returns ok=false if the segments do
