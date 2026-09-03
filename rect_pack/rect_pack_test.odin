@@ -1,5 +1,6 @@
 package rect_pack
 
+import "core:mem"
 import "core:testing"
 
 @(test)
@@ -21,9 +22,13 @@ test_basic_pack :: proc(t: ^testing.T) {
 		// padded slot must lie inside the bin
 		testing.expectf(
 			t,
-			r.x >= 0 && r.y >= 0 && r.x+r.w <= p.width && r.y+r.h <= p.height,
+			r.x >= 0 && r.y >= 0 && r.x + r.w <= p.width && r.y + r.h <= p.height,
 			"request %d out of bounds (%d,%d %dx%d)",
-			i, r.x, r.y, r.w, r.h,
+			i,
+			r.x,
+			r.y,
+			r.w,
+			r.h,
 		)
 	}
 }
@@ -67,12 +72,7 @@ test_no_overlap :: proc(t: ^testing.T) {
 			bx1 := rb.x + rb.w
 			by1 := rb.y + rb.h
 			overlap := ax0 < bx1 && bx0 < ax1 && ay0 < by1 && by0 < ay1
-			testing.expectf(
-				t,
-				!overlap,
-				"rects %d and %d overlap (padded)",
-				a, b,
-			)
+			testing.expectf(t, !overlap, "rects %d and %d overlap (padded)", a, b)
 		}
 	}
 }
@@ -91,7 +91,11 @@ test_empty_rect :: proc(t: ^testing.T) {
 	for i in 0 ..< len(results) {
 		testing.expectf(t, results[i].was_packed, "empty request %d should be packed", i)
 		if requests[i].w == 0 || requests[i].h == 0 {
-			testing.expect(t, results[i].x == 0 && results[i].y == 0, "empty rect should be at origin")
+			testing.expect(
+				t,
+				results[i].x == 0 && results[i].y == 0,
+				"empty rect should be at origin",
+			)
 		}
 	}
 }
@@ -124,10 +128,15 @@ test_requests_untouched :: proc(t: ^testing.T) {
 	before := []Request{requests[0], requests[1], requests[2]}
 	results, _ := pack(&p, requests, should_sort = false)
 	defer delete(results)
-for i in 0 ..< len(requests) {
+	for i in 0 ..< len(requests) {
 		testing.expect(t, requests[i] == before[i], "caller slice was reordered")
 		testing.expectf(t, results[i].was_packed, "request %d should pack", i)
-		testing.expectf(t, results[i].w == requests[i].w && results[i].h == requests[i].h, "request %d w/h mismatch", i)
+		testing.expectf(
+			t,
+			results[i].w == requests[i].w && results[i].h == requests[i].h,
+			"request %d w/h mismatch",
+			i,
+		)
 	}
 }
 
@@ -151,7 +160,8 @@ test_heuristic_parity :: proc(t: ^testing.T) {
 		testing.expectf(
 			t,
 			bl[i].was_packed == bf[i].was_packed,
-			"heuristics disagree on packing request %d", i,
+			"heuristics disagree on packing request %d",
+			i,
 		)
 	}
 }
@@ -170,7 +180,10 @@ test_stress :: proc(t: ^testing.T) {
 		// deterministic pseudo-random-ish but non-trivially sized
 		w := 8 + ((i * 37) % 96)
 		h := 8 + ((i * 53) % 96)
-		requests[i] = Request{w = w, h = h}
+		requests[i] = Request {
+			w = w,
+			h = h,
+		}
 	}
 
 	results, _ := pack(&p, requests)
@@ -189,12 +202,21 @@ test_stress :: proc(t: ^testing.T) {
 	for i in 0 ..< len(results) {
 		r := &results[i]
 		if !r.was_packed do continue
-		testing.expectf(t, r.w == requests[i].w && r.h == requests[i].h, "request %d size mismatch", i)
 		testing.expectf(
 			t,
-			r.x >= 0 && r.y >= 0 && r.x+r.w <= p.width && r.y+r.h <= p.height,
+			r.w == requests[i].w && r.h == requests[i].h,
+			"request %d size mismatch",
+			i,
+		)
+		testing.expectf(
+			t,
+			r.x >= 0 && r.y >= 0 && r.x + r.w <= p.width && r.y + r.h <= p.height,
 			"request %d out of bounds: (%d,%d %dx%d)",
-			i, r.x, r.y, r.w, r.h,
+			i,
+			r.x,
+			r.y,
+			r.w,
+			r.h,
 		)
 	}
 
@@ -209,8 +231,60 @@ test_stress :: proc(t: ^testing.T) {
 		for b in a + 1 ..< len(results) {
 			rb := &results[b]
 			if !rb.was_packed do continue
-			overlap := ax0 < rb.x-1+rb.w && rb.x-1 < ax1 && ay0 < rb.y-1+rb.h && rb.y-1 < ay1
+			overlap :=
+				ax0 < rb.x - 1 + rb.w && rb.x - 1 < ax1 && ay0 < rb.y - 1 + rb.h && rb.y - 1 < ay1
 			testing.expectf(t, !overlap, "requests %d and %d overlap", a, b)
 		}
 	}
+}
+
+// No storage may leak after init/init (re-init for a new bin)/destroy, and
+// pack results plus scratch must be repayable through the caller's allocator.
+@(test)
+test_no_leaks :: proc(t: ^testing.T) {
+	track: mem.Tracking_Allocator
+	mem.tracking_allocator_init(&track, context.allocator)
+	defer mem.tracking_allocator_destroy(&track)
+	context.allocator = mem.tracking_allocator(&track)
+
+	p: Packer
+	for i in 0 ..< 5 {
+		// re-init must free the previous node pool, not leak it.
+		init(&p, 64 + i, 64 + i, 32)
+		requests := []Request{{16, 16}, {24, 24}, {8, 8}}
+		results, _ := pack(&p, requests)
+		delete(results)
+	}
+	destroy(&p)
+
+	leaked := 0
+	for _, _ in track.allocation_map {
+		leaked += 1
+	}
+	testing.expectf(t, leaked == 0, "%v allocations leaked", leaked)
+}
+
+// Every allocation must come from the user-provided allocator, never the
+// ambient context allocator.
+@(test)
+test_allocator_respected :: proc(t: ^testing.T) {
+	track: mem.Tracking_Allocator
+	mem.tracking_allocator_init(&track, context.allocator)
+	defer mem.tracking_allocator_destroy(&track)
+	user_alloc := mem.tracking_allocator(&track)
+
+	p: Packer
+	defer destroy(&p)
+	init(&p, 100, 100, 32, allocator = user_alloc)
+	requests := []Request{{20, 20}, {30, 30}, {10, 10}}
+	results, _ := pack(&p, requests, allocator = user_alloc)
+	defer delete(results, user_alloc)
+
+	// nodes + results + transient scratch must all be live under the user
+	// allocator; anything else would have come from the ambient allocator.
+	leaked := 0
+	for _, _ in track.allocation_map {
+		leaked += 1
+	}
+	testing.expectf(t, leaked == 3, "expected nodes + results + scratch from user allocator, got %v live", leaked)
 }
