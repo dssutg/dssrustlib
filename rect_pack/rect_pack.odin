@@ -458,7 +458,7 @@ find_result :: struct {
 //
 //    ____________________              |                         |
 //   |____________________|    into     |             ____________|
-//                                        |____________|
+//                                      |____________|
 //
 // This second pass is what makes Best-Fit about 2x slower than
 // Bottom-Left.
