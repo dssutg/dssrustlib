@@ -30,4 +30,4 @@ odin check <package> -no-entry-point    # typecheck only
 - Pure Odin only. All imports are `core:*` or `base:*` standard library.
 - No build artifacts or generated code.
 - `utils/` is the catch-all package — largest and most diverse. Other packages are focused single-purpose libraries.
-- Several packages are ports from C libraries (`btree` from Google's btree, `dxt` from stb_dxt.h, `rect_pack` from stb_rect_pack.h). `dxt/` also keeps the upstream `stb_dxt.h` C header as read-only reference material next to the Odin port — do not edit it.
+- `btree` and `rect_pack` are ports from C libraries (`btree` from Google's btree, `rect_pack` from stb_rect_pack.h). `dxt` is fully self-contained Odin.
