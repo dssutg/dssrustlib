@@ -706,7 +706,7 @@ pack :: proc(
 	// preserves the caller's slice and makes the sort stable w.r.t.
 	// request order.
 	tagged := make([]Tagged, n, allocator)
-	defer delete(tagged)
+	defer delete(tagged, allocator)
 	for request, i in requests[:n] {
 		tagged[i] = Tagged {
 			w    = request.w + padding * 2,
