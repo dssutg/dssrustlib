@@ -265,10 +265,10 @@ read_entire_file_from_file_aligned :: proc(
 			out_cap :: 0
 			runtime.make_dynamic_array_error_loc(loc, out_len, out_cap)
 			out_buffer.allocator = allocator // initialize allocator before just in case it fails to allocate any memory
-			data := runtime.mem_alloc_bytes(out_cap, alignment, allocator, loc) or_return
-			use_zero := data == nil
+			ptr := runtime.mem_alloc_bytes(out_cap, alignment, allocator, loc) or_return
+			use_zero := ptr == nil
 			raw_out_buffer := (^runtime.Raw_Dynamic_Array)(&out_buffer)
-			raw_out_buffer.data = raw_data(data)
+			raw_out_buffer.data = raw_data(ptr)
 			raw_out_buffer.len = 0 if use_zero else out_len
 			raw_out_buffer.cap = 0 if use_zero else out_cap
 		}

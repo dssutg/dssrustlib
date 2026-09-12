@@ -3,7 +3,6 @@ package utils
 
 import "base:intrinsics"
 import "core:fmt"
-import "core:slice"
 import "core:strings"
 
 // trim_slice_to_max ensures that the given slice has at most n elements.

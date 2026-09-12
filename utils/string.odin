@@ -1,7 +1,6 @@
 // String manipulation routines.
 package utils
 
-import "core:slice"
 import "base:intrinsics"
 import "core:strings"
 import "core:unicode"

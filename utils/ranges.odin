@@ -1,7 +1,6 @@
 package utils
 
 import "base:intrinsics"
-import "core:slice"
 
 // Num_Range represents a numeric interval [Start, End].
 Num_Range :: struct($T: typeid) where intrinsics.type_is_ordered(T) {

@@ -176,7 +176,7 @@ print_standard_month_calendar :: proc(
 	header2 :: "Su Mo Tu We Th Fr Sa"
 
 	// Print space to center header 1.
-	for i in 0 ..< (len(header2) - header1_len) / 2 {
+	for _ in 0 ..< (len(header2) - header1_len) / 2 {
 		strings.write_byte(&sb, ' ')
 	}
 
@@ -195,7 +195,7 @@ print_standard_month_calendar :: proc(
 	days := days_in_month(month, year)
 
 	// Print space to skip previous month's weekdays.
-	for i in 0 ..< start_day * 3 {
+	for _ in 0 ..< start_day * 3 {
 		strings.write_byte(&sb, ' ')
 	}
 

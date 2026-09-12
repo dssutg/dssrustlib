@@ -110,6 +110,7 @@ strftime_append :: proc(
 	ord, _ := datetime.components_to_ordinal(year, month, day)
 	weekday := int(datetime.day_of_week(ord))
 	millisecond := int(dt.nano / 1000_000)
+	_ = millisecond // kept for doc-parity with the ported reference implementation
 	yday := year_day_components(year, month, day)
 
 	// f is the remaining format string.

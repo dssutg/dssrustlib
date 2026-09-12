@@ -1,7 +1,5 @@
 package utils
 
-import "base:runtime"
-
 // Ring_Buffer is a fixed-size circular buffer backed by a contiguous array.
 // When the buffer is full, new elements overwrite the oldest ones.
 Ring_Buffer :: struct($T: typeid) {

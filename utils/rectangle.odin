@@ -2,9 +2,6 @@
 // This is a port of the Rectangle class from the original math.tsx.
 package utils
 
-import "core:fmt"
-import "core:math"
-
 // Rectangle represents an axis-aligned rectangle defined by its top-left corner
 // (x, y) and its width and height.
 Rectangle :: struct($T: typeid) {

@@ -8,6 +8,7 @@ A collection of standalone Odin utility packages. Each subdirectory is an indepe
 |---------|-------------|
 | `btree` | In-memory B-Tree with reference-counted nodes, COW cloning, and free-list recycling. Port of [google/btree](https://github.com/google/btree). |
 | `colors` | RGB, RGBA, CMYK, HSL/HSV color types with conversions and basic filters (grayscale, sepia, alpha blend). |
+| `dxt` | DXT1/DXT5/BC4/BC5 4x4 block compressors. Pure Odin rewrite of [stb_dxt.h](https://github.com/nothings/stb). |
 | `filepos` | Maps byte offsets to human-readable line/column positions for parser error messages. |
 | `i18n` | Internationalization basics — plural form dispatch and relative date formatting (English, Russian). |
 | `jsonc` | Strip `//` and `/* */` comments from JSON before parsing. |
@@ -36,6 +37,7 @@ Add the repository root to your project's import path via `-I` or `ODIN_ROOT`.
 ```bash
 odin test btree        # run all tests for a single package
 odin test colors
+odin test dxt
 odin test filepos
 odin test i18n
 odin test jsonc
@@ -44,8 +46,8 @@ odin test rect_pack
 odin test utils
 ```
 
-All packages include `_test.odin` files using `core:testing`. The `btree` and `rect_pack` tests use `mem.Tracking_Allocator` to verify zero memory leaks.
+All packages include `_test.odin` files using `core:testing`. The `btree` and `rect_pack` tests use `mem.Tracking_Allocator` to verify zero memory leaks; the `dxt` tests do the same to prove the compressors never allocate.
 
 ## License
 
-See individual package headers for attribution. `btree` and `rect_pack` are ports of externally-licensed code.
+See individual package headers for attribution. `btree`, `dxt`, and `rect_pack` are ports of externally-licensed code.
