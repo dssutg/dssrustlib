@@ -11,7 +11,6 @@ empty row instead of running off the end.
 */
 package textedit
 
-import "core:fmt"
 import "core:mem"
 import "core:strings"
 import "core:unicode"

@@ -559,13 +559,11 @@ locate_coord :: proc(str: ^Backend, x, y: f32) -> int {
 		}
 		i += r.num_chars
 		base_y += r.baseline_y_delta
-		// below the last row: stb clamps to it rather than to the end of the
-		// text, so walk back and let x pick a column in it
-		if i >= n {
-			i -= r.num_chars
-			base_y -= r.baseline_y_delta
-			break
-		}
+	}
+
+	// below all text: the position is the end of the text
+	if i >= n {
+		return n
 	}
 
 	// an empty row means the layout has run out of text
@@ -1286,7 +1284,15 @@ undo :: proc(str: ^Backend, state: ^State) {
 		//   the characters stored for *redoing* leave no room for the redo
 		//   the characters stored for *undoing* leave no room for the redo
 		// in the last case we have to bail on storing, but still undo.
-		if us.undo_char_point + u.delete_length >= len(us.chars) {
+		//
+		// stb reads those characters out of the text without checking that
+		// they are still there. They are not there if the client changed the
+		// text behind the editor's back, or left a selection endpoint past
+		// the end, and reading them would run off the end of the text, so
+		// that is a fourth case with the same bail: the undo happens, but the
+		// redo will not put the characters back.
+		if u.pos + u.delete_length > str.length(str.user) ||
+		   us.undo_char_point + u.delete_length >= len(us.chars) {
 			r.insert_length = 0
 		} else {
 			// there is definitely room eventually
@@ -1350,7 +1356,13 @@ redo :: proc(str: ^Backend, state: ^State) {
 
 	if r.delete_length != 0 {
 		// the redo deletes characters, so the undo needs to store them
-		if us.undo_char_point + u.insert_length > us.redo_char_point {
+		if u.pos + u.insert_length > str.length(str.user) {
+			// the characters are not in the text any more, so there is
+			// nothing to store; as in the no-room case below, the edit
+			// happens but is not undoable
+			u.insert_length = 0
+			u.delete_length = 0
+		} else if us.undo_char_point + u.insert_length > us.redo_char_point {
 			// no room: the edit happens, but is not undoable
 			u.insert_length = 0
 			u.delete_length = 0

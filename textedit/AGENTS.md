@@ -4,7 +4,7 @@
 
 **An Odin package** — run `odin test textedit` from the repository root; typecheck-only is `odin check textedit -no-entry-point` (a `textedit` binary has no `main`).
 
-`textedit/` is a port of the single-header C widget `stb_textedit.h`: caret, selection, insert/overwrite, mouse hit-testing, word and line motion, and a bounded undo history. The port is self-contained — the C header is the reference it was written against, not a build input, and nothing here is generated.
+`textedit/` is a port of the single-header C widget `stb_textedit.h`: caret, selection, insert/overwrite, mouse hit-testing, word and line motion, and a bounded undo history. The port is self-contained — it was written against stb 1.14, which is no longer vendored here, and nothing in it is generated.
 
 ## File layout
 
@@ -29,10 +29,11 @@ These are the parts where the port deliberately reproduces stb rather than what 
 - **One record per primitive edit.** A keystroke that replaces a selection writes two records (the deletion, then the insertion), so it takes two undos. The intermediate state is not observable from outside.
 - **A refused edit still changes the text.** `insert_chars` returning false leaves the characters it could not store in place; the user undoes back out. `paste` refuses only when the insertion is refused, and it still records the deletion it made first.
 - **An edit that cannot be recorded empties the history.** `create_undo_record` returns nil when the edit needs more character storage than the whole buffer could ever hold, and resets `undo_point` to 0, because the surviving records' stored characters interleave with the rejected edit's.
+- **A record can name characters the text no longer has, and undo/redo do not read them.** stb stores the characters an edit is about to delete without checking that they are still there, so a client that replaced the text behind the editor's back (which `Buffer.runes` allows) makes undo and redo read past the end of the text. The port bails on storing in that case, exactly as it does when the undo character buffer has no room: the edit still happens, the record it leaves behind just cannot put the characters back. The `delete_chars` call itself is still made, since the record's range can legitimately run past the end.
 - **`discard_redo` trades the oldest redo record, and stb's version of it overflows.** stb memmoves `UNDOSTATECOUNT - redo_point` records to `undo_rec + redo_point + 1`, which writes one element past the array. The port moves one record fewer, which shifts exactly the same real records and stays in bounds. `move_chars` likewise clamps instead of trusting the fixed-capacity count stb passes to its memmoves.
 - **`text()` returns a caller-owned string.** It allocates with the buffer's allocator; free it with `delete_string(s, b.allocator)`. It uses a stack-local `strings.Builder` and clones before destroying it, because `strings.to_string` on a `Builder` aliases the builder's buffer.
 - **`buffer_delete_chars` reallocates.** It copies into a right-sized slice and frees the old one rather than reslicing, because `delete` on a slice frees `len` elements — a buffer whose length was trimmed would be handed back to the allocator with a size it was never allocated with.
-- **Layout is the client's job.** The C has `STB_TEXTEDIT_LAYOUTROW` as a macro; here it is `Backend.layout_row`. The package only walks rows and accumulates `Row.baseline_y_delta`. It does own two clamps: a pointer below the last row lands in that row (so x still picks a column) instead of at the end of the text, and in a `single_line` state `Up` / `Down` become `Left` / `Right` — paged movement is left alone, since there is only one row to page through.
+- **Layout is the client's job.** The C has `STB_TEXTEDIT_LAYOUTROW` as a macro; here it is `Backend.layout_row`. The package only walks rows and accumulates `Row.baseline_y_delta`. A pointer below the last row lands at the end of the text, as in stb — the row walk gives up rather than walking back — and in a `single_line` state `Up` / `Down` become `Left` / `Right` — paged movement is left alone, since there is only one row to page through.
 
 ## Tests
 
@@ -40,6 +41,7 @@ These are the parts where the port deliberately reproduces stb rather than what 
 - Every test drives the `Fixture` (`buf` + `st` + `edit`) built by `setup` and released by `teardown`, both `defer`red. Metrics are fixed at 10px per character and 20px per row, so expected positions are round numbers.
 - `setup` takes `context.allocator`, which `core:testing` replaces with a tracking allocator, so a leak shows up as a `WARN`. The suite is currently warning-free: anything returned by `text()` is freed through `delete_string`, and `paste_str` owns the temporary rune slice it builds for `paste`.
 - `expect_text`, `expect_caret`, `expect_pos` and friends check one aspect each. `expect_caret` also asserts there is no selection — do not use it where stale selection endpoints are expected.
+- Two tests change the text behind the editor's back with `set_text(&f.buf, ...)` on purpose: that is how a client that replaced its document leaves a record naming characters that are gone, which is the only way to reach the guard in `undo` / `redo`.
 - The two property tests use a seeded xoshiro-style `Random` in the file, not `core:testing`'s seed, so they are deterministic. `test_random_edit_script_undoes_exactly` undoes and redoes each step on its own; `test_random_edit_script_undoes_the_whole_history` lets a short run pile up and then walks the whole history. The deep run is deliberately short (`DEEP_STEPS`) so that nothing is discarded: once stb drops the oldest record, the state it started from is gone and there is nothing left to compare against.
 - `Snap` snapshots hold the text in a fixed rune array (`MAX_SNAP_CHARS`) rather than a string, so taking one cannot allocate and cannot leak. A step asserts the buffer still fits before comparing.
 

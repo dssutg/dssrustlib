@@ -593,9 +593,10 @@ test_click_outside_the_text_clamps_to_it :: proc(t: ^testing.T) {
 	click(&f.edit, &f.st, 0, -5)
 	expect_pos(t, &f.st, 0, 0, 0)
 
-	// below the last row: stb clamps to the last row, so x picks the column
+	// below the last row: stb gives up walking and reports the end of the
+	// text, so x no longer picks a column
 	click(&f.edit, &f.st, 0, 1000)
-	expect_pos(t, &f.st, 3, 3, 3)
+	expect_pos(t, &f.st, 5, 5, 5)
 
 	// left of the row
 	click(&f.edit, &f.st, -50, 0)
@@ -911,6 +912,59 @@ test_undo_redo_a_deletion :: proc(t: ^testing.T) {
 	// a redo with nothing recorded does nothing
 	key(&f.edit, &f.st, Key{code = .Redo})
 	expect_text(t, &f, "ab")
+}
+
+@(test)
+test_undo_of_an_insert_whose_character_is_gone_does_not_read_past_the_text :: proc(t: ^testing.T) {
+	f: Fixture
+	defer teardown(&f)
+	setup(&f, "a")
+
+	f.st.cursor = 1
+	input_char(&f.edit, &f.st, 'X')
+	expect_text(t, &f, "aX")
+
+	// The client replaced the text behind the editor's back, so the character
+	// the record names is not in it any more. Undoing the insertion has to
+	// delete a character that is no longer there, and the undo record it builds
+	// for the redo would have to store that character. stb stores it without
+	// checking, which reads past the end of the text.
+	set_text(&f.buf, "")
+
+	key(&f.edit, &f.st, Key{code = .Undo})
+	expect_text(t, &f, "")
+	// the deletion still happens, it just has nothing to delete, so the caret
+	// lands where stb's rule puts it
+	expect_caret(t, &f.st, 1)
+
+	// and the redo that would put the character back has nothing to store
+	key(&f.edit, &f.st, Key{code = .Redo})
+	expect_text(t, &f, "")
+}
+
+@(test)
+test_redo_of_a_deletion_whose_character_is_gone_does_not_read_past_the_text :: proc(
+	t: ^testing.T,
+) {
+	f: Fixture
+	defer teardown(&f)
+	setup(&f, "abc")
+
+	key(&f.edit, &f.st, Key{code = .Delete})
+	expect_text(t, &f, "bc")
+
+	key(&f.edit, &f.st, Key{code = .Undo})
+	expect_text(t, &f, "abc")
+
+	// the client empties the buffer behind the editor's back, so the character
+	// this redo is about to delete is not there to store for the undo
+	set_text(&f.buf, "")
+
+	key(&f.edit, &f.st, Key{code = .Redo})
+	expect_text(t, &f, "")
+	// the redo still runs -- the deletion, the caret rule and both history
+	// cursors are stb's -- but the undo it leaves behind stores nothing
+	expect_pos(t, &f.st, 0, 0, 0)
 }
 
 @(test)
