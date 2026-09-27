@@ -6,6 +6,7 @@ A collection of standalone Odin utility packages. Each subdirectory is an indepe
 
 | Package | Description |
 |---------|-------------|
+| `aabb` | Zero-allocation 2D/3D axis-aligned bounding box math: overlap tests, intersection volumes, MTV and depenetration, plus swept (CCD) collision. |
 | `btree` | In-memory B-Tree with reference-counted nodes, COW cloning, and free-list recycling. Port of [google/btree](https://github.com/google/btree). |
 | `colors` | RGB, RGBA, CMYK, HSL/HSV color types with conversions and basic filters (grayscale, sepia, alpha blend). |
 | `dxt` | DXT1/DXT5/BC4/BC5 4x4 block compressors. Pure Odin rewrite of [stb_dxt.h](https://github.com/nothings/stb). |
@@ -38,7 +39,8 @@ Add the repository root to your project's import path via `-I` or `ODIN_ROOT`.
 ## Testing
 
 ```bash
-odin test btree        # run all tests for a single package
+odin test aabb         # run all tests for a single package
+odin test btree
 odin test colors
 odin test dxt
 odin test filepos
@@ -52,7 +54,7 @@ odin test tilemap
 odin test utils
 ```
 
-All packages include `_test.odin` files using `core:testing`. The `btree`, `dxt`, `logger`, `octree`, and `rect_pack` tests use `mem.Tracking_Allocator` to verify zero memory leaks.
+All packages include `_test.odin` files using `core:testing`. The `aabb`, `btree`, `dxt`, `logger`, `octree`, and `rect_pack` tests use `mem.Tracking_Allocator` to verify zero memory leaks.
 
 ## License
 

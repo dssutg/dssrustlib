@@ -2,7 +2,7 @@
 
 ## What this is
 
-A collection of standalone Odin utility packages. Not an application — each subdirectory (`binary_builder/`, `btree/`, `colors/`, `diamond_square/`, `dxt/`, `filepos/`, `frame_rater/`, `i18n/`, `jsonc/`, `kvcfg/`, `logger/`, `octree/`, `rect_pack/`, `textedit/`, `tilemap/`, `utils/`) is an independent package with no inter-package dependencies.
+A collection of standalone Odin utility packages. Not an application — each subdirectory (`aabb/`, `binary_builder/`, `btree/`, `colors/`, `diamond_square/`, `dxt/`, `filepos/`, `frame_rater/`, `i18n/`, `jsonc/`, `kvcfg/`, `logger/`, `octree/`, `rect_pack/`, `textedit/`, `tilemap/`, `utils/`) is an independent package with no inter-package dependencies.
 
 ## Commands
 
@@ -37,6 +37,18 @@ odin check <package> -no-entry-point    # typecheck only
 - `utils/` has no single `utils_test.odin` — tests are split per subject (`math_test.odin`, `string_test.odin`, `semver_test.odin`, ...).
 - No external services or fixtures required. All tests are self-contained; `git status` stays clean after running (no build artifacts).
 
+## Odin gotchas in this repo
+
+Compiler: `dev-2026-08-nightly:902106f`. Every item below was reproduced with `odin check <pkg> -no-entry-point` on throwaway probe packages; full error strings live in the `odin` skill's "compile-breakers" table.
+
+- **No methods, and no operator overloading.** Every operation is a free proc named `<type>_<verb>` — `rect_grow(r, m)`, `rect_union(a, b)`, `box_intersects(a, b)`. `r.grow(m)` is `Error: 'r' of type 'Rect' has no field 'grow'`, and `a.union(b)` does not even parse (`union` is a reserved word → `Syntax Error: Expected a selector`; same class of trap as `where`). There is no way to declare `+`/`-`/`*` for your own type in this nightly. That is exactly why `aabb` models geometry as plain fixed arrays — `Vec2 :: [2]f32`, `Vec3 :: [3]f32` (`aabb/aabb.odin`) — which buys the built-in `+ - * /`, the `.x`/`.y`/`.xy`/`.zyx` swizzles, and `core:math/linalg`'s `length`/`dot`/`cross`/`normalize`/`distance` for free. Keep `Vec2` an array; do not "improve" it into a struct.
+- **Overload sets need the explicit group form.** Re-declaring one name is a hard error (`Redeclaration of 'length' in this scope`), not an overload group — write one `name :: proc{member_a, member_b}` declaration (`utils/strftime.odin` `buffer_append :: proc{…}` is the in-repo example). Two members with the same signature are also rejected (`Overloaded procedure '…' has the same type as another procedure in the procedure group`), so vary the signatures. Separately, a `@(private)` member **is** callable through the exported group name from another package — that is how you expose ONE public name over several private implementations (note `strftime`'s own group is `@(private="file")`, so it is not visible outside the file either).
+- **Untyped float defaults silently become `f64`.** A default argument takes its type from the default value, and an untyped float literal or untyped float constant is `f64` — `math.F32_MAX` is declared `F32_MAX :: 3.402823466e+38` with no type annotation. So `t_max := math.F32_MAX` types the parameter `f64` and every `f32` in the body then mismatches. Always annotate: `t_max: f32 = math.F32_MAX`, `slop: f32 = 0.0`, `bias: f32 = 0.0`, `t_max: f32 = 1.0` — which is what `aabb/sweep.odin` and `aabb/resolve.odin` already do. Int defaults (`iterations := 8`) are fine. Same rule for locals: `x1 := 0.0` is `f64`; write `x1: f32 = 0`.
+- **Array-backed composite literals.** `Vec2{margin}` is `Error: Expected 2 values for this array literal, got 1` — write every element. A bare type literal is not an expression and cannot sit in an `if` condition: `if normal == Vec2{}` is `'Vec2' is not an expression but a type`, and `if normal == Vec2{0, 0}` is `Expected 1 expression`. Compare against a named package constant instead (`aabb` uses `ZERO_VEC2`/`ZERO_VEC3`); parenthesizing (`n == (Vec2{0, 0})`) or a local `zero := Vec2{0, 0}` also work. These forms *are* fine and are used in the repo: inferred length in a struct field (`Rect{min = {3, 4}, max = {21, 21}}`) and `Ray2{origin, delta}` as a call argument. And `_ := d, e, h, i` is a syntax error (`Too many values on the right hand side of the declaration`) — one `_ = x` per statement; `for _, _ in track.allocation_map` and `for x in 0 ..< n` are unaffected.
+- **`for v, i in slice` is value-then-index** in this nightly, not the Go/older-Odin order. It compiles either way, so the swap is silent.
+- **`x, ok := f()` twice in one scope is a redeclaration,** not a reassignment: `Error: Redeclaration of 'ok' in this scope`, and it does not shadow. Use a distinct name per call (`utils/string_test.odin` uses `ok` / `ok2`; `logger/logger.odin` scopes one in an `if` init-statement) or wrap the second in `{ }`. Re-declaring inside a `for` body is fine — each iteration is a new scope.
+- **`@(private)` is package-scope, not file-scope.** A bare `@(private)` proc is visible in every other file of the same package and invisible to importers. That is what lets the `*_test.odin` files call unexported helpers declared in the library file — e.g. `octree/octree_test.odin` calling `box_contains_point` / `box_contains_box` / `node_count` from `octree/octree.odin`, and `textedit/textedit_test.odin` using its own `@(private)` helpers. For genuine file scope use the explicit `@(private = "file")` form (`utils/strftime.odin`, `binary_builder/binary_builder_test.odin`); the only accepted values are `"file"` and `"package"`.
+
 ## Conventions
 
 - Pure Odin only. All imports are `core:*` or `base:*` standard library.
@@ -44,3 +56,4 @@ odin check <package> -no-entry-point    # typecheck only
 - `utils/` is the catch-all package — largest and most diverse. Other packages are focused single-purpose libraries.
 - `btree` and `rect_pack` are ports from C libraries (`btree` from Google's btree, `rect_pack` from stb_rect_pack.h). `dxt`, `diamond_square`, and `tilemap` are fully self-contained Odin (`tilemap` was extracted from a game's SDL-coupled `package culling` code).
 - `binary_builder`, `frame_rater`, `diamond_square`, and `tilemap` are the oldest/most polished reference packages for standalone style.
+- `aabb` is the reference for the "separating normal" convention that a whole collision stack must share; read `aabb/AGENTS.md` before adding a proc that returns a direction.
