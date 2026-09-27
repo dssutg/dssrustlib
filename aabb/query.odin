@@ -1,13 +1,25 @@
 // Broad-phase helpers: finding which shapes in a caller-owned slice touch a
 // query shape, without allocating.
 //
-// Three shapes of the same answer, in increasing order of allocation-freedom
-// (all three are allocation-free, but the callback form never needs a scratch
-// array at all):
+// Three forms of the same answer, cheapest first. All three allocate nothing;
+// what differs is what they cost and what they need from the caller:
 //
-//	overlap_rect_indices  — fill a caller-owned `out: []int` with the indices
-//	                       of the hits, and return how many were written.
-//	for_each_rect_overlap  — hand each hit to a callback, stopping early.
+//	overlaps_*_any       — return the first hit's index and stop scanning.
+//	                       No output buffer at all, and the early exit makes it
+//	                       the right form for a boolean "is anything near me"
+//	                       question.
+//	for_each_*_overlap    — hand each hit to a callback, stopping early. No
+//	                       scratch array, and `visit` can bail out.
+//	overlap_*_indices     — fill a caller-owned `out: []int` with every hit, in
+//	                       slice order, and return how many were written. The
+//	                       form to reach for when the hits all have to be
+//	                       visited, e.g. to feed `relax_*`.
+//
+// The query shape is taken BY VALUE and compared against every element of the
+// slice, so a shape that is itself an element WILL hit itself. Skip that index
+// in the results, or the standard "query, then resolve each hit" loop resolves
+// the body against its own copy and teleports it out of the world by its own
+// minimum depth every frame.
 //
 // Results are INDICES, not copies, so the caller can reach the parallel
 // arrays a physics world actually keeps (velocity, mass, mesh handle) without
@@ -17,17 +29,19 @@
 // false stops the scan.
 //
 // A linear scan is the right broad phase for a few hundred shapes or a
-// pre-filtered candidate list. For thousands, index the shapes first
-// (`grid_buckets` / `quadtree` in this repository) and call these procs on the
-// candidate slice.
+// pre-filtered candidate list. For thousands, index the shapes first and call
+// these procs on the candidate slice.
 package aabb
 
 // overlap_rect_indices writes the indices of every rect in `others` that
 // overlaps `r` into `out`, and returns how many were written. It writes at
 // most `len(out)` indices and stops there, so a small scratch array is a safe
-// way to take the first N hits; the return value tells you whether the buffer
-// was too small (compare against the same overlap count for the full slice, or
-// just make `out` as long as `others` and use it for everything).
+// way to take the first N hits and the results are still a valid prefix.
+//
+// A truncated result is SILENT, and `n == len(out)` cannot tell you it
+// happened: an exact fit and a short buffer produce the same value. There is no
+// overflow flag to check, so size `out` for the worst case (len(others)) or use
+// `for_each_rect_overlap`, which needs no buffer and cannot truncate.
 //
 // The `strict` flag is the ghost-contact switch. The default (false) uses the
 // inclusive test, so shapes that exactly touch are reported — correct for a

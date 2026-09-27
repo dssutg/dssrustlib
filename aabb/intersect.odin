@@ -116,13 +116,17 @@ intersection_volume_box :: proc(b, other: Box) -> f32 {
 // penetration_axis returns how far two closed 1D intervals overlap and which
 // way to move to separate them.
 //
-// `depth` is the non-negative overlap length and `sign` is -1 when the first
-// interval must move in the negative direction and +1 for the positive. The
-// two candidates are always `a_max - b_min` (exit low) and `b_max - a_min`
-// (exit high); the smaller one wins, which is what makes the result the
-// MINIMUM translation along this axis. When the intervals are disjoint,
-// `depth` is the gap between them rather than an overlap, and `sign` points
-// the way to close it.
+// `depth` is always non-negative and `sign` is -1 when the first interval must
+// move in the negative direction and +1 for the positive, so `axis * sign *
+// depth` is always a usable move along one axis.
+//
+// The two candidates are `a_max - b_min` (exit low) and `b_max - a_min` (exit
+// high). When the intervals OVERLAP both are positive penetrations and the
+// smaller one wins, which is what makes the result the MINIMUM translation
+// along this axis. When they are DISJOINT one of them is negative — it is the
+// signed gap, and the two no longer compare the same way — so the code returns
+// that gap's absolute value with the sign that CLOSES it, which is the same
+// quantity with the same meaning, just never negative.
 //
 // `sign` is never 0. Exactly coincident intervals can be separated either
 // way, and a 0 would be a trap: a caller computing `axis * sign * depth` would

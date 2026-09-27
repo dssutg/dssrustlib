@@ -32,7 +32,11 @@
 //	n := aabb.overlap_rect_indices(player_box, crates, near[:])
 //
 //	// Narrow phase + response: push the player out of whatever it hit.
+//	// The broad phase reports the query shape's own index if it is in the
+//	// slice, so skip it — resolving a shape against its own copy pushes it
+//	// out of the world by its own minimum depth.
 //	for i in 0 ..< n {
+//	    if near[i] == player_index {continue}
 //	    aabb.resolve_rect(&player_box, crates[near[i]], bias = 0.01)
 //	}
 //
@@ -67,10 +71,12 @@ ZERO_VEC2 :: Vec2{0, 0}
 ZERO_VEC3 :: Vec3{0, 0, 0}
 
 // Rect is a 2D axis-aligned bounding box: min corner, max corner, both
-// inclusive. The constructor procs below always produce a valid Rect
-// (`min <= max` on both axes); a literal with swapped corners is not a valid
-// shape and every procedure here assumes it is not one. Feed such a literal
-// through `rect_normalized` first.
+// inclusive. A shape is valid when `min <= max` on both axes, and every
+// procedure here assumes a valid shape. A literal with swapped corners is not
+// one; neither is a constructor's result when handed a negative `size` or
+// `half`, since every constructor here just places the corners the caller asked
+// for rather than diagnosing the sign. Feed such a shape through
+// `rect_normalized` first.
 Rect :: struct {
 	min, max: Vec2,
 }
@@ -97,15 +103,23 @@ Ray3 :: struct {
 
 // Ray_Hit2 is a successful ray cast. `t` is the ray parameter of the hit (see
 // Ray2), `point` is the surface point, and `normal` is the unit axis normal of
-// the face that was hit, pointing OUT of the shape. When the ray started
-// inside the shape, `t` is 0 and `normal` is the face the ray exits through.
+// the face that was hit, pointing OUT of the shape.
+//
+// Two cases are not a surface point. When the ray started strictly INSIDE the
+// shape there is no entry face, so `t` is 0, `normal` is the face the ray
+// EXITS through, and `point` is the origin — an interior point, not a surface
+// one. And a ray that starts exactly on a face and moves away reports `t = 0`
+// with a ZERO `normal`, meaning "no useful direction"; treat that as a miss for
+// any caller that needs a direction.
 Ray_Hit2 :: struct {
 	t:      f32,
 	point:  Vec2,
 	normal: Vec2,
 }
 
-// Ray_Hit3 is the 3D counterpart of Ray_Hit2.
+// Ray_Hit3 is the 3D counterpart of Ray_Hit2, with the same two non-surface
+// cases: an inside start reports the exit face at `t = 0`, and a ray leaving a
+// face reports a zero normal.
 Ray_Hit3 :: struct {
 	t:      f32,
 	point:  Vec3,
@@ -226,8 +240,13 @@ box_is_valid :: proc(b: Box) -> bool {
 }
 
 // rect_normalized returns r with its corners swapped if needed, so the result
-// always satisfies rect_is_valid. It is how you recover a usable shape from a
-// Rect built with a negative size.
+// satisfies rect_is_valid. It is how you recover a usable shape from a Rect
+// built with a negative size, or from a literal with swapped corners.
+//
+// A NaN corner is the one input it cannot repair: every comparison against NaN
+// is false, so no swap fires and the NaN survives. `rect_is_valid` rejects NaN,
+// so check the result if the input came from untrusted arithmetic rather than
+// from a known-negative size.
 rect_normalized :: proc(r: Rect) -> Rect {
 	n := Rect {
 		min = r.min,
@@ -238,7 +257,7 @@ rect_normalized :: proc(r: Rect) -> Rect {
 	return n
 }
 
-// box_normalized is the 3D counterpart of rect_normalized.
+// box_normalized is the 3D counterpart of rect_normalized, NaN corner included.
 box_normalized :: proc(b: Box) -> Box {
 	n := Box {
 		min = b.min,
@@ -277,7 +296,10 @@ box_offset :: proc(b: Box, delta: Vec3) -> Box {
 
 // rect_grow returns r expanded (or, for a negative margin, shrunk) by
 // `margin` on every side, which turns it into a collision skin: two shapes
-// then report an overlap `margin` world units before they visually touch.
+// then report an overlap `margin` world units before they visually touch. A
+// margin whose magnitude exceeds the half-size INVERTS the shape rather than
+// collapsing it, so the result is invalid; keep the margin well under half the
+// smallest extent.
 // Use a small positive margin to stop a fast body from skipping past a contact
 // between steps, and to suppress ghost collisions on shared edges.
 rect_grow :: proc(r: Rect, margin: f32) -> Rect {
@@ -381,13 +403,19 @@ box_distance_squared :: proc(b: Box, p: Vec3) -> f32 {
 	return d.x * d.x + d.y * d.y + d.z * d.z
 }
 
-// rect_area returns the area of r, or 0 if it is degenerate.
+// rect_area returns the area of r, or 0 if it is degenerate. An INVERTED shape
+// is not degenerate (see `rect_is_degenerate`) and returns the product of its
+// extents, which for a shape inverted on one axis is positive. Normalize or
+// reject an invalid shape first; note the 3D form's sign differs, below.
 rect_area :: proc(r: Rect) -> f32 {
 	s := rect_size(r)
 	return s.x * s.y
 }
 
-// box_volume returns the volume of b, or 0 if it is degenerate.
+// box_volume returns the volume of b, or 0 if it is degenerate. As with
+// `rect_area`, an inverted shape is not degenerate and returns the product of
+// its extents — negative, since one of its three extents is. Normalize or
+// reject an invalid shape first.
 box_volume :: proc(b: Box) -> f32 {
 	s := box_size(b)
 	return s.x * s.y * s.z

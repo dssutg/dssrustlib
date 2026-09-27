@@ -70,13 +70,23 @@ raycast_rect :: proc(ray: Ray2, r: Rect, t_max: f32 = math.F32_MAX) -> (Ray_Hit2
 		// ta > tb means dir.x < 0, so the ray enters through the max face and
 		// the outward normal of that face is +x.
 		n := Vec2{-1, 0}
-		if ta > tb {
+		// `ta == tb` means the slab has zero thickness on this axis, so the two
+		// faces coincide and the swap cannot tell them apart. Break the tie with
+		// the direction of travel, so the normal still opposes the ray: entering
+		// a zero-width wall from +x must report the max face (+x), not the min
+		// face, or `slide_velocity` becomes a no-op and a resolver pushes the
+		// body further in.
+		if ta > tb || (ta == tb && ray.dir.x < 0) {
 			ta, tb = tb, ta
 			n = -n
 		}
-		// `ta == 0` is an entry from the surface, which only counts when the
-		// origin was not already inside.
-		if ta > t_enter || (ta == 0 && !origin_inside) {
+		// `ta == 0` is an entry from the surface, which counts only when the
+		// origin was not already inside AND no other axis has already found
+		// a later entry. Without the `t_enter == 0` half, an axis the ray
+		// merely starts on could overwrite a real entry further along the
+		// ray, reporting a hit at t = 0 with a normal that points away from
+		// the face actually struck.
+		if ta > t_enter || (ta == 0 && t_enter == 0 && !origin_inside) {
 			t_enter = ta
 			normal = n
 		}
@@ -95,13 +105,23 @@ raycast_rect :: proc(ray: Ray2, r: Rect, t_max: f32 = math.F32_MAX) -> (Ray_Hit2
 		ta := (r.min.y - ray.origin.y) * inv
 		tb := (r.max.y - ray.origin.y) * inv
 		n := Vec2{0, -1}
-		if ta > tb {
+		// `ta == tb` means the slab has zero thickness on this axis, so the two
+		// faces coincide and the swap cannot tell them apart. Break the tie with
+		// the direction of travel, so the normal still opposes the ray: entering
+		// a zero-width wall from +x must report the max face (+x), not the min
+		// face, or `slide_velocity` becomes a no-op and a resolver pushes the
+		// body further in.
+		if ta > tb || (ta == tb && ray.dir.y < 0) {
 			ta, tb = tb, ta
 			n = -n
 		}
-		// `ta == 0` is an entry from the surface, which only counts when the
-		// origin was not already inside.
-		if ta > t_enter || (ta == 0 && !origin_inside) {
+		// `ta == 0` is an entry from the surface, which counts only when the
+		// origin was not already inside AND no other axis has already found
+		// a later entry. Without the `t_enter == 0` half, an axis the ray
+		// merely starts on could overwrite a real entry further along the
+		// ray, reporting a hit at t = 0 with a normal that points away from
+		// the face actually struck.
+		if ta > t_enter || (ta == 0 && t_enter == 0 && !origin_inside) {
 			t_enter = ta
 			normal = n
 		}
@@ -156,13 +176,23 @@ raycast_box :: proc(ray: Ray3, b: Box, t_max: f32 = math.F32_MAX) -> (Ray_Hit3, 
 		ta := (b.min.x - ray.origin.x) * inv
 		tb := (b.max.x - ray.origin.x) * inv
 		n := Vec3{-1, 0, 0}
-		if ta > tb {
+		// `ta == tb` means the slab has zero thickness on this axis, so the two
+		// faces coincide and the swap cannot tell them apart. Break the tie with
+		// the direction of travel, so the normal still opposes the ray: entering
+		// a zero-width wall from +x must report the max face (+x), not the min
+		// face, or `slide_velocity` becomes a no-op and a resolver pushes the
+		// body further in.
+		if ta > tb || (ta == tb && ray.dir.x < 0) {
 			ta, tb = tb, ta
 			n = -n
 		}
-		// `ta == 0` is an entry from the surface, which only counts when the
-		// origin was not already inside.
-		if ta > t_enter || (ta == 0 && !origin_inside) {
+		// `ta == 0` is an entry from the surface, which counts only when the
+		// origin was not already inside AND no other axis has already found
+		// a later entry. Without the `t_enter == 0` half, an axis the ray
+		// merely starts on could overwrite a real entry further along the
+		// ray, reporting a hit at t = 0 with a normal that points away from
+		// the face actually struck.
+		if ta > t_enter || (ta == 0 && t_enter == 0 && !origin_inside) {
 			t_enter = ta
 			normal = n
 		}
@@ -181,13 +211,23 @@ raycast_box :: proc(ray: Ray3, b: Box, t_max: f32 = math.F32_MAX) -> (Ray_Hit3, 
 		ta := (b.min.y - ray.origin.y) * inv
 		tb := (b.max.y - ray.origin.y) * inv
 		n := Vec3{0, -1, 0}
-		if ta > tb {
+		// `ta == tb` means the slab has zero thickness on this axis, so the two
+		// faces coincide and the swap cannot tell them apart. Break the tie with
+		// the direction of travel, so the normal still opposes the ray: entering
+		// a zero-width wall from +x must report the max face (+x), not the min
+		// face, or `slide_velocity` becomes a no-op and a resolver pushes the
+		// body further in.
+		if ta > tb || (ta == tb && ray.dir.y < 0) {
 			ta, tb = tb, ta
 			n = -n
 		}
-		// `ta == 0` is an entry from the surface, which only counts when the
-		// origin was not already inside.
-		if ta > t_enter || (ta == 0 && !origin_inside) {
+		// `ta == 0` is an entry from the surface, which counts only when the
+		// origin was not already inside AND no other axis has already found
+		// a later entry. Without the `t_enter == 0` half, an axis the ray
+		// merely starts on could overwrite a real entry further along the
+		// ray, reporting a hit at t = 0 with a normal that points away from
+		// the face actually struck.
+		if ta > t_enter || (ta == 0 && t_enter == 0 && !origin_inside) {
 			t_enter = ta
 			normal = n
 		}
@@ -206,13 +246,23 @@ raycast_box :: proc(ray: Ray3, b: Box, t_max: f32 = math.F32_MAX) -> (Ray_Hit3, 
 		ta := (b.min.z - ray.origin.z) * inv
 		tb := (b.max.z - ray.origin.z) * inv
 		n := Vec3{0, 0, -1}
-		if ta > tb {
+		// `ta == tb` means the slab has zero thickness on this axis, so the two
+		// faces coincide and the swap cannot tell them apart. Break the tie with
+		// the direction of travel, so the normal still opposes the ray: entering
+		// a zero-width wall from +x must report the max face (+x), not the min
+		// face, or `slide_velocity` becomes a no-op and a resolver pushes the
+		// body further in.
+		if ta > tb || (ta == tb && ray.dir.z < 0) {
 			ta, tb = tb, ta
 			n = -n
 		}
-		// `ta == 0` is an entry from the surface, which only counts when the
-		// origin was not already inside.
-		if ta > t_enter || (ta == 0 && !origin_inside) {
+		// `ta == 0` is an entry from the surface, which counts only when the
+		// origin was not already inside AND no other axis has already found
+		// a later entry. Without the `t_enter == 0` half, an axis the ray
+		// merely starts on could overwrite a real entry further along the
+		// ray, reporting a hit at t = 0 with a normal that points away from
+		// the face actually struck.
+		if ta > t_enter || (ta == 0 && t_enter == 0 && !origin_inside) {
 			t_enter = ta
 			normal = n
 		}
@@ -239,36 +289,56 @@ raycast_box :: proc(ray: Ray3, b: Box, t_max: f32 = math.F32_MAX) -> (Ray_Hit3, 
 
 // overlap_normal_rect returns the unit axis that separates r from other, and
 // false when they do not overlap at all. It is the MTV turned into a contact
-// normal, with the exactly-touching case (a zero MTV) resolved from the
-// center-to-center direction so the caller always gets a usable axis.
+// normal, taking the axis of least penetration and the sign `penetration_axis`
+// reports for it. See `contact_normal_rect` in resolve.odin, which is the same
+// computation and explains the touching-pair case at more length.
 //
-// A pathological pair — two degenerate rects that are exactly coincident, so
-// their centers are identical and there is no way to prefer a side — is the
-// one input that yields a zero normal. Any caller acting on the normal should
-// treat a zero normal as "no useful direction" rather than trusting it.
+// Going through `penetration_axis` per axis rather than snapping the MTV vector
+// is what makes a MERELY TOUCHING pair work. There the MTV is the zero vector,
+// and a signed zero such as `(0, -0)` is the only place the separating side
+// still exists: snapping it with `unit_axis2` discards the sign of the zero and
+// picks whichever axis compares >= first. That is how a body resting under a
+// wide floor got pushed sideways along it: on a long obstacle the centers differ
+// most along the obstacle's long axis, which is not the axis in contact. The
+// min-depth axis is the axis in contact, and for a resting body its depth is 0
+// while every other axis has the full overlap — so the tightest axis wins and
+// carries the right direction.
+//
+// The result is never the zero vector. Two exactly coincident rects have the
+// same depth on every axis, and the deterministic -1 tie in `penetration_axis`
+// gives a usable axis, so no input produces "no useful direction" here.
 @(private)
 overlap_normal_rect :: proc(r, other: Rect) -> (Vec2, bool) {
-	c, ok := mtv_rect(r, other)
-	if !ok {
+	if !overlaps_rect(r, other) {
 		return {}, false
 	}
-	if c == ZERO_VEC2 {
-		return unit_axis2(rect_center(r) - rect_center(other)), true
+	// `sign` is exactly -1 or +1, so this is already a unit axis: no `unit_axis2`
+	// needed, and no magnitude to round off.
+	dx, sx := penetration_axis(r.min.x, r.max.x, other.min.x, other.max.x)
+	dy, sy := penetration_axis(r.min.y, r.max.y, other.min.y, other.max.y)
+	if dx <= dy {
+		return Vec2{sx, 0}, true
 	}
-	return unit_axis2(c), true
+	return Vec2{0, sy}, true
 }
 
-// overlap_normal_box is the 3D counterpart of overlap_normal_rect.
+// overlap_normal_box is the 3D counterpart of overlap_normal_rect, including
+// the reason it does not snap the MTV vector.
 @(private)
 overlap_normal_box :: proc(b, other: Box) -> (Vec3, bool) {
-	c, ok := mtv_box(b, other)
-	if !ok {
+	if !overlaps_box(b, other) {
 		return {}, false
 	}
-	if c == ZERO_VEC3 {
-		return unit_axis3(box_center(b) - box_center(other)), true
+	dx, sx := penetration_axis(b.min.x, b.max.x, other.min.x, other.max.x)
+	dy, sy := penetration_axis(b.min.y, b.max.y, other.min.y, other.max.y)
+	dz, sz := penetration_axis(b.min.z, b.max.z, other.min.z, other.max.z)
+	if dx <= dy && dx <= dz {
+		return Vec3{sx, 0, 0}, true
 	}
-	return unit_axis3(c), true
+	if dy <= dz {
+		return Vec3{0, sy, 0}, true
+	}
+	return Vec3{0, 0, sz}, true
 }
 
 // sweep_rect reports the first contact between `mover`, translated by `delta`
@@ -277,10 +347,14 @@ overlap_normal_box :: proc(b, other: Box) -> (Vec3, bool) {
 // placing the mover at `rect_offset(mover, delta * t)` leaves it exactly
 // touching `target`.
 //
-// If the two already overlap when the step begins, the answer is `t = 0` with
-// the minimum-translation direction as the normal — the step is reported as
-// blocked at once rather than swept through, which is what a caller resolving
-// an existing overlap wants. To actually move the shape out, use
+// If the two are already in contact when the step begins, the answer is
+// `t = 0` with the separating axis as the normal — the step is reported as
+// blocked at once rather than swept through, which is what a caller resolving an
+// existing overlap wants. "In contact" uses this package's CLOSED intervals, so
+// a pair that merely TOUCHES counts, not just a pair that interpenetrates: that
+// is the state `resolve_*_sweep` leaves a body in at `bias == 0`, and it is
+// reported as blocked even when `delta` points away from the target, since at
+// `t = 0` the two touch either way. To actually move the shape out, use
 // `resolve_rect_sweep`, which pushes it clear and consumes no motion.
 sweep_rect :: proc(mover: Rect, delta: Vec2, target: Rect, t_max: f32 = 1.0) -> (Sweep2, bool) {
 	if n, ok := overlap_normal_rect(mover, target); ok {
@@ -296,9 +370,12 @@ sweep_rect :: proc(mover: Rect, delta: Vec2, target: Rect, t_max: f32 = 1.0) -> 
 	if !ok {
 		return {}, false
 	}
-	// The slab normal is the outward normal of the Minkowski face entered, and
-	// the point came from outside it, so that normal already points the way
-	// out: it IS the direction the swept shape must move to separate.
+	// The slab normal is the outward normal of the Minkowski face entered, which
+	// already points the way out, so it IS the direction the swept shape must
+	// move to separate. This holds for a zero-thickness face too: the slab code
+	// breaks an entry/exit tie with the direction of travel, so the normal still
+	// opposes the mover. The one case where the origin was not outside the
+	// expanded box is a start already in contact, which returned above.
 	return Sweep2{t = hit.t, normal = hit.normal}, true
 }
 

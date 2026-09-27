@@ -102,6 +102,12 @@ box_overlap_extent :: proc(a, b: Box) -> Vec3 {
 	}
 }
 
+// Per-oracle salts mixed into the run-wide test seed. They keep the two oracle
+// streams independent of each other while still letting
+// -define:ODIN_TEST_RANDOM_SEED re-roll both.
+MTV_ORACLE_SALT :: u64(0xAABB)
+SWEEP_ORACLE_SALT :: u64(0x5EEF)
+
 // seed_context builds an explicitly seeded xoshiro256** PRNG living in state,
 // the same pattern the octree oracle test uses.
 seed_context :: proc(state: ^rand.Xoshiro256_Random_State, seed: u64) -> (gen: rand.Generator) {
@@ -1783,13 +1789,262 @@ test_ground_query_raycast_workflow :: proc(t: ^testing.T) {
 	testing.expect(t, overlaps_rect(drifting, floor), "and still touching it")
 }
 
+// Regression: a later slab whose entry parameter is 0 must not overwrite an
+// earlier POSITIVE entry time. The ray enters a unit square through the min x
+// face at t = 1, but its origin is already inside the y slab (t_enter_y = 0).
+// Reporting t = 0 would put the hit point at the origin, outside the target.
+@(test)
+test_raycast_entry_time_not_clobbered_by_zero_slab :: proc(t: ^testing.T) {
+	r := Rect {
+		min = {0, 0},
+		max = {1, 1},
+	}
+
+	// (0, -1) is inside the y slab, so that axis "enters" at t = 0 while the x
+	// axis enters later. The hit must come from x at t = 1.
+	hit, ok := raycast_rect(Ray2{origin = {-2, 0}, dir = {2, 1}}, r)
+	testing.expect(t, ok, "a ray entering through a later slab hits")
+	expect_close(t, hit.t, 1, "at the positive entry time, not at 0")
+	expect_vec_close(t, hit.point, Vec2{0, 1}, "on the surface the ray entered")
+	expect_vec_close(t, hit.normal, Vec2{-1, 0}, "through the min x face")
+
+	// Same shape of bug in 3D: the z slab contains the origin, x and y do not.
+	b := Box {
+		min = {0, 0, 0},
+		max = {1, 1, 1},
+	}
+	hit3, ok3 := raycast_box(Ray3{origin = {-2, 0, 0}, dir = {2, 1, 1}}, b)
+	testing.expect(t, ok3, "the 3D case hits too")
+	expect_close(t, hit3.t, 1, "again at the positive entry time")
+	expect_box_close(t, hit3.normal, Vec3{-1, 0, 0}, "through the min x face")
+
+	// A sweep of the same ray must not report a t = 0 impact either: at t = 0
+	// the body is nowhere near the target.
+	sw, sok := sweep_rect(Rect{min = {-2, -0.5}, max = {-1, 0.5}}, Vec2{2, 1}, r)
+	testing.expect(t, sok, "the sweep hits")
+	testing.expectf(
+		t,
+		sw.t > 0,
+		"a sweep starting outside must not impact at t = 0 (got %v)",
+		sw.t,
+	)
+}
+
+// Regression: a zero-thickness slab makes the entry and exit parameters EQUAL
+// (`ta == tb`). The two candidate faces are then both correct in the sense
+// that the ray passes through the degenerate span, but only one is the face it
+// actually came from -- the one it travels AWAY from. Picking the min face
+// unconditionally points the normal the wrong way, and `slide_velocity` then
+// removes velocity that was never moving into the surface.
+@(test)
+test_raycast_zero_thickness_slab_normal :: proc(t: ^testing.T) {
+	// A wall of zero thickness standing at x = 5.
+	wall := Rect {
+		min = {5, 0},
+		max = {5, 10},
+	}
+
+	// Approaching from +x travelling in -x: it entered through the max x face.
+	hit, ok := raycast_rect(Ray2{origin = {10, 5}, dir = {-1, 0}}, wall)
+	testing.expect(t, ok, "a ray hits the wall from the +x side")
+	expect_vec_close(t, hit.normal, Vec2{1, 0}, "reporting the max x face")
+	expect_close(t, hit.t, 5, "at the wall plane")
+
+	// From -x travelling in +x: symmetric, and the min x face.
+	hit, ok = raycast_rect(Ray2{origin = {0, 5}, dir = {1, 0}}, wall)
+	testing.expect(t, ok, "a ray hits the wall from the -x side")
+	expect_vec_close(t, hit.normal, Vec2{-1, 0}, "reporting the min x face")
+	expect_close(t, hit.t, 5, "at the wall plane")
+
+	// The same on the y axis, where the tie is broken by dir.y instead.
+	floor := Rect {
+		min = {0, 5},
+		max = {10, 5},
+	}
+	hit, ok = raycast_rect(Ray2{origin = {5, 10}, dir = {0, -1}}, floor)
+	testing.expect(t, ok, "a ray hits a zero-thickness floor from above")
+	expect_vec_close(t, hit.normal, Vec2{0, 1}, "reporting the max y face")
+
+	// 3D: a zero-thickness slab on z inside an otherwise normal box.
+	slab := Box {
+		min = {0, 0, 5},
+		max = {10, 10, 5},
+	}
+	hit3, ok3 := raycast_box(Ray3{origin = {5, 5, 10}, dir = {0, 0, -1}}, slab)
+	testing.expect(t, ok3, "a ray hits the degenerate slab from +z")
+	expect_box_close(t, hit3.normal, Vec3{0, 0, 1}, "reporting the max z face")
+	hit3, ok3 = raycast_box(Ray3{origin = {5, 5, 0}, dir = {0, 0, 1}}, slab)
+	testing.expect(t, ok3, "and from -z")
+	expect_box_close(t, hit3.normal, Vec3{0, 0, -1}, "reporting the min z face")
+}
+
+// Regression: for a body resting exactly against a target, the separating
+// normal must come from the axis of LEAST penetration. A center-difference
+// fallback picked the wrong axis whenever the body was much wider than the
+// target -- a body on a wide floor got a sideways push, and `slide_velocity`
+// then deleted the horizontal motion it was supposed to keep.
+@(test)
+test_overlap_normal_uses_least_penetration_axis :: proc(t: ^testing.T) {
+	// A body resting flush against a target has a penetration depth of ZERO on
+	// the contact axis, so `overlap_normal_*` has no depth to work from. The
+	// old fallback compared the two CENTERS, which is wrong whenever the body
+	// is not centred on the target: the center offset is diagonal, so the
+	// normal pointed sideways-and-up and pushed the body off its floor.
+	//
+	// The body is deliberately OFF-CENTRE in x. A centred body makes the
+	// center-difference answer accidentally correct and would not catch this.
+	floor := Rect {
+		min = {0, 0},
+		max = {10, 1},
+	}
+	body := Rect {
+		min = {7, -1},
+		max = {9, 0},
+	}
+
+	n, ok := overlap_normal_rect(body, floor)
+	testing.expect(t, ok, "a flush body on a floor is in contact")
+	expect_vec_close(t, n, Vec2{0, -1}, "the contact separates straight down, not diagonally")
+
+	// The same trap sideways: a tall wall with the body flush against it and
+	// high up the wall. The centers differ mostly in y, which would report a
+	// vertical normal and slide the body down the wall.
+	wall := Rect {
+		min = {0, -100},
+		max = {1, 100},
+	}
+	other := Rect {
+		min = {-1, 50},
+		max = {0, 90},
+	}
+	n2, ok2 := overlap_normal_rect(other, wall)
+	testing.expect(t, ok2, "a flush body against a wall is in contact")
+	expect_vec_close(t, n2, Vec2{-1, 0}, "the wall contact separates sideways, not diagonally")
+
+	// 3D: an off-centre body on a wide floor must not be pushed along the floor.
+	floor3 := Box {
+		min = {0, 0, 0},
+		max = {10, 10, 1},
+	}
+	body3 := Box {
+		min = {7, 7, -1},
+		max = {9, 9, 0},
+	}
+	n3, ok3 := overlap_normal_box(body3, floor3)
+	testing.expect(t, ok3, "the 3D flush contact is reported")
+	expect_box_close(t, n3, Vec3{0, 0, -1}, "and separates straight down")
+}
+
+// The same least-penetration rule has to reach resolve_*, or the body is
+// corrected along the wrong axis. Here the body is slightly embedded in the
+// floor, so the depth is nonzero and the correction is a real move.
+@(test)
+test_resolve_picks_least_penetration_axis :: proc(t: ^testing.T) {
+	floor := Rect {
+		min = {0, 0},
+		max = {10, 1},
+	}
+	// 0.25 deep on y, but 3.0 of slack on x: y is the axis to leave along.
+	body := Rect {
+		min = {7, -1},
+		max = {9, 0.25},
+	}
+
+	c, ok := resolve_rect(&body, floor)
+	testing.expect(t, ok, "the embedded body is resolved")
+	expect_vec_close(t, c, Vec2{0, -0.25}, "the correction is entirely on the contact axis")
+	expect_vec_close(t, body.min, Vec2{7, -1.25}, "the body moves down, keeping its x")
+	expect_close(t, body.max.y, 0, "and its top face ends up flush with the floor")
+
+	// The old center-difference fallback sent this body diagonally. Assert the
+	// axis that must NOT move is untouched, to the bit.
+	testing.expect(t, c.x == 0, "no sideways motion is applied")
+
+	// The SAME trap with a body that is exactly flush, so the penetration
+	// depth is zero. With `bias == 0` there is nothing to move and a bad
+	// fallback normal is computed then discarded. A caller passing a bias to
+	// guarantee separation is exactly the caller who USES that normal -- and
+	// that is when a sideways push slips through.
+	flush := Rect {
+		min = {7, -1},
+		max = {9, 0},
+	}
+	cf, okf := resolve_rect(&flush, floor, 0, 0.5)
+	testing.expect(t, okf, "a biased flush body is separated")
+	expect_vec_close(t, cf, Vec2{0, -0.5}, "along the contact axis, not sideways")
+
+	// 3D.
+	floor3 := Box {
+		min = {0, 0, 0},
+		max = {10, 10, 1},
+	}
+	body3 := Box {
+		min = {7, 7, -1},
+		max = {9, 9, 0.25},
+	}
+	c3, ok3 := resolve_box(&body3, floor3)
+	testing.expect(t, ok3, "the 3D embedded body is resolved")
+	expect_box_close(t, c3, Vec3{0, 0, -0.25}, "the 3D correction is on the contact axis")
+	testing.expect(t, c3.x == 0 && c3.y == 0, "and none of it is sideways")
+}
+
+// A negative inverse mass is a caller bug, not a licence to fling the body
+// across the world. resolve_*_pair must reject it and leave BOTH shapes alone.
+@(test)
+test_resolve_pair_rejects_negative_inverse_mass :: proc(t: ^testing.T) {
+	a := Box {
+		min = {0, 0, 0},
+		max = {1, 1, 1},
+	}
+	b := Box {
+		min = {0.5, 0, 0},
+		max = {1.5, 1, 1},
+	}
+	orig_a, orig_b := a, b
+
+	// The masses must still SUM POSITIVE to reach the body of the procedure.
+	// {-1, 1} sums to zero and trips the "both static" guard by itself, so
+	// that pair would pass even with no explicit sign check. These do not: a
+	// negative share inverts the split, sending one body the WRONG WAY while
+	// moving the other MORE than the full penetration depth.
+	c, ok := resolve_box_pair(&a, &b, -1, 3)
+	testing.expect(t, !ok, "a negative inverse mass on a is rejected")
+	expect_box_close(t, c, Vec3{0, 0, 0}, "and no correction is produced")
+	expect_box3_close(t, a, orig_a, "a is untouched")
+
+	c2, ok2 := resolve_box_pair(&a, &b, 3, -1)
+	testing.expect(t, !ok2, "a negative inverse mass on b is rejected")
+	expect_box_close(t, c2, Vec3{0, 0, 0}, "and no correction is produced")
+	expect_box3_close(t, a, orig_a, "a is still untouched")
+	expect_box3_close(t, b, orig_b, "and so is b")
+
+	// The 2D form must reject it too.
+	ra := Rect {
+		min = {0, 0},
+		max = {1, 1},
+	}
+	rb := Rect {
+		min = {0.5, 0},
+		max = {1.5, 1},
+	}
+	orig_ra := ra
+	c3, ok3 := resolve_rect_pair(&ra, &rb, -1, 3)
+	testing.expect(t, !ok3, "the 2D form rejects it as well")
+	expect_vec_close(t, c3, Vec2{0, 0}, "and produces no correction")
+	expect_rect_close(t, ra, orig_ra, "leaving a untouched")
+}
+
+
 @(test)
 test_oracle_overlap_and_mtv :: proc(t: ^testing.T) {
 	// Randomized cross-check of the static predicates against each other and
 	// against their own defining property: the MTV must actually separate, and
 	// must be no longer than any single-axis alternative would be.
+	// Seeded from the run-wide test seed, so -define:ODIN_TEST_RANDOM_SEED
+	// re-rolls this oracle instead of replaying a fixed stream. The salt keeps
+	// this stream independent of the sweep oracle's.
 	state: rand.Xoshiro256_Random_State
-	gen := seed_context(&state, 0xAABB)
+	gen := seed_context(&state, t.seed ~ MTV_ORACLE_SALT)
 
 
 	strict_vs_area := 0
@@ -1849,9 +2104,10 @@ test_oracle_overlap_and_mtv :: proc(t: ^testing.T) {
 				shared.y,
 			)
 		}
-		// A nonzero MTV has exactly one non-zero component, so it resolves
-		// exactly one axis. A zero MTV means the pair merely touched.
-		testing.expect(t, resolved_x != resolved_y, "an MTV has at most one non-zero component")
+		// AT MOST one non-zero component. A nonzero MTV therefore resolves
+		// exactly one axis; a zero MTV means the pair merely touched, where
+		// neither flag is set and there is no axis to have resolved.
+		testing.expect(t, !(resolved_x && resolved_y), "an MTV has at most one non-zero component")
 		testing.expect(
 			t,
 			shared.x <= EPS || shared.y <= EPS,
@@ -1872,9 +2128,30 @@ test_oracle_overlap_and_mtv :: proc(t: ^testing.T) {
 		testing.expect(t, close_to(depth, min(dx, dy)), "the MTV takes the shallower axis")
 		testing.expect(t, depth <= dx + EPS, "the MTV is no deeper than the x separation")
 		testing.expect(t, depth <= dy + EPS, "the MTV is no deeper than the y separation")
-		// Antisymmetry.
+		// The reverse MTV always separates b from a, whatever its direction.
+		// Checked through `rect_gap` rather than an exact overlap test: the
+		// corrected corner is a sum of O(10) magnitudes, so the last axis can
+		// land an ulp (~3e-6) inside and leave a rounding-sized sliver.
 		reverse, _ := mtv_rect(b, a)
-		expect_vec_close(t, reverse, -mtv, "the MTV is antisymmetric")
+		testing.expectf(
+			t,
+			rect_gap(rect_offset(b, reverse), a) <= EPS,
+			"the reverse MTV must separate b too, got %v (gap %v)",
+			reverse,
+			rect_gap(rect_offset(b, reverse), a),
+		)
+
+		// Antisymmetry -- but NOT when the resolved axis is exactly coincident.
+		// `penetration_axis(a, b)` and `penetration_axis(b, a)` swap the low and
+		// high candidates, so they negate each other; with a coincident axis the
+		// two calls are handed the same arguments and return the same sign, so
+		// both MTVs point the same way. That is the documented -1 tie, and both
+		// directions still separate the pair.
+		coincident_x := a.min.x == b.min.x && a.max.x == b.max.x
+		coincident_y := a.min.y == b.min.y && a.max.y == b.max.y
+		if !(resolved_x && coincident_x) && !(resolved_y && coincident_y) {
+			expect_vec_close(t, reverse, -mtv, "an uncoincident MTV is antisymmetric")
+		}
 
 		// 3D, same invariants, on boxes drawn from the same stream.
 		ba := oracle_box(gen, 20, 0.5, 8)
@@ -1938,8 +2215,9 @@ test_oracle_sweep_time_of_impact :: proc(t: ^testing.T) {
 	// overlap at every sample from t onwards. That is checked against the
 	// static predicate, not against the sweep's own math, so it catches a
 	// normal or a time that is merely self-consistent but wrong.
+	// Same run-wide seed as the other oracle, with its own salt.
 	state: rand.Xoshiro256_Random_State
-	gen := seed_context(&state, 0x5EEF)
+	gen := seed_context(&state, t.seed ~ SWEEP_ORACLE_SALT)
 
 	hits, misses, pass_throughs := 0, 0, 0
 	for _ in 0 ..< 20000 {
