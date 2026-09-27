@@ -13,7 +13,10 @@ A collection of standalone Odin utility packages. Each subdirectory is an indepe
 | `i18n` | Internationalization basics — plural form dispatch and relative date formatting (English, Russian). |
 | `jsonc` | Strip `//` and `/* */` comments from JSON before parsing. |
 | `kvcfg` | Parser and serializer for a simple `key = value` config format with comments. |
+| `logger` | Configurable leveled logger with optional file output, size-based log rotation, and a mockable filesystem seam. |
+| `octree` | Generic loose octree for 3D spatial partitioning: AABB/sphere/point/ray queries for culling, broad-phase, and picking. |
 | `rect_pack` | Skyline rectangle bin-packer. Pure Odin rewrite of [stb_rect_pack.h](https://github.com/nothings/stb). |
+| `tilemap` | Tile-map camera math (isometric + top-down): projection/unprojection, camera focus/zoom (configurable), and viewport tile culling. |
 | `utils` | Grab-bag: math, string ops, slice helpers, semver, strftime, vectors/matrices, geometry, ring buffer, fuzzy search, and more. |
 
 ## Requirements
@@ -42,11 +45,14 @@ odin test filepos
 odin test i18n
 odin test jsonc
 odin test kvcfg
+odin test logger
+odin test octree
 odin test rect_pack
+odin test tilemap
 odin test utils
 ```
 
-All packages include `_test.odin` files using `core:testing`. The `btree` and `rect_pack` tests use `mem.Tracking_Allocator` to verify zero memory leaks; the `dxt` tests do the same to prove the compressors never allocate.
+All packages include `_test.odin` files using `core:testing`. The `btree`, `dxt`, `logger`, `octree`, and `rect_pack` tests use `mem.Tracking_Allocator` to verify zero memory leaks.
 
 ## License
 

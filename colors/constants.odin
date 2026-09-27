@@ -5,7 +5,7 @@ Black :: RGBA{0, 0, 0, 255}
 Transparent :: RGBA{0, 0, 0, 0}
 
 Red :: RGBA{255, 0, 0, 255}
-Green :: RGBA{0, 128, 0, 255}
+Green :: RGBA{0, 255, 0, 255}
 Blue :: RGBA{0, 0, 255, 255}
 Cyan :: RGBA{0, 255, 255, 255}
 Magenta :: RGBA{255, 0, 255, 255}
