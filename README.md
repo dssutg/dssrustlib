@@ -12,6 +12,7 @@ A collection of standalone Odin utility packages. Each subdirectory is an indepe
 | `colors` | RGB, RGBA, CMYK, HSL/HSV color types with conversions and basic filters (grayscale, sepia, alpha blend). |
 | `dxt` | DXT1/DXT5/BC4/BC5 4x4 block compressors. Pure Odin rewrite of [stb_dxt.h](https://github.com/nothings/stb). |
 | `filepos` | Maps byte offsets to human-readable line/column positions for parser error messages. |
+| `grid_buckets` | Generic 2D cell grid as a spatial index: handle-based objects occupy every cell of their rect, and a range query returns each one exactly once. |
 | `i18n` | Internationalization basics — plural form dispatch and relative date formatting (English, Russian). |
 | `jsonc` | Strip `//` and `/* */` comments from JSON before parsing. |
 | `kvcfg` | Parser and serializer for a simple `key = value` config format with comments. |
@@ -46,6 +47,7 @@ odin test btree
 odin test colors
 odin test dxt
 odin test filepos
+odin test grid_buckets
 odin test i18n
 odin test jsonc
 odin test kvcfg
@@ -56,7 +58,7 @@ odin test tilemap
 odin test utils
 ```
 
-All packages include `_test.odin` files using `core:testing`. The `aabb`, `binobj`, `btree`, `dxt`, `logger`, `octree`, and `rect_pack` tests use `mem.Tracking_Allocator` to verify zero memory leaks.
+All packages include `_test.odin` files using `core:testing`. The `aabb`, `binobj`, `btree`, `dxt`, `grid_buckets`, `logger`, `octree`, and `rect_pack` tests use `mem.Tracking_Allocator` to verify zero memory leaks.
 
 ## License
 
