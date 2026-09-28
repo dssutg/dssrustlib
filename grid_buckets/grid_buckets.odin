@@ -93,6 +93,7 @@
 //	grid_buckets.query_into(&world, visible_range, &scratch)
 package grid_buckets
 
+import "core:math/bits"
 import "core:mem"
 
 // Default_Max_Span is the largest number of cells an object may occupy
@@ -501,25 +502,26 @@ clamp_rect :: proc(g: ^Grid($C, $T), rect: Cell_Rect(C)) -> Cell_Rect(C) {
 // Internals: size classes and the pool free list.
 // ---------------------------------------------------------------------------
 
-// ceil_log2 returns the smallest c with 1<<c >= n. n must be positive.
+// ceil_log2 returns the smallest c with 1<<c >= n, so 1<<ceil_log2(n) is the
+// smallest power of two that covers n. n must be positive.
+//
+// len_u64 is the bit width of n-1, and for n >= 1 that width *is* the
+// exponent: 1 -> 0, 2 -> 1, 3 -> 2, 4 -> 2, 5 -> 3, 9 -> 4. The -1 is what
+// keeps an exact power of two from rounding up. This is the same trick
+// utils.round_to_power_of_two uses, and it turns a loop that ran once per
+// bit -- alloc_slots calls it once per size class on every allocation -- into
+// a bit-width computation.
 ceil_log2 :: proc(n: int) -> int {
-	c := 0
-	p := 1
-	for p < n {
-		p <<= 1
-		c += 1
-	}
-	return c
+	return bits.len_u64(u64(n - 1))
 }
 
 // highest_pow2 returns the largest power of two that is <= n. n must be
-// positive.
+// positive. log2 is the count-leading-zeros intrinsic, so this is one
+// instruction and a shift rather than one iteration per bit; both loops it
+// replaces ran once per split block, and the free-list split is exactly where
+// a worst-case allocation spends its time.
 highest_pow2 :: proc(n: int) -> int {
-	p := 1
-	for (p << 1) <= n {
-		p <<= 1
-	}
-	return p
+	return 1 << bits.log2(u64(n))
 }
 
 // run_slots is how many pool entries a run with this many occupied cells

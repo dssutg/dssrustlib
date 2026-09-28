@@ -175,6 +175,79 @@ test_geometry_helpers :: proc(t: ^testing.T) {
 	)
 }
 
+// The size-class helpers are closed-form bit tricks, so they get a test of
+// their own. The table covers the boundaries where a rounding mistake would
+// show up -- 1, an exact power of two, and one past it -- and the sweep
+// cross-checks both against the obvious doubling loops over a range wide
+// enough to cross every class boundary the pool can reach at its default
+// max_span, plus a good deal beyond.
+@(test)
+test_size_class_helpers :: proc(t: ^testing.T) {
+	// n, ceil_log2, highest_pow2
+	cases := []struct {
+		n, up, down: int,
+	} {
+		{1, 0, 1},
+		{2, 1, 2},
+		{3, 2, 2},
+		{4, 2, 4},
+		{5, 3, 4},
+		{7, 3, 4},
+		{8, 3, 8},
+		{9, 4, 8},
+		{15, 4, 8},
+		{16, 4, 16},
+		{17, 5, 16},
+		{31, 5, 16},
+		{32, 5, 32},
+		{255, 8, 128},
+		{256, 8, 256},
+		{257, 9, 256},
+		{1 << 20, 20, 1 << 20},
+		{(1 << 20) + 1, 21, 1 << 20},
+	}
+	for tc in cases {
+		testing.expectf(
+			t,
+			ceil_log2(tc.n) == tc.up,
+			"ceil_log2(%d) = %d, want %d",
+			tc.n,
+			ceil_log2(tc.n),
+			tc.up,
+		)
+		testing.expectf(
+			t,
+			highest_pow2(tc.n) == tc.down,
+			"highest_pow2(%d) = %d, want %d",
+			tc.n,
+			highest_pow2(tc.n),
+			tc.down,
+		)
+	}
+
+	for n in 1 ..= 4096 {
+		up, p := 0, 1
+		for p < n {
+			p <<= 1
+			up += 1
+		}
+		down, q := 1, 1
+		for (q << 1) <= n {
+			q <<= 1
+			down = q
+		}
+		testing.expectf(t, ceil_log2(n) == up, "ceil_log2(%d) = %d, want %d", n, ceil_log2(n), up)
+		testing.expectf(
+			t,
+			highest_pow2(n) == down,
+			"highest_pow2(%d) = %d, want %d",
+			n,
+			highest_pow2(n),
+			down,
+		)
+	}
+}
+
 @(test)
 test_init_defaults :: proc(t: ^testing.T) {
 	testing.expect(t, Default_Max_Span == 256, "Default_Max_Span should be 256")
