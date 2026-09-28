@@ -176,10 +176,10 @@ Each of these has a test; together they are the observable contract.
 - `delete(d)` for a `[dynamic]T`; `delete(s, allocator)` for a `[]T`.
 - `x, ok := f()` twice in one scope is a redeclaration — use `ok2` or a fresh
   block.
-- **`testing.expect(t, f())` does not test the call on this nightly — it treats
-  the call itself as the condition, so a `false` return passes.** Bind the call
-  to a local, negate it, or write `f() == true`; `assert(f())` is unaffected.
-  This cost 39 rewrites in the test suite and is worth remembering everywhere.
+- `testing.expect(t, f())` behaves: the call is evaluated and a `false` return
+  fails (`expect` is `if !ok { … }`). An earlier draft of this document claimed
+  the opposite from a truncated test log; the 39 `f() == true` rewrites it
+  inspired are harmless but unnecessary.
 - `odinfmt` formats every touched file; nothing is hand-aligned.
 
 ## 7. Tests
