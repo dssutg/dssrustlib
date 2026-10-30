@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = [
+  "aabb",
+  "binary_builder",
+  "binobj",
+  "btree",
+  "colors",
+  "diamond_square",
+  "dxt",
+  "filepos",
+  "frame_rater",
+  "grid_buckets",
+  "i18n",
+  "jsonc",
+  "kvcfg",
+  "logger",
+  "octree",
+  "rect_pack",
+  "textedit",
+  "tilemap",
+  "utils",
+]
