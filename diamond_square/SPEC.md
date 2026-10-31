@@ -68,7 +68,7 @@ Every public proc takes `random: rand.Generator` — the **same type as `context
 
 ## Determinism
 
-For a fixed deck of random values and fixed dimensions the output is exactly reproducible — the algorithm is purely deterministic given its inputs. Pass an explicitly seeded PRNG (e.g. `rand.reset_u64(seed, gen)` on a `xoshiro256**` generator) as `random` and the same map comes out every time on the same Odin build; see the golden-lock note in `AGENTS.md` for how this is guarded against PRNG drift.
+For a fixed deck of random values and fixed dimensions the output is exactly reproducible — the algorithm is purely deterministic given its inputs. Pass an explicitly seeded PRNG (e.g. `rand::reset_u64(seed, gen)` on a `xoshiro256**` generator) as the `random` argument and the same map comes out every time on the same build; the golden-lock test guards this against PRNG drift.
 
 ## Output layout and range
 

@@ -13,6 +13,16 @@
 - [ ] Cell matrix blit over larger one, rotation, flip
 - [ ] Triangulation
 - [ ] Trie
+- [ ] Pool data structure with generation-based handles
+- [ ] Separating Axis Theorem (SAT) collision tests
+- [ ] Wave Function Collapse
+- [ ] Traditional computer-graphics algorithms for filling/stroking circles,
+      lines of different widths, triangles and quads, working on map-editor
+      cells/tiles rather than pixels, plus a nearest-neighbour cell scale
+- [ ] Runtime finite-state machine structure
+- [ ] Grid-based A* pathfinding with a binary-heap priority queue, and flow
+      fields (one direction-vector grid per destination) for moving large
+      groups
 
 ## Utils
 

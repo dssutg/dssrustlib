@@ -13,7 +13,7 @@ normalized to little-endian, at their exact width (`f16` = 2 bytes, `f32` = 4,
 
 `MAGIC :: "BOBJ"` and `FORMAT_VERSION :: u64(1)` open every stream. Nothing in
 this document may change without incrementing `FORMAT_VERSION`; the descriptor
-field order is load-bearing and is documented in `descriptor.odin` next to
+field order is load-bearing and is documented in `descriptor.rs` next to
 `write_description`.
 
 ## Layout of a stream
@@ -87,78 +87,73 @@ count. Consequences:
 
 ### Type normalization
 
-Every Odin type maps to one wire kind. The normalizations that matter:
+Every source type maps to one wire kind. The normalizations that matter:
 
 - `matrix`, SIMD vectors and fixed arrays all collapse to `.Array`; a matrix is
-  scanned in memory order, which is column-major for Odin matrices, and the flat
+  scanned in memory order, which is column-major for a matrix, and the flat
   wire order is what a `[N]f32` destination receives.
-- `[]u8` and `[dynamic]u8` are `.Bytes`, never `.Slice`, so byte blobs cost one
+- Byte slices (`&[u8]`) and growable byte arrays (`Vec<u8>`) are `.Bytes`, never
+  `.Slice`, so byte blobs cost one
   length prefix on the wire regardless of size.
 - `rawptr` is a `.Int` with `size_bits = 0`, carried as a 64-bit unsigned int.
 - Any pointer transmits by value: nil is a presence byte, and a present pointee
   is fully copied. There is no identity and no cycle support.
-- `any` is not transmittable — a stream must say what a value is — and is
-  refused with `Unsupported_Type_Error{name = "Any"}`.
-- An Odin `map` shape is refused on a concrete destination (`Unsupported_Type_Error{name = "Map"}`);
+- A dynamically typed value is not transmittable — a stream must say what a
+  value is — and is refused with `Unsupported_Type_Error { name: "Any" }`.
+- A map shape is refused on a concrete destination (`Unsupported_Type_Error { name: "Map" }`);
   maps only decode through the dynamic `Value` path as a list of `Map_Entry`.
 
 ## Ownership
 
-Everything a decode allocates comes from the allocator passed to `unmarshal` /
-`decoder_init`, and the caller owns the result:
+The typed decode path writes raw blocks into the destination and books each one
+on the `Decoder`'s rollback list with its `(size, align)`. On any error the
+decode calls `release_rollback`, which frees those blocks and clears the list; on
+success the list is abandoned (a subsequent `decode` clears it) and the caller
+owns each block, releasing it with the layout the rollback record carried.
+Managed decode (`unmarshal_value`/`decode_next`) returns a `Value` tree that owns
+its memory and drops as a whole; `destroy_value` is the explicit destructor.
 
-- decoded `string` → `runtime.delete_string(s, allocator)`
-- decoded `cstring` → `runtime.delete_cstring(cs, allocator)`
-- decoded slice / byte blob → `runtime.delete_slice(sl, allocator)`
-- decoded dynamic array → `delete(map_or_array)` (a `[dynamic]` records its own
-  allocator, so plain `delete` is correct)
-- a `Value` tree → `destroy_value(&v, allocator)`
-
-Plain `delete` on a `string` or a slice frees with `context.allocator`, so it
-would corrupt the tracking in a leak-checked allocator: always name the
-allocator for rows 1–3.
-
-**A failed decode leaves the destination garbage and hands over nothing.** The
-`Decoder` keeps a live rollback list of every block a decode places in its
-destination; on any error it frees those blocks, then clears the list. The
-destination's string/slice fields now dangle and must not be read, released, or
-have been relied on. On success the list is abandoned (a subsequent `decode`
-clears it) and ownership transfers to the caller exactly as above.
+**A failed typed decode hands over nothing.** Because the rollback list frees
+every block the decode placed in the destination, any string/slice field it had
+written dangles after the error; do not read or release the destination.
 
 ## Errors
 
-`Error` is a union of the documented errors — `Bad_Magic_Error`,
+`Error` is an enum of the documented errors — `Bad_Magic_Error`,
 `Bad_Version_Error`, `Invalid_Format_Error`, `Unexpected_EOF_Error`,
 `Unknown_Type_Error`, `Unsupported_Type_Error`, `Type_Mismatch_Error`,
 `Out_Of_Range_Error`, `Unknown_Field_Error`, `Missing_Field_Error` — plus
-`runtime.Allocator_Error` (forwarded unwrapped) and `io.Error`. Compare it with
-`nil`; this compiler rejects `#shared_nil` on a union with payloads.
+allocator and IO variants. Every fallible entry point returns
+`Result<T, Error>`; `Err` is the error, `Ok` is the success path.
 
 ## Public surface
 
 Encode:
 
-```odin
-e := binobj.encoder_init(allocator)          // streaming writer
-binobj.encode(&e, value)                     // one value per call
-data := binobj.take_stream(&e)               // finished stream; resets e
-binobj.destroy_encoder(&e)
+```rust
+let mut e = binobj::encoder_init();              // streaming writer
+binobj::encode(&mut e, value, &info)?;           // one value per call
+let data = binobj::take_stream(&mut e);          // finished stream; resets e
 
-data, err := binobj.marshal(value, allocator) // one-shot encode
+let data = binobj::marshal(value, &info)?;       // one-shot encode
 ```
 
 Decode:
 
-```odin
-d := binobj.decoder_init(data, allocator, default_options())
-binobj.decode(&d, &dst)                       // typed next message
-value, err := binobj.decode_next(&d)          // dynamic next message
-binobj.at_end(&d)
-binobj.decoder_destroy(&d)
+```rust
+let mut d = binobj::decoder_init(data, binobj::default_options());
+binobj::decode(&mut d, dst, &info)?;             // typed next message
+let value = binobj::decode_next(&mut d)?;        // dynamic next message
+binobj::at_end(&d);
 
-binobj.unmarshal(data, &dst, allocator)        // one-shot typed
-value, err := binobj.unmarshal_value(data, allocator) // one-shot dynamic
+binobj::unmarshal(data, dst, &info)?;            // one-shot typed
+let value = binobj::unmarshal_value(data)?;      // one-shot dynamic
 ```
+
+`value`/`dst` are raw pointers to the value's storage, and `info` is the
+mirrored `alias::Type_Info` record (`Rc<Type_Info>`) that describes it — the pair
+that a compile-time type parameter would supply in a language with runtime
+reflection.
 
 Value helpers: `value_kind`, `value_is_nil`, `value_to_string`, `value_equal`,
 `clone_value`, `destroy_value`.

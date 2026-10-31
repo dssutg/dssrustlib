@@ -1,7 +1,7 @@
 # dxt — GPU block-compressed texture formats and this codec
 
 This document explains how the DXT1/DXT5/BC4/BC5 formats store data on disk
-and how the compressors in `dxt.odin` produce it. It covers the GPU decode
+and how the compressors in the `dxt` module produce it. It covers the GPU decode
 side (formats) and the encoder side (algorithms) so either half can be read
 on its own.
 
