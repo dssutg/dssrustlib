@@ -11,6 +11,7 @@ you need.
 | `aabb` | Zero-allocation 2D/3D axis-aligned bounding box math: overlap tests, intersection volumes, MTV and depenetration, plus swept (CCD) collision. |
 | `binary_builder` | Growable byte buffer for binary resources — headers, strings, little-endian numbers, raw structs — with in-place patching of reserved offsets. |
 | `binobj` | Reflection-based binary serialization in the spirit of Go's `gob`: typed `marshal`/`unmarshal`, a dynamic, typed-by-the-stream `Value` decode, and schema evolution by field name. |
+| `bnf` | Parser and serializer for BNF grammars: recursive-descent parsing into a typed tree, with canonical re-serialization. |
 | `btree` | In-memory B-Tree with reference-counted nodes, copy-on-write cloning, and free-list recycling. Port of [google/btree](https://github.com/google/btree). |
 | `colors` | RGB, RGBA, CMYK, HSL/HSV color types with conversions and basic filters (grayscale, sepia, alpha blend). |
 | `diamond_square` | Diamond-square terrain generation with configurable roughness, seeded `xoshiro256**` PRNG, and layer wrapping. |

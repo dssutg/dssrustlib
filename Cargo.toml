@@ -4,6 +4,7 @@ members = [
   "aabb",
   "binary_builder",
   "binobj",
+  "bnf",
   "btree",
   "colors",
   "diamond_square",
