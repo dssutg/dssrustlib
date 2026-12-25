@@ -9,6 +9,7 @@ you need.
 | Crate | Description |
 |-------|-------------|
 | `aabb` | Zero-allocation 2D/3D axis-aligned bounding box math: overlap tests, intersection volumes, MTV and depenetration, plus swept (CCD) collision. |
+| `arena` | Virtual-memory bump arena: reserves a large address range up front, commits pages on demand, and supports POSIX and Windows with no dependencies. |
 | `binary_builder` | Growable byte buffer for binary resources — headers, strings, little-endian numbers, raw structs — with in-place patching of reserved offsets. |
 | `binobj` | Reflection-based binary serialization in the spirit of Go's `gob`: typed `marshal`/`unmarshal`, a dynamic, typed-by-the-stream `Value` decode, and schema evolution by field name. |
 | `bnf` | Parser and serializer for BNF grammars: recursive-descent parsing into a typed tree, with canonical re-serialization. |

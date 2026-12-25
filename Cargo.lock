@@ -7,6 +7,10 @@ name = "aabb"
 version = "0.1.0"
 
 [[package]]
+name = "arena"
+version = "0.1.0"
+
+[[package]]
 name = "binary_builder"
 version = "0.1.0"
 
