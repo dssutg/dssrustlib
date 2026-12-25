@@ -1,0 +1,20 @@
+{
+    "series_name": "Stopover",
+    "titles": [
+        {
+            "names": [
+                "Stopover"
+            ],
+            "kind": "title",
+            "additional_kind": "tv-1",
+            "status": "marked",
+            "nrepeatitions": 0,
+            "nepisodes": null,
+            "now": {
+                "episode": 7,
+                "hour": 0,
+                "minute": 0
+            }
+        }
+    ]
+}

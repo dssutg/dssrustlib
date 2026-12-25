@@ -1,0 +1,4476 @@
+{
+    "onepiece": {
+        "episodes": [
+            [
+                "1999-10-20",
+                "Mixed Canon/Filler",
+                "Luffy! The Man Who Will Become the Pirate King!"
+            ],
+            [
+                "1999-11-17",
+                "Manga Canon",
+                "Great Swordsman Appears! Pirate Hunter Roronoa Zoro"
+            ],
+            [
+                "1999-11-24",
+                "Manga Canon",
+                "vs. Luffy! Who's This Mysterious Beautiful Young Girl?"
+            ],
+            [
+                "1999-12-08",
+                "Manga Canon",
+                "Past! The Red-Haired Shanks Appears!"
+            ],
+            [
+                "1999-12-15",
+                "Manga Canon",
+                "Mysterious Power! Pirate Clown Captain Buggy!"
+            ],
+            [
+                "1999-12-29",
+                "Manga Canon",
+                "Situation! Beast Tamer Mohji vs. Luffy!"
+            ],
+            [
+                "1999-12-29",
+                "Manga Canon",
+                "Duel! Zoro the Swordsman vs. Cabaji the Acrobat!"
+            ],
+            [
+                "1999-12-29",
+                "Manga Canon",
+                "Will Win? Showdown Between the True Powers of the Devil Fruit!"
+            ],
+            [
+                "2000-01-12",
+                "Manga Canon",
+                "Liar? Captain Usopp"
+            ],
+            [
+                "2000-01-19",
+                "Manga Canon",
+                "World's Strongest Weirdo! Jango the Hypnotist!"
+            ],
+            [
+                "2000-01-26",
+                "Manga Canon",
+                "the Conspiracy! The Pirate Caretaker, Captain Kuro!"
+            ],
+            [
+                "2000-02-02",
+                "Manga Canon",
+                "The Black Cat Pirate Crew. Battle on the Slope!"
+            ],
+            [
+                "2000-02-09",
+                "Manga Canon",
+                "Terrifying Duo! Nyaban Brothers vs. Zoro"
+            ],
+            [
+                "2000-02-16",
+                "Manga Canon",
+                "Revival! Miss Kaya's Life and Death Confrontation"
+            ],
+            [
+                "2000-02-23",
+                "Manga Canon",
+                "Kuro! Usopp's Tear-filled Determination!"
+            ],
+            [
+                "2000-03-01",
+                "Manga Canon",
+                "Kaya! Usopp Pirate Gang Takes Action!"
+            ],
+            [
+                "2000-03-08",
+                "Manga Canon",
+                "Infuriated! Kuro vs. Luffy, Final Battle!"
+            ],
+            [
+                "2000-03-15",
+                "Mixed Canon/Filler",
+                "Are a Special Animal! Gaimon and His Bizarre Friends"
+            ],
+            [
+                "2000-03-22",
+                "Manga Canon",
+                "of the Three Swords! The Promise Between Zoro and Kuina!"
+            ],
+            [
+                "2000-04-12",
+                "Manga Canon",
+                "Famous Cook! Sanji of the Floating Restaurant"
+            ],
+            [
+                "2000-04-12",
+                "Manga Canon",
+                "Unexpected Guest! Sanji's Food and Gin's Grace"
+            ],
+            [
+                "2000-04-26",
+                "Manga Canon",
+                "Greatest Pirate Fleet: Captain Don Krieg"
+            ],
+            [
+                "2000-05-03",
+                "Manga Canon",
+                "Baratie! The Great Pirate: Zeff the Red Leg"
+            ],
+            [
+                "2000-05-10",
+                "Manga Canon",
+                "Mihawk! Swordsman Zoro Falls into the Sea!"
+            ],
+            [
+                "2000-05-17",
+                "Manga Canon",
+                "Emergence of the Superb Kicking Skill: Sanji vs. the Iron Wall Pearl"
+            ],
+            [
+                "2000-05-24",
+                "Manga Canon",
+                "and Sanji's Ambition: The Sea of Dreams - All Blue"
+            ],
+            [
+                "2000-05-31",
+                "Manga Canon",
+                "Coldhearted Demon: Pirate Fleet Battle Commander Gin"
+            ],
+            [
+                "2000-06-07",
+                "Manga Canon",
+                "Won't Die! Conclusion: Luffy vs. Krieg"
+            ],
+            [
+                "2000-06-21",
+                "Manga Canon",
+                "of a Deadly Battle! The Inner Spear!"
+            ],
+            [
+                "2000-06-28",
+                "Manga Canon",
+                "Sea Chef and Luffy Travel Together!"
+            ],
+            [
+                "2000-07-12",
+                "Manga Canon",
+                "Most Wicked Man of East Blue, Fishman Pirate Arlong!"
+            ],
+            [
+                "2000-07-19",
+                "Manga Canon",
+                "Witch of Cocoyashi Village! Arlong's Female Officer"
+            ],
+            [
+                "2000-07-19",
+                "Manga Canon",
+                "Death?! Luffy - Yet To Land?"
+            ],
+            [
+                "2000-07-26",
+                "Mixed Canon/Filler",
+                "Usopp Tells Nami's True Story"
+            ],
+            [
+                "2000-08-02",
+                "Manga Canon",
+                "Hidden Past! Female Fighter Bell-mère!"
+            ],
+            [
+                "2000-08-09",
+                "Manga Canon",
+                "The Mother Bell-mère and Nami's Family!"
+            ],
+            [
+                "2000-08-16",
+                "Manga Canon",
+                "Stands Up! End of a Broken Promise!"
+            ],
+            [
+                "2000-08-23",
+                "Manga Canon",
+                "in Trouble! Fishmen vs. Luffy Pirates"
+            ],
+            [
+                "2000-08-30",
+                "Manga Canon",
+                "Drowning! Zoro vs. Octopus Hatchan!"
+            ],
+            [
+                "2000-09-06",
+                "Manga Canon",
+                "Tall Warriors! Dramatic Battle of Sanji and Usopp"
+            ],
+            [
+                "2000-09-13",
+                "Manga Canon",
+                "Best! Nami's Courage and the Straw Hat"
+            ],
+            [
+                "2000-09-27",
+                "Manga Canon",
+                "Out! Fishman Arlong, Fearsome Attack From The Sea!"
+            ],
+            [
+                "2000-09-27",
+                "Manga Canon",
+                "End of the Fishman Empire! Nami is my Friend!"
+            ],
+            [
+                "2000-10-11",
+                "Manga Canon",
+                "off with a Smile! Farewell my Hometown, Cocoyashi Village"
+            ],
+            [
+                "2000-10-25",
+                "Mixed Canon/Filler",
+                "Straw Hat Luffy Becomes World Famous"
+            ],
+            [
+                "2000-11-01",
+                "Mixed Canon/Filler",
+                "the Straw Hat! Little Buggy's Big Adventure"
+            ],
+            [
+                "2000-11-08",
+                "Mixed Canon/Filler",
+                "Been Waiting For It! The Return of Captain Buggy!"
+            ],
+            [
+                "2000-11-22",
+                "Manga Canon",
+                "Town of the Beginning and the End - Arrival at Loguetown!"
+            ],
+            [
+                "2000-11-22",
+                "Manga Canon",
+                "III and Yubashiri! Zoro’s New Swords, and the Female Master Chief Petty Officer"
+            ],
+            [
+                "2000-11-29",
+                "Anime Canon",
+                "vs Daddy The Father! Showdown at High Noon!"
+            ],
+            [
+                "2000-12-06",
+                "Anime Canon",
+                "Burning Culinary Battle? Sanji vs. The Gorgeous Chef"
+            ],
+            [
+                "2000-12-13",
+                "Manga Canon",
+                "Revenge! The Man who Smiles at the Execution Platform!"
+            ],
+            [
+                "2001-01-10",
+                "Manga Canon",
+                "Legend Has Begun! Head to the Grand Line!"
+            ],
+            [
+                "2001-01-17",
+                "Filler",
+                "of a New Adventure! The Puzzling Girl, Apis"
+            ],
+            [
+                "2001-01-24",
+                "Filler",
+                "Holy Beast! Apis' Secret and the Legendary Island"
+            ],
+            [
+                "2001-01-31",
+                "Filler",
+                "Raid! Great Escape from Warship Island!"
+            ],
+            [
+                "2001-02-07",
+                "Filler",
+                "Island in a Distant Sea! The Legendary Lost Island"
+            ],
+            [
+                "2001-02-21",
+                "Filler",
+                "in the Ruins! Strained Zoro vs. Eric!"
+            ],
+            [
+                "2001-02-21",
+                "Filler",
+                "Completely Surrounded! Admiral Nelson's Secret Plan"
+            ],
+            [
+                "2001-02-28",
+                "Filler",
+                "Who Soar in the Open Skies! Revival of the 1000 Year Legend!"
+            ],
+            [
+                "2001-03-07",
+                "Filler",
+                "Finale! Cross the Red Line!"
+            ],
+            [
+                "2001-03-21",
+                "Manga Canon",
+                "First Obstacle? Giant Whale Laboon Appears"
+            ],
+            [
+                "2001-03-21",
+                "Manga Canon",
+                "Man's Promise! Luffy and the Whale Vow to Meet Again"
+            ],
+            [
+                "2001-04-15",
+                "Manga Canon",
+                "Pirate-Loving Town? Arrival at Whiskey Peak"
+            ],
+            [
+                "2001-04-15",
+                "Manga Canon",
+                "Santoryu! Zoro vs. Baroque Works!"
+            ],
+            [
+                "2001-04-22",
+                "Manga Canon",
+                "Serious Fight! Luffy vs. Zoro: The Baffling Duel!"
+            ],
+            [
+                "2001-04-29",
+                "Manga Canon",
+                "Princess Vivi! Luffy Pirates Depart"
+            ],
+            [
+                "2001-05-13",
+                "Mixed Canon/Filler",
+                "Hard, Coby! Diary of Coby-Meppo's Marine Struggles"
+            ],
+            [
+                "2001-05-20",
+                "Mixed Canon/Filler",
+                "Determination! Vice Admiral Garp's Fatherly Pride"
+            ],
+            [
+                "2001-05-27",
+                "Manga Canon",
+                "Ancient Island! The Shadow Lurking in Little Garden!"
+            ],
+            [
+                "2001-06-03",
+                "Manga Canon",
+                "Battle! The Giants Dorry and Brogy"
+            ],
+            [
+                "2001-06-17",
+                "Manga Canon",
+                "Anger! A Dirty Trick in a Sacred Battle!"
+            ],
+            [
+                "2001-06-24",
+                "Manga Canon",
+                "Wails in Victory! Elbaf's Judgement"
+            ],
+            [
+                "2001-07-15",
+                "Manga Canon",
+                "Devil's Candle! Tears of Regret and Tears of Anger"
+            ],
+            [
+                "2001-08-12",
+                "Manga Canon",
+                "Attacked by Magic! Colors Trap"
+            ],
+            [
+                "2001-08-19",
+                "Manga Canon",
+                "Counterattack! Usopp's Quick Wit and Kaenboshi!"
+            ],
+            [
+                "2001-08-19",
+                "Manga Canon",
+                "to the Giants' Island! On to Alabasta"
+            ],
+            [
+                "2001-08-26",
+                "Manga Canon",
+                "is Sick? Beyond the Snow that Falls on the Ocean!"
+            ],
+            [
+                "2001-09-02",
+                "Manga Canon",
+                "The Bliking and Wapol the Blik"
+            ],
+            [
+                "2001-09-09",
+                "Manga Canon",
+                "Doctorless Island? Adventure in the Country Without a Name!"
+            ],
+            [
+                "2001-09-16",
+                "Manga Canon",
+                "You Happy? The Doctor who is Called a Witch!"
+            ],
+            [
+                "2001-10-07",
+                "Manga Canon",
+                "Resolve! Wapol's Forces Land"
+            ],
+            [
+                "2001-10-07",
+                "Manga Canon",
+                "that Lives in Snow! Ascend The Drum Rockies!"
+            ],
+            [
+                "2001-10-21",
+                "Manga Canon",
+                "Blue-Nosed Reindeer! Chopper's Secret"
+            ],
+            [
+                "2001-10-28",
+                "Manga Canon",
+                "of the Outcasts! The Quack Doctor Hiluluk!"
+            ],
+            [
+                "2001-11-04",
+                "Manga Canon",
+                "Cherry Blossoms and Inherited Will!"
+            ],
+            [
+                "2001-11-11",
+                "Manga Canon",
+                "Wapol's Army Corps! The Abilities of the Baku Baku no Mi!"
+            ],
+            [
+                "2001-11-18",
+                "Manga Canon",
+                "Type Devil's Fruit! Chopper's Seven-Level Transformation"
+            ],
+            [
+                "2001-11-25",
+                "Manga Canon",
+                "the Kingdom's Rule is Over! The Flag of Conviction Lasts Forever"
+            ],
+            [
+                "2001-12-02",
+                "Manga Canon",
+                "Cherry Blossoms! Miracle of the Drum Rockies"
+            ],
+            [
+                "2001-12-09",
+                "Manga Canon",
+                "Drum Island! I'm Going Out to Sea!"
+            ],
+            [
+                "2001-12-09",
+                "Manga Canon",
+                "Hero of Alabasta and the Ballerina on Deck"
+            ],
+            [
+                "2001-12-16",
+                "Anime Canon",
+                "to the Desert Kingdom! The Rain-Calling Powder and the Rebel Army!"
+            ],
+            [
+                "2001-12-23",
+                "Manga Canon",
+                "of the Powerful! His Name is Fire Fist Ace"
+            ],
+            [
+                "2002-01-06",
+                "Mixed Canon/Filler",
+                "and Luffy! Warm Memories and Brotherly Bonds"
+            ],
+            [
+                "2002-01-13",
+                "Mixed Canon/Filler",
+                "Green City, Erumalu and the Kung Fu Dugongs!"
+            ],
+            [
+                "2002-01-20",
+                "Mixed Canon/Filler",
+                "in the Country of Sand! The Demons that Live in the Scorching Earth"
+            ],
+            [
+                "2002-01-27",
+                "Filler",
+                "Come the Desert Pirates! The Men who Live Free"
+            ],
+            [
+                "2002-02-03",
+                "Filler",
+                "of the Fakes! Heart of the Rebel Army, Kamyu!"
+            ],
+            [
+                "2002-02-10",
+                "Mixed Canon/Filler",
+                "Warrior Kohza! The Dream Sworn to Vivi!"
+            ],
+            [
+                "2002-02-17",
+                "Filler",
+                "Haze Duel! Ace vs. Scorpion Man"
+            ],
+            [
+                "2002-02-24",
+                "Filler",
+                "and Lost Ways! Vivi, Her Friends, and the Country's Form"
+            ],
+            [
+                "2002-03-03",
+                "Manga Canon",
+                "Spiders Cafe - The Enemy Ringleaders Meet at 8 o'clock"
+            ],
+            [
+                "2002-03-10",
+                "Manga Canon",
+                "vs. Vivi! A Tearful Vow for Comrades"
+            ],
+            [
+                "2002-03-17",
+                "Manga Canon",
+                "Alabasta War Front! City of Dreams, Rainbase"
+            ],
+            [
+                "2002-03-24",
+                "Manga Canon",
+                "in a Desperate Situation! Breaking Into Rain Dinners"
+            ],
+            [
+                "2002-04-14",
+                "Manga Canon",
+                "Utopia Commences! The Wave of Rebellion Begins to Move"
+            ],
+            [
+                "2002-04-21",
+                "Manga Canon",
+                "Fearsome Bananawani and Mr. Prince"
+            ],
+            [
+                "2002-04-28",
+                "Manga Canon",
+                "Key to Turning the Tide and a Great Escape! Doru Doru Ball!"
+            ],
+            [
+                "2002-05-05",
+                "Manga Canon",
+                "Fight to the Death! Luffy vs. Crocodile"
+            ],
+            [
+                "2002-05-12",
+                "Manga Canon",
+                "Miracle Sprint! Alabasta the Animal Land"
+            ],
+            [
+                "2002-05-19",
+                "Manga Canon",
+                "Army vs. Royal Army! The Battle will be in Alubarna!"
+            ],
+            [
+                "2002-06-02",
+                "Manga Canon",
+                "is Crying! Fierce Fight of Captain Carue!"
+            ],
+            [
+                "2002-06-09",
+                "Manga Canon",
+                "on Your Crewmate's Dream! Battle at Molehill 4th Avenue"
+            ],
+            [
+                "2002-06-16",
+                "Manga Canon",
+                "Grand Performance! Mane Mane Montage!"
+            ],
+            [
+                "2002-06-23",
+                "Manga Canon",
+                "Into Nami! Bon Kurei's Hard-Hitting Ballet Kenpo"
+            ],
+            [
+                "2002-06-30",
+                "Manga Canon",
+                "Whirlwind Warning! Clima-Tact Explosion"
+            ],
+            [
+                "2002-07-14",
+                "Manga Canon",
+                "of the Royal Family! The Ancient Weapon, Pluton"
+            ],
+            [
+                "2002-07-21",
+                "Manga Canon",
+                "of a Mighty Sword! The Power to Cut Steel and the Breath of All Things"
+            ],
+            [
+                "2002-08-04",
+                "Manga Canon",
+                "Battle is Over! Kohza Flies the White Flag"
+            ],
+            [
+                "2002-08-11",
+                "Manga Canon",
+                "Voice Goes Unheard! A Hero Descends!"
+            ],
+            [
+                "2002-08-18",
+                "Manga Canon",
+                "Crocodile and Water Luffy! Death Match: Round 2"
+            ],
+            [
+                "2002-08-25",
+                "Manga Canon",
+                "Like Croc! Run to the Tomb of the Royal Family, Luffy!"
+            ],
+            [
+                "2002-09-01",
+                "Manga Canon",
+                "Nightmare Draws Near! Secret Base of the Suna Suna Clan"
+            ],
+            [
+                "2002-09-08",
+                "Manga Canon",
+                "Wings! My Name is Pell, Guardian Spirit of the Kingdom"
+            ],
+            [
+                "2002-09-15",
+                "Manga Canon",
+                "Will Surpass You! Rain Falls on Alabasta!"
+            ],
+            [
+                "2002-10-06",
+                "Manga Canon",
+                "Farewell to Arms! Pirates and a Little Justice"
+            ],
+            [
+                "2002-10-06",
+                "Manga Canon",
+                "Pirates' Banquet and Operation Escape Alabasta!"
+            ],
+            [
+                "2002-10-20",
+                "Manga Canon",
+                "Began that Day! Vivi Tells of her Adventures!"
+            ],
+            [
+                "2002-10-27",
+                "Manga Canon",
+                "her Scent! The Seventh One is Nico Robin!"
+            ],
+            [
+                "2002-11-03",
+                "Filler",
+                "First Patient! Anecdote of the Rumble Ball"
+            ],
+            [
+                "2002-11-10",
+                "Filler",
+                "Navigator's Mutiny! For an Unwavering Dream!"
+            ],
+            [
+                "2002-11-17",
+                "Filler",
+                "Recipe! Sanji the Curry Iron Chef"
+            ],
+            [
+                "2002-11-24",
+                "Filler",
+                "Make it Bloom! Manly Usopp's Eight-Shaku Ball"
+            ],
+            [
+                "2002-12-01",
+                "Filler",
+                "Pirate Hunter! The Wandering Swordsman, Zoro!"
+            ],
+            [
+                "2002-12-08",
+                "Filler",
+                "of Goat Island and the Pirate Ship in the Mountains!"
+            ],
+            [
+                "2002-12-15",
+                "Filler",
+                "That for Profit? Money Lender Zenny's Ambition!"
+            ],
+            [
+                "2002-12-22",
+                "Filler",
+                "the Island's Treasure Lies! Zenny Pirates Full Charge!"
+            ],
+            [
+                "2003-01-05",
+                "Filler",
+                "of the Rainbow Mist! Ruluka Island and the Old Man Henzo!"
+            ],
+            [
+                "2003-01-12",
+                "Filler",
+                "of Neverland! The Pumpkin Pirates!"
+            ],
+            [
+                "2003-01-19",
+                "Filler",
+                "Longing for Home! The Inescapable Pirate Graveyard!"
+            ],
+            [
+                "2003-01-26",
+                "Filler",
+                "Struggle! Wetton's Plans and the Rainbow Tower"
+            ],
+            [
+                "2003-02-02",
+                "Filler",
+                "Then the Legend Begins! To the End of the Rainbow"
+            ],
+            [
+                "2003-02-09",
+                "Manga Canon",
+                "Log is Taken! Salvage King, Masira!"
+            ],
+            [
+                "2003-02-16",
+                "Manga Canon",
+                "Appear! Don't Touch the Whitebeard Pirates"
+            ],
+            [
+                "2003-02-23",
+                "Manga Canon",
+                "Dreaming! The City of Ridicule, Mock Town!"
+            ],
+            [
+                "2003-03-09",
+                "Manga Canon",
+                "Pirate's Summit! The Man who Talks of Dreams and the King of Underwater Exploration"
+            ],
+            [
+                "2003-03-16",
+                "Manga Canon",
+                "Legendary Family! 'Liar Noland'"
+            ],
+            [
+                "2003-03-23",
+                "Manga Canon",
+                "Turn to the Clouds! Find the Southbird!"
+            ],
+            [
+                "2003-04-13",
+                "Manga Canon",
+                "Don't Come True!? Bellamy vs. The Saruyama Alliance"
+            ],
+            [
+                "2003-04-20",
+                "Manga Canon",
+                "100,000,000 Man! The World's Highest Authority and the Pirate Blackbeard"
+            ],
+            [
+                "2003-04-27",
+                "Manga Canon",
+                "into the Sky! Ride the Knock-Up Stream"
+            ],
+            [
+                "2003-05-04",
+                "Manga Canon",
+                "is the Sea of the Sky! The Knight of the Sky and Heaven's Gate"
+            ],
+            [
+                "2003-05-11",
+                "Manga Canon",
+                "Skypiea! The Angels Of the Cloud Beach"
+            ],
+            [
+                "2003-05-18",
+                "Manga Canon",
+                "Ground! The Island Where God Resides and Heaven's Judgment!"
+            ],
+            [
+                "2003-06-08",
+                "Manga Canon",
+                "Already!? Skypiea's Upholders of the Law"
+            ],
+            [
+                "2003-06-15",
+                "Manga Canon",
+                "we Escape!? God's Ordeals are Set in Motion!"
+            ],
+            [
+                "2003-06-22",
+                "Manga Canon",
+                "on Lovely Street! Almighty God Enel"
+            ],
+            [
+                "2003-07-06",
+                "Manga Canon",
+                "Forth, Little Crow! To the Sacrificial Altar"
+            ],
+            [
+                "2003-07-13",
+                "Manga Canon",
+                "Rate: 10%! Priest Satori with the Power of Mantra!"
+            ],
+            [
+                "2003-07-20",
+                "Manga Canon",
+                "of the Ordeal of Balls! Fight to the Death in the Lost Forest"
+            ],
+            [
+                "2003-08-03",
+                "Manga Canon",
+                "in Danger! Former God vs. Priest Shura"
+            ],
+            [
+                "2003-08-10",
+                "Manga Canon",
+                "Mysterious! Ordeal of String and Ordeal of Love!?"
+            ],
+            [
+                "2003-08-17",
+                "Manga Canon",
+                "the Fire of Shandora! Wiper the Warrior"
+            ],
+            [
+                "2003-08-24",
+                "Manga Canon",
+                "Land of Gold, Jaya! To God's Shrine!"
+            ],
+            [
+                "2003-09-07",
+                "Manga Canon",
+                "of Gold Festival! Feelings Toward 'Vearth'!"
+            ],
+            [
+                "2003-09-21",
+                "Manga Canon",
+                "Enel Appears!! Aubade to the Survivors"
+            ],
+            [
+                "2003-10-12",
+                "Manga Canon",
+                "Python Strikes! The Survival Game Begins"
+            ],
+            [
+                "2003-10-19",
+                "Manga Canon",
+                "Life-Threatening Reject! War Demon Wiper's Resolve"
+            ],
+            [
+                "2003-10-19",
+                "Manga Canon",
+                "Sky Battle! Pirate Zoro vs. Fighter Braham"
+            ],
+            [
+                "2003-10-26",
+                "Manga Canon",
+                "Burn Bazooka!! Luffy vs. War Demon Wiper"
+            ],
+            [
+                "2003-11-02",
+                "Manga Canon",
+                "of Swamp! Chopper vs. Priest Gedatsu!!"
+            ],
+            [
+                "2003-11-09",
+                "Manga Canon",
+                "Invincible Ability! Enel's True Nature Revealed"
+            ],
+            [
+                "2003-11-16",
+                "Manga Canon",
+                "Vanished City! The Magnificent Ruins of Shandora!!"
+            ],
+            [
+                "2003-12-21",
+                "Manga Canon",
+                "Chance of Survival!! Chopper vs. Priest Ohm"
+            ],
+            [
+                "2004-01-11",
+                "Manga Canon",
+                "Giant Jack!! Showdown in the Upper Ruins"
+            ],
+            [
+                "2004-01-18",
+                "Manga Canon",
+                "Test of the Ordeal of Iron! The White-Barbed Death Match!!"
+            ],
+            [
+                "2004-01-25",
+                "Manga Canon",
+                "Blade Attack! Zoro vs. Priest Ohm!!"
+            ],
+            [
+                "2004-02-01",
+                "Manga Canon",
+                "Upper Ruins Crumble! The Quintet Finale!!"
+            ],
+            [
+                "2004-02-08",
+                "Manga Canon",
+                "in the Ancient Ruins! God Enel's Desire!!"
+            ],
+            [
+                "2004-02-15",
+                "Manga Canon",
+                "of Fairy Vearth - The Ark, Maxim!!"
+            ],
+            [
+                "2004-02-22",
+                "Manga Canon",
+                "Clashing! Pirate Luffy vs. God Enel!!"
+            ],
+            [
+                "2004-02-29",
+                "Manga Canon",
+                "Rises! The Start of Deathpiea!!"
+            ],
+            [
+                "2004-03-07",
+                "Manga Canon",
+                "Fall! God's Judgment and Nami's Desire!!"
+            ],
+            [
+                "2004-03-14",
+                "Manga Canon",
+                "People Awaken! A Rescue in Front of Burning Love!!"
+            ],
+            [
+                "2004-03-21",
+                "Manga Canon",
+                "to Destruction! The Impending Doom of Sky Island!!"
+            ],
+            [
+                "2004-03-28",
+                "Manga Canon",
+                "from the Sound of a Bell! The Great Warrior and Tales of an Explorer"
+            ],
+            [
+                "2004-03-28",
+                "Manga Canon",
+                "from Disgrace! The Tears of the Great Warrior!!"
+            ],
+            [
+                "2004-04-04",
+                "Manga Canon",
+                "Friendship! The Bell of Oath Echoes Throughout the Giant Ocean!!"
+            ],
+            [
+                "2004-04-25",
+                "Manga Canon",
+                "Destruction of Angel Island! Terror of The Descending Raigo!!"
+            ],
+            [
+                "2004-05-02",
+                "Manga Canon",
+                "Down Giant Jack! The Last Hope of Escaping"
+            ],
+            [
+                "2004-05-09",
+                "Manga Canon",
+                "Miracle in God's Country! A Love Song Heard by Angels"
+            ],
+            [
+                "2004-05-23",
+                "Manga Canon",
+                "War Draws to a Close! Ringing Far and Wide, the Proud Fantasia"
+            ],
+            [
+                "2004-06-06",
+                "Manga Canon",
+                "Have Come Here! The Weaving of the Poneglyphs"
+            ],
+            [
+                "2004-06-13",
+                "Manga Canon",
+                "Heading Towards the Blue Sea!! Memories of an Interwoven Finale"
+            ],
+            [
+                "2004-06-20",
+                "Filler",
+                "Official Announcement! Notorious Pirate Ship Infiltration!"
+            ],
+            [
+                "2004-07-04",
+                "Filler",
+                "the Cook! Showing His Real Worth at the Marine Dining-room!"
+            ],
+            [
+                "2004-07-11",
+                "Filler",
+                "Imprisonment and Chopper's Emergency Operation!"
+            ],
+            [
+                "2004-07-18",
+                "Filler",
+                "Search of the Approaching Marines! The Second Person Who Was Captured!"
+            ],
+            [
+                "2004-08-08",
+                "Filler",
+                "and Sanji's Desperate Decision! Large Rescue Maneuvers!"
+            ],
+            [
+                "2004-09-05",
+                "Filler",
+                "Blood Special Unit Participation! Bridge Offensive and Defensive Battle!"
+            ],
+            [
+                "2004-09-19",
+                "Filler",
+                "the Barricade! The Going Merry is Recovered"
+            ],
+            [
+                "2004-09-26",
+                "Filler",
+                "Missing Pirate Ship! 2nd Round Assault on the Fortress"
+            ],
+            [
+                "2004-10-03",
+                "Filler",
+                "Gold Recovery Plan and the Waver Recovery Plan!"
+            ],
+            [
+                "2004-10-03",
+                "Filler",
+                "Them All in One Net! Jonathan's Secret Scheme"
+            ],
+            [
+                "2004-10-10",
+                "Filler",
+                "Long, Marine Base! The Final Battle for Freedom"
+            ],
+            [
+                "2004-10-31",
+                "Manga Canon",
+                "Ring Long Land's Big Adventure"
+            ],
+            [
+                "2004-11-07",
+                "Manga Canon",
+                "Foxy Pirate Crew and the Davy Back!"
+            ],
+            [
+                "2004-11-14",
+                "Manga Canon",
+                "1! One Lap of the Donut Race"
+            ],
+            [
+                "2004-11-21",
+                "Manga Canon",
+                "the Silver Fox! A Violent Interference"
+            ],
+            [
+                "2004-11-28",
+                "Manga Canon",
+                "2! Shoot into the Groggy Ring"
+            ],
+            [
+                "2004-12-05",
+                "Mixed Canon/Filler",
+                "Red Cards! Groggy Ring"
+            ],
+            [
+                "2004-12-12",
+                "Filler",
+                "3! Round and Round Roller Race!"
+            ],
+            [
+                "2004-12-19",
+                "Filler",
+                "Roller Race! Dash into the Final Round!"
+            ],
+            [
+                "2005-01-09",
+                "Filler",
+                "Screaming Speed Serve! Pirate Dodgeball!"
+            ],
+            [
+                "2005-01-09",
+                "Filler",
+                "Match on the Edge! Dharma has Fallen!"
+            ],
+            [
+                "2005-01-16",
+                "Manga Canon",
+                "Confrontation! The Last Fight: Combat!"
+            ],
+            [
+                "2005-01-23",
+                "Manga Canon",
+                "Power Noro Noro Beam vs. The Invulnerable Luffy"
+            ],
+            [
+                "2005-01-30",
+                "Manga Canon",
+                "Fierce Combat! The Fateful Last Battle"
+            ],
+            [
+                "2005-02-06",
+                "Filler",
+                "Lost Your Memory? It Was Taken? Who Are You?"
+            ],
+            [
+                "2005-02-13",
+                "Filler",
+                "Mysterious Boy With the Whistle and Robin's Guess!"
+            ],
+            [
+                "2005-02-20",
+                "Filler",
+                "Back Your Memories! Landing on the Island!"
+            ],
+            [
+                "2005-02-27",
+                "Filler",
+                "Sharpens His Fangs! A Fight With a Wild Beast!"
+            ],
+            [
+                "2005-03-06",
+                "Filler",
+                "Memory Thief's Final Counterattack Shows His True Nature!"
+            ],
+            [
+                "2005-03-13",
+                "Filler",
+                "Man of Pride! Foxy the Silver Fox"
+            ],
+            [
+                "2005-03-20",
+                "Filler",
+                "Nigh Invincible Man? And a Very Dangerous Man!"
+            ],
+            [
+                "2005-03-27",
+                "Mixed Canon/Filler",
+                "High Admiral Aokiji! The Threat of the Greatest Power"
+            ],
+            [
+                "2005-03-27",
+                "Manga Canon",
+                "and Ice One-On-One Fight! Luffy vs. Aokiji"
+            ],
+            [
+                "2005-04-17",
+                "Manga Canon",
+                "Sea Train and The City of Water, Water 7"
+            ],
+            [
+                "2005-04-24",
+                "Manga Canon",
+                "Adventure in the City of Water! Aim for the Giant Shipyard"
+            ],
+            [
+                "2005-05-01",
+                "Manga Canon",
+                "Franky Family and Iceburg"
+            ],
+            [
+                "2005-05-15",
+                "Manga Canon",
+                "Company! The Magnificent Dock #1"
+            ],
+            [
+                "2005-05-22",
+                "Manga Canon",
+                "Pirate Kidnapping Incident and the Pirate Ship Waits for Death"
+            ],
+            [
+                "2005-06-05",
+                "Manga Canon",
+                "a Crewmate! The Raid on the Franky House"
+            ],
+            [
+                "2005-06-12",
+                "Manga Canon",
+                "in the Moonlight! The Pirate Ship Trembles in Sadness!"
+            ],
+            [
+                "2005-06-19",
+                "Manga Canon",
+                "vs. Usopp! The Spirit of the Clashing Men"
+            ],
+            [
+                "2005-07-03",
+                "Manga Canon",
+                "City of Water is Shaking! Iceburg was Targeted!"
+            ],
+            [
+                "2005-07-10",
+                "Manga Canon",
+                "vs. Fire-Breathing Cyborg"
+            ],
+            [
+                "2005-07-31",
+                "Manga Canon",
+                "Criminals are the Straw Hat Pirates? The Bodyguards of Water 7"
+            ],
+            [
+                "2005-08-07",
+                "Manga Canon",
+                "Eternal Farewell? Nico Robin, The Woman Who Bears Darkness"
+            ],
+            [
+                "2005-08-14",
+                "Manga Canon",
+                "Robin! The Determination of the Straw Hat Pirates"
+            ],
+            [
+                "2005-08-21",
+                "Manga Canon",
+                "Signal is the Explosion! CP9 Starts to Move"
+            ],
+            [
+                "2005-09-04",
+                "Manga Canon",
+                "Unmasked! Their Shocking True Faces"
+            ],
+            [
+                "2005-09-11",
+                "Mixed Canon/Filler",
+                "Secret Bond! Franky and Iceburg"
+            ],
+            [
+                "2005-09-18",
+                "Manga Canon",
+                "Back, Robin! The Confrontation with CP9!"
+            ],
+            [
+                "2005-10-23",
+                "Manga Canon",
+                "of the Straw Hat Pirates? The Terror of the Model Leopard!"
+            ],
+            [
+                "2005-10-30",
+                "Manga Canon",
+                "Man who is Loved by his Ship! Usopp's Tears!"
+            ],
+            [
+                "2005-11-06",
+                "Manga Canon",
+                "Past! The Day the Sea Train First Ran"
+            ],
+            [
+                "2005-11-13",
+                "Manga Canon",
+                "Conspiracy! The Day the Sea Train Shook"
+            ],
+            [
+                "2005-11-27",
+                "Manga Canon",
+                "End of the Legendary Man! The Day the Sea Train Cried"
+            ],
+            [
+                "2005-11-27",
+                "Manga Canon",
+                "Truth Behind the Betrayal! Robin's Sorrowful Decision!"
+            ],
+            [
+                "2005-12-04",
+                "Manga Canon",
+                "Steam Whistle Separates the Crew! The Sea Train Begins to Run"
+            ],
+            [
+                "2005-12-11",
+                "Manga Canon",
+                "Breaks In! The Sea Train Battle in the Storm!"
+            ],
+            [
+                "2006-01-22",
+                "Manga Canon",
+                "Shout of Nami's Soul! Return of Straw Hat Luffy!"
+            ],
+            [
+                "2006-01-29",
+                "Manga Canon",
+                "Sea Train? Rocket Man Sortie"
+            ],
+            [
+                "2006-02-05",
+                "Manga Canon",
+                "our Friends! The Oath that Links the Enemies!"
+            ],
+            [
+                "2006-02-26",
+                "Manga Canon",
+                "the Wave! Luffy and Zoro, The Strongest Combo"
+            ],
+            [
+                "2006-03-05",
+                "Manga Canon",
+                "Man of Mystery Appears!? His Name is Sogeking!"
+            ],
+            [
+                "2006-03-12",
+                "Manga Canon",
+                "Confrontation! Sanji vs. Ramen Kenpo"
+            ],
+            [
+                "2006-03-19",
+                "Manga Canon",
+                "on the Roof! Franky vs. Nero"
+            ],
+            [
+                "2006-04-02",
+                "Manga Canon",
+                "Demon-Cutting Zoro vs. Ship-Cutting T-Bone"
+            ],
+            [
+                "2006-04-16",
+                "Manga Canon",
+                "Struggles! Sogeking's Clever Scheme!!"
+            ],
+            [
+                "2006-04-30",
+                "Manga Canon",
+                "Judiciary Island! The Full Picture of Enies Lobby!"
+            ],
+            [
+                "2006-05-21",
+                "Manga Canon",
+                "Disembarkation Commences! The Straw Hat Crew Rushes In!"
+            ],
+            [
+                "2006-06-04",
+                "Manga Canon",
+                "Charges In! Great Decisive Battle on the Judiciary Island!!"
+            ],
+            [
+                "2006-06-11",
+                "Mixed Canon/Filler",
+                "with the Giants! Open the Second Door!"
+            ],
+            [
+                "2006-06-18",
+                "Manga Canon",
+                "Means of Escaping is Opened! Fly through the Sky, Rocketman!"
+            ],
+            [
+                "2006-06-25",
+                "Mixed Canon/Filler",
+                "Up with Luffy! The Straw Hat Pirates' All-Out War"
+            ],
+            [
+                "2006-06-25",
+                "Manga Canon",
+                "Betrayed! The Expectations of the World Government!"
+            ],
+            [
+                "2006-07-02",
+                "Manga Canon",
+                "Robin Back! Luffy vs. Blueno!"
+            ],
+            [
+                "2006-07-09",
+                "Manga Canon",
+                "Stop! Raise the Signal Fire of a Counterattack!"
+            ],
+            [
+                "2006-07-23",
+                "Manga Canon",
+                "is in Sight! Gather at the Courthouse Plaza"
+            ],
+            [
+                "2006-07-30",
+                "Manga Canon",
+                "for the Sake of Protecting My Friends! Gear Second in Motion!"
+            ],
+            [
+                "2006-08-06",
+                "Manga Canon",
+                "Us, Robin! The Outcries of the Straw Hat Crew!!"
+            ],
+            [
+                "2006-08-13",
+                "Manga Canon",
+                "Past! The Girl who was Called a Demon!"
+            ],
+            [
+                "2006-09-10",
+                "Manga Canon",
+                "Fated Parent and Child! The Mother's Name is Olvia!"
+            ],
+            [
+                "2006-09-24",
+                "Manga Canon",
+                "of Ohara! Fear of Buster Call"
+            ],
+            [
+                "2006-09-24",
+                "Manga Canon",
+                "You Want to Live! We Are Friends!!"
+            ],
+            [
+                "2006-10-01",
+                "Filler",
+                "Into the Falls! Luffy's Feelings!!"
+            ],
+            [
+                "2006-10-08",
+                "Filler",
+                "Man's Way of Life! Zoro's Techniques, Usopp's Dream"
+            ],
+            [
+                "2006-10-15",
+                "Filler",
+                "Bond of Friendship Woven by Tears! Nami's World Map!"
+            ],
+            [
+                "2006-10-22",
+                "Filler",
+                "Refines a Man! Sanji and Chopper"
+            ],
+            [
+                "2006-10-29",
+                "Filler",
+                "for my Friends' Sake! The Darkness Within Robin!"
+            ],
+            [
+                "2006-11-05",
+                "Manga Canon",
+                "Blueprints Aren't Passed! Franky's Decision"
+            ],
+            [
+                "2006-11-12",
+                "Mixed Canon/Filler",
+                "the 5 Keys! The Straw Hat Crew vs. CP9"
+            ],
+            [
+                "2006-11-19",
+                "Mixed Canon/Filler",
+                "of the Devil Fruit! Kaku and Jabra Transform"
+            ],
+            [
+                "2006-11-26",
+                "Manga Canon",
+                "if I Die, I Won't Kick You! Sanji's Manly Chivalry!"
+            ],
+            [
+                "2006-12-03",
+                "Manga Canon",
+                "Miscalculation! My Cola is the Water of Life"
+            ],
+            [
+                "2006-12-10",
+                "Manga Canon",
+                "New Technique Explodes! The Katana's Name is Sogeking?"
+            ],
+            [
+                "2006-12-17",
+                "Manga Canon",
+                "Chopper's Forbidden Rumble"
+            ],
+            [
+                "2006-12-24",
+                "Filler",
+                "Luffy Returns! A Dream or Reality Lottery Trouble"
+            ],
+            [
+                "2007-01-07",
+                "Filler",
+                "Great Mochimaki Race to the Castle! Conspiracy of the Red Nose"
+            ],
+            [
+                "2007-01-14",
+                "Manga Canon",
+                "User Kalifa! Nami Draws Near to the Soap's Trap"
+            ],
+            [
+                "2007-01-21",
+                "Manga Canon",
+                "Resounding Bad News! The Buster Call is Invoked!"
+            ],
+            [
+                "2007-01-28",
+                "Manga Canon",
+                "Namis? Counterattack with the Mirage!"
+            ],
+            [
+                "2007-02-04",
+                "Manga Canon",
+                "Determination! Shoot the Rampaging Chopper!"
+            ],
+            [
+                "2007-02-11",
+                "Manga Canon",
+                "Sanji Appears? Elegy to the Lying Wolf"
+            ],
+            [
+                "2007-02-25",
+                "Manga Canon",
+                "Scorching Kick! Sanji's Full Course of Footwork"
+            ],
+            [
+                "2007-03-04",
+                "Manga Canon",
+                "Drawn Sword's Fierce Attack! Zoro vs. Kaku Powerful Slash Showdown"
+            ],
+            [
+                "2007-03-11",
+                "Manga Canon",
+                "the Fierce God! The Incarnation of Asura Revealed by His Soul"
+            ],
+            [
+                "2007-03-18",
+                "Manga Canon",
+                "Shock! A Hero Stands on the Tower of Justice"
+            ],
+            [
+                "2007-03-25",
+                "Manga Canon",
+                "Liberation! Luffy vs. Lucci: Peak of the Decisive Battle"
+            ],
+            [
+                "2007-04-01",
+                "Filler",
+                "Criminal is Boss Luffy? Chase the Vanished Great Sakura Tree"
+            ],
+            [
+                "2007-04-08",
+                "Manga Canon",
+                "I Can't Win, I Can't Protect Anyone! Gear Third Activates"
+            ],
+            [
+                "2007-04-15",
+                "Manga Canon",
+                "Terrifying Past! Dark Justice and Rob Lucci"
+            ],
+            [
+                "2007-04-22",
+                "Manga Canon",
+                "Phantom Mermaid is Here? Within Fading Consciousness"
+            ],
+            [
+                "2007-04-29",
+                "Manga Canon",
+                "Island Sinking in Gunfire! Franky's Outcry of Regret"
+            ],
+            [
+                "2007-05-06",
+                "Manga Canon",
+                "for Luffy! Fight to the Death on the Bridge of Hesitation!"
+            ],
+            [
+                "2007-05-13",
+                "Manga Canon",
+                "Put Into Fists! Luffy's Full-Power Gatling"
+            ],
+            [
+                "2007-05-20",
+                "Mixed Canon/Filler",
+                "Friend Approaches from the Sea! The Straw Hat Crew's Strongest Bonds"
+            ],
+            [
+                "2007-05-27",
+                "Manga Canon",
+                "Escapes! The Path to Victory is for the Pirates"
+            ],
+            [
+                "2007-06-03",
+                "Mixed Canon/Filler",
+                "You Merry! The Sea of Separation in the Snow"
+            ],
+            [
+                "2007-06-10",
+                "Manga Canon",
+                "Disturbance of Peace! The Vice-Admiral with the Fist of Love"
+            ],
+            [
+                "2007-06-17",
+                "Manga Canon",
+                "Strongest Family Lineage? Luffy's Father Revealed!"
+            ],
+            [
+                "2007-06-24",
+                "Manga Canon",
+                "Name is The New World! The Whereabouts of the Great Grand Line"
+            ],
+            [
+                "2007-07-01",
+                "Manga Canon",
+                "Moves! Ceremony to the Rampaging Age"
+            ],
+            [
+                "2007-07-08",
+                "Filler",
+                "Girl Searching for the Yagara! Great Investigation in the Water Metropolis!"
+            ],
+            [
+                "2007-07-15",
+                "Filler",
+                "Mother is Strong! Zoro's Slapstick Housework Help"
+            ],
+            [
+                "2007-07-22",
+                "Filler",
+                "Crashes! The Mysterious Old Man and Intense Cooking"
+            ],
+            [
+                "2007-08-19",
+                "Manga Canon",
+                "Finally Wanted! The Crew of Over Six Hundred Million!"
+            ],
+            [
+                "2007-08-26",
+                "Manga Canon",
+                "King of Beasts that will Cross the Ocean! The Dream Ship's Magnificent Completion!"
+            ],
+            [
+                "2007-09-02",
+                "Manga Canon",
+                "my Lovable Followers! Franky Departs"
+            ],
+            [
+                "2007-09-09",
+                "Manga Canon",
+                "from the Water City! The Distinction of a Man, Usopp's Duel"
+            ],
+            [
+                "2007-09-16",
+                "Manga Canon",
+                "Bounties! The Hometowns Dance as the Ship Advances!"
+            ],
+            [
+                "2007-09-23",
+                "Manga Canon",
+                "Most Evil Ability! Blackbeard's Darkness Attacks Ace"
+            ],
+            [
+                "2007-10-14",
+                "Filler",
+                "Party of Pirates! The Sunny and a Dangerous Trap"
+            ],
+            [
+                "2007-10-21",
+                "Filler",
+                "in a Pinch! Roar, Secret Superspeed Mecha"
+            ],
+            [
+                "2007-10-28",
+                "Filler",
+                "Dream Sinking in the New World! The Pirate of Despair, Puzzle"
+            ],
+            [
+                "2007-11-04",
+                "Filler",
+                "Assassins Attack! The Great Battle Above the Ice Begins"
+            ],
+            [
+                "2007-11-11",
+                "Filler",
+                "Hard Fights of the Straw Hat Crew! The Pirate Soul Banking it All on the Flag"
+            ],
+            [
+                "2007-11-18",
+                "Filler",
+                "Full Throttle! The Twins' Magnetic Power Draws Near"
+            ],
+            [
+                "2007-11-25",
+                "Filler",
+                "Great Chaos Mansion! The Angry Don and the Imprisoned Crew"
+            ],
+            [
+                "2007-12-02",
+                "Filler",
+                "Phoenix Returns! The Dream of the Pirate Flag Sworn to a Friend"
+            ],
+            [
+                "2007-12-09",
+                "Filler",
+                "Super Final Atsu Atsu Battle! Luffy vs. the Scorching Don"
+            ],
+            [
+                "2007-12-16",
+                "Filler",
+                "in the New World! Farewell to the Courageous Pirates"
+            ],
+            [
+                "2007-12-23",
+                "Filler",
+                "Man Departs! Protect the TV Station by the Shore"
+            ],
+            [
+                "2008-01-06",
+                "Manga Canon",
+                "Into the Devil's Sea! The Mysterious Skeleton Floating Through the Fog"
+            ],
+            [
+                "2008-01-13",
+                "Manga Canon",
+                "Delight of Having Met People! The Gentleman Skeleton's True Colors"
+            ],
+            [
+                "2008-01-20",
+                "Manga Canon",
+                "Phenomenon After Another! Disembarking at Thriller Bark"
+            ],
+            [
+                "2008-01-27",
+                "Manga Canon",
+                "Man Called a Genius! Hogback Appears!"
+            ],
+            [
+                "2008-02-03",
+                "Manga Canon",
+                "in Big Trouble! The Zombie Mansion and the Invisible Man"
+            ],
+            [
+                "2008-02-10",
+                "Manga Canon",
+                "of the Zombies! Hogback's Nightmarish Research Laboratory"
+            ],
+            [
+                "2008-02-17",
+                "Manga Canon",
+                "Name is Moria! Trap of the Great Shadow-Stealing Pirate"
+            ],
+            [
+                "2008-02-24",
+                "Manga Canon",
+                "of the Zombie Song! The Bell of the Night Raid is a Sound of Darkness"
+            ],
+            [
+                "2008-03-02",
+                "Manga Canon",
+                "with Animals!? Perona's Wonder Garden"
+            ],
+            [
+                "2008-03-09",
+                "Manga Canon",
+                "Strawhat Crew! The Mysterious Swordsman Appears!"
+            ],
+            [
+                "2008-03-16",
+                "Manga Canon",
+                "Chivalry! The Traitorous Zombie who Protects Nami"
+            ],
+            [
+                "2008-03-23",
+                "Manga Canon",
+                "from the Sky! That Man is the \"Humming\" Swordsman!"
+            ],
+            [
+                "2008-03-30",
+                "Manga Canon",
+                "in an Emergency! The Living Place of the Strongest Shadow!"
+            ],
+            [
+                "2008-04-20",
+                "Manga Canon",
+                "Warrior Called a Demon!! The Time of Oars' Resurrection"
+            ],
+            [
+                "2008-04-27",
+                "Manga Canon",
+                "After 500 Years!! Oars Revives!!"
+            ],
+            [
+                "2008-05-04",
+                "Manga Canon",
+                "Strong Enough to Beg for One's Life!! Brook Protects his Afro"
+            ],
+            [
+                "2008-05-11",
+                "Mixed Canon/Filler",
+                "Man's Oath Never Dies!! To the Friend who Waits Under a Far-Away Sky"
+            ],
+            [
+                "2008-05-18",
+                "Mixed Canon/Filler",
+                "Will Definitely Meet Again!! Brook and the Cape of Promise"
+            ],
+            [
+                "2008-05-25",
+                "Manga Canon",
+                "Nami and Shadows!! Luffy's Angry Counterattack"
+            ],
+            [
+                "2008-06-01",
+                "Manga Canon",
+                "the Strongest? Leave the Negatives to Me"
+            ],
+            [
+                "2008-06-08",
+                "Manga Canon",
+                "Death of the General Zombies!! Oars in an Adventurous Mood!!"
+            ],
+            [
+                "2008-06-15",
+                "Manga Canon",
+                "the Knight of Flames!! Kick Down the False Ceremony"
+            ],
+            [
+                "2008-06-22",
+                "Manga Canon",
+                "Connection? Sanji's Stolen Dream"
+            ],
+            [
+                "2008-06-29",
+                "Manga Canon",
+                "me Hero!! The Enemy is the Invincible Princess"
+            ],
+            [
+                "2008-07-06",
+                "Manga Canon",
+                "Terror!! The U in Uso is the U in Usopp"
+            ],
+            [
+                "2008-07-13",
+                "Manga Canon",
+                "Dancing on the Roof!! Finale - Zoro vs. Ryuma"
+            ],
+            [
+                "2008-07-20",
+                "Manga Canon",
+                "Rage!! Hogback's Demonic Medical Practice"
+            ],
+            [
+                "2008-08-03",
+                "Manga Canon",
+                "Roars!! Come Out Straw Hat Crew"
+            ],
+            [
+                "2008-08-10",
+                "Mixed Canon/Filler",
+                "Enemy is Luffy!! The Strongest Zombie vs. the Straw Hat Crew"
+            ],
+            [
+                "2008-08-17",
+                "Manga Canon",
+                "Absalom!! Nami's Lightning Attack of Friendship!!"
+            ],
+            [
+                "2008-08-24",
+                "Manga Canon",
+                "Down!! Sure Kill Straw Hat Docking?"
+            ],
+            [
+                "2008-08-31",
+                "Manga Canon",
+                "Invasion!! The Mysterious Visitor: Kuma the Tyrant"
+            ],
+            [
+                "2008-09-07",
+                "Manga Canon",
+                "+ Moria - The Greatest Combination of Brains and Brawn"
+            ],
+            [
+                "2008-09-14",
+                "Manga Canon",
+                "Secret Strategy to Turn the Tables - Nightmare Luffy Appears"
+            ],
+            [
+                "2008-09-21",
+                "Manga Canon",
+                "Straw Hat Crew Annihilated - Full-Throttle Kage Kage Abilities"
+            ],
+            [
+                "2008-09-28",
+                "Manga Canon",
+                "Battle for Superiority Starts! - Luffy vs. Luffy"
+            ],
+            [
+                "2008-10-05",
+                "Manga Canon",
+                "Conclusion Arrives! - Deliver the Finishing Blow"
+            ],
+            [
+                "2008-10-12",
+                "Manga Canon",
+                "Bodies Vanish! The Morning Sun Pierces Through the Nightmare Island!"
+            ],
+            [
+                "2008-10-19",
+                "Manga Canon",
+                "Endless Crisis! Orders to Obliterate the Straw Hat Crew"
+            ],
+            [
+                "2008-11-09",
+                "Manga Canon",
+                "Nikyu Nikyu Powers That Deflect Everything"
+            ],
+            [
+                "2008-11-16",
+                "Manga Canon",
+                "Crewmate's Pain is My Pain, Zoro Fights Prepared to Die"
+            ],
+            [
+                "2008-11-23",
+                "Manga Canon",
+                "on a Day Long Ago - The Pirate's Song and a Tiny Whale"
+            ],
+            [
+                "2008-11-30",
+                "Manga Canon",
+                "Past - Sad Farewell to the Cheerful Crew"
+            ],
+            [
+                "2008-12-07",
+                "Manga Canon",
+                "Sake - The Song that Connects the Past and Present"
+            ],
+            [
+                "2008-12-14",
+                "Manga Canon",
+                "New Crewmate! - The Musician \"Humming Brook\""
+            ],
+            [
+                "2008-12-21",
+                "Filler",
+                "Noro Menace - Return of Foxy the Silver Fox"
+            ],
+            [
+                "2008-12-28",
+                "Filler",
+                "Great Treasure Contest! Collapse! Spa Island"
+            ],
+            [
+                "2009-01-11",
+                "Filler",
+                "Hard Struggle - The Difficult Path of Becoming a True Comrade?"
+            ],
+            [
+                "2009-01-18",
+                "Manga Canon",
+                "at Halfway Through the Grand Line! The Red Line"
+            ],
+            [
+                "2009-01-25",
+                "Manga Canon",
+                "Hates The Straw Hat Crew - Iron Masked Duval Makes His Appearance"
+            ],
+            [
+                "2009-02-01",
+                "Manga Canon",
+                "Fated Reunion! Save the Captive Fishman"
+            ],
+            [
+                "2009-02-08",
+                "Manga Canon",
+                "The Truth Hidden Under Duval's Mask"
+            ],
+            [
+                "2009-02-15",
+                "Manga Canon",
+                "The Sunny's Super-Secret Weapon, Gaon Cannon"
+            ],
+            [
+                "2009-02-22",
+                "Manga Canon",
+                "With Sights Set On Fish-Man Island - The Sabaody Archipelago"
+            ],
+            [
+                "2009-03-01",
+                "Manga Canon",
+                "The Rulers of Sabaody, The Celestial Dragons"
+            ],
+            [
+                "2009-03-08",
+                "Manga Canon",
+                "Rivals Gather! The 11 Supernovas"
+            ],
+            [
+                "2015-06-15",
+                "Manga Canon",
+                "Target is Keimi!! The Looming Clutches Of A Professional Kidnapper"
+            ],
+            [
+                "2009-03-29",
+                "Manga Canon",
+                "Keimi - The Archipelago's Lingering Dark History"
+            ],
+            [
+                "2009-04-05",
+                "Manga Canon",
+                "Limit - The Human Auction Begins"
+            ],
+            [
+                "2009-04-12",
+                "Manga Canon",
+                "Exploding Fist! Destroy the Auction"
+            ],
+            [
+                "2009-04-19",
+                "Manga Canon",
+                "Panic! Struggle in the Auction Hall"
+            ],
+            [
+                "2009-04-26",
+                "Manga Canon",
+                "Kizaru Moves! The Sabaody Archipelago in Chaos"
+            ],
+            [
+                "2009-05-03",
+                "Manga Canon",
+                "Through the Encirclement! Marines vs. Three Captains"
+            ],
+            [
+                "2009-05-10",
+                "Manga Canon",
+                "and Rayleigh - The Pirate King and His Right Hand"
+            ],
+            [
+                "2009-05-17",
+                "Manga Canon",
+                "to Avoid!? Admiral Kizaru's Speed of Light Kick!!"
+            ],
+            [
+                "2009-05-24",
+                "Manga Canon",
+                "The Marine Combat Weapon Pacifista"
+            ],
+            [
+                "2009-05-31",
+                "Manga Canon",
+                "Strong Enemy Appears! Broadaxe-Wielding Sentomaru"
+            ],
+            [
+                "2009-06-07",
+                "Manga Canon",
+                "Kizaru's Fierce Attack - The Straw Hat Crew's Desperate Situation!"
+            ],
+            [
+                "2009-06-14",
+                "Manga Canon",
+                "Crew - The Final Day of the Straw Hat Crew"
+            ],
+            [
+                "2009-06-21",
+                "Filler",
+                "Historical Arc - Boss Luffy Appears Again"
+            ],
+            [
+                "2009-06-28",
+                "Filler",
+                "Historical Arc - Destroy! Thriller Company's Trap"
+            ],
+            [
+                "2009-07-05",
+                "Manga Canon",
+                "No-Boys-Allowed Island Amazon Lily"
+            ],
+            [
+                "2009-07-12",
+                "Manga Canon",
+                "Back to the Crew - Adventure on the Isle of Women"
+            ],
+            [
+                "2009-07-19",
+                "Manga Canon",
+                "Drunk on Love! Pirate Empress Hancock"
+            ],
+            [
+                "2009-08-02",
+                "Manga Canon",
+                "Secret Hidden on Their Backs - Luffy Encounters the Snake Princess"
+            ],
+            [
+                "2009-08-09",
+                "Manga Canon",
+                "Heartless Judgment! Marguerite Turned to Stone!!"
+            ],
+            [
+                "2009-08-16",
+                "Manga Canon",
+                "Hard Trial! The Power of the Snake Sisters' Haki!!"
+            ],
+            [
+                "2009-08-23",
+                "Manga Canon",
+                "with Full-Powered Abilities!! Gomu Gomu vs. Hebi Hebi"
+            ],
+            [
+                "2009-08-30",
+                "Manga Canon",
+                "Confession - The Sisters' Disgusting Past"
+            ],
+            [
+                "2009-09-06",
+                "Manga Canon",
+                "Ace! The New Destination is the Great Prison"
+            ],
+            [
+                "2009-09-13",
+                "Manga Canon",
+                "is a Hurricane! Hancock in Love"
+            ],
+            [
+                "2009-09-20",
+                "Anime Canon",
+                "Crewmates' Whereabouts - Weather Science and Karakuri Island"
+            ],
+            [
+                "2009-09-27",
+                "Anime Canon",
+                "Crewmates' Whereabouts - The Island of Giant Birds and the Pink Paradise!"
+            ],
+            [
+                "2009-10-04",
+                "Anime Canon",
+                "Crewmates' Whereabouts - Bridging the Islands and Vicious Vegetations"
+            ],
+            [
+                "2009-10-11",
+                "Anime Canon",
+                "Crewmates' Whereabouts - The Negative Princess and the Devil King"
+            ],
+            [
+                "2009-10-18",
+                "Manga Canon",
+                "Life-threatening Break-in! The Underwater Prison Impel Down"
+            ],
+            [
+                "2009-10-25",
+                "Manga Canon",
+                "in Hell!? The User of the Bara Bara no Mi!"
+            ],
+            [
+                "2009-11-01",
+                "Manga Canon",
+                "Through Crimson Hell - Buggy's Great Uproar Plan"
+            ],
+            [
+                "2009-11-08",
+                "Mixed Canon/Filler",
+                "Prison's Strongest Man! Poison-man Magellan Appears"
+            ],
+            [
+                "2009-11-15",
+                "Filler",
+                "Special - The Gold Lion's Ambition Moves Forward"
+            ],
+            [
+                "2009-11-22",
+                "Filler",
+                "Special - Little East Blue is Targeted"
+            ],
+            [
+                "2009-11-29",
+                "Filler",
+                "Special - The Amigo Pirate Crew's Vicious Assault"
+            ],
+            [
+                "2009-12-06",
+                "Filler",
+                "Special - The Decisive Battle! Luffy vs. Largo"
+            ],
+            [
+                "2009-12-13",
+                "Manga Canon",
+                "Imprisoned Royal Shichibukai! Jinbe, Knight of the Sea"
+            ],
+            [
+                "2009-12-20",
+                "Manga Canon",
+                "Trap of Chief Guard Saldeath - Level 3 Starvation Hell"
+            ],
+            [
+                "2009-12-27",
+                "Manga Canon",
+                "Liberated Swan! Reunion! Bon Kurei"
+            ],
+            [
+                "2010-01-10",
+                "Manga Canon",
+                "Warden Magellan Moves! The Net to Trap Straw Hat Is Complete"
+            ],
+            [
+                "2010-01-17",
+                "Manga Canon",
+                "for War! A Decisive Battle in Level 4 - Blazing Hell"
+            ],
+            [
+                "2010-01-24",
+                "Manga Canon",
+                "Strength! Bon Kurei Flees Before His Enemy"
+            ],
+            [
+                "2010-01-31",
+                "Manga Canon",
+                "Fight Finished! Luffy's Final Life Risking Attack"
+            ],
+            [
+                "2010-02-07",
+                "Manga Canon",
+                "He's My Friend - Bon Kurei's Do-or-Die Rescue"
+            ],
+            [
+                "2010-02-14",
+                "Manga Canon",
+                "in Hell - Impel Down Level 5.5"
+            ],
+            [
+                "2010-02-21",
+                "Manga Canon",
+                "Treatment Begins - Iva-san's Miraculous Power!!"
+            ],
+            [
+                "2010-02-28",
+                "Manga Canon",
+                "in Miracles! Bon Kurei Cheers From His Heart"
+            ],
+            [
+                "2010-03-07",
+                "Manga Canon",
+                "Revives! Iva-san's Jailbreak Plan Begins!!"
+            ],
+            [
+                "2010-03-14",
+                "Mixed Canon/Filler",
+                "Convoy Starts - The Offense and Defense of the Lowest Level, Level 6!"
+            ],
+            [
+                "2010-03-21",
+                "Manga Canon",
+                "Strongest Team is Formed - Shake Impel Down to its Core"
+            ],
+            [
+                "2010-03-28",
+                "Manga Canon",
+                "More Chaos! Blackbeard Teach Invades"
+            ],
+            [
+                "2010-04-04",
+                "Manga Canon",
+                "Dangerous Meeting! Blackbeard and Shiliew of the Rain"
+            ],
+            [
+                "2010-04-11",
+                "Manga Canon",
+                "Spirit Won't Break! Hannyabal Goes All Out"
+            ],
+            [
+                "2010-04-18",
+                "Manga Canon",
+                "Jet Pistol of Rage - Luffy vs. Blackbeard"
+            ],
+            [
+                "2010-04-25",
+                "Mixed Canon/Filler",
+                "Magellan! Iva-san Unleashes His Secret Attack"
+            ],
+            [
+                "2010-05-02",
+                "Manga Canon",
+                "Clever Scheme! The Jailbreak Plan is Obstructed"
+            ],
+            [
+                "2010-05-09",
+                "Manga Canon",
+                "Jailbreak Team Driven Into a Corner - Forbidden Move 'Venom Demon'"
+            ],
+            [
+                "2010-05-16",
+                "Manga Canon",
+                "the Last Miracle - Breaking Through the Gate of Justice"
+            ],
+            [
+                "2010-05-23",
+                "Manga Canon",
+                "Destination is Marine Headquarters - The Ship Sets Out to Rescue Ace!"
+            ],
+            [
+                "2010-05-30",
+                "Anime Canon",
+                "Crewmates' Whereabouts - Weatheria Report and Cyborg Animals"
+            ],
+            [
+                "2010-06-06",
+                "Anime Canon",
+                "Crewmates' Whereabouts - Giant Bird Chicks and a Pink Showdown"
+            ],
+            [
+                "2010-06-13",
+                "Anime Canon",
+                "Crewmates' Whereabouts - The Revolutionary Army and the Forest of Gluttony's Trap!"
+            ],
+            [
+                "2010-06-20",
+                "Anime Canon",
+                "Crewmates' Whereabouts - The Giant Gravestone and Panties of Gratitude"
+            ],
+            [
+                "2010-06-27",
+                "Filler",
+                "Retrospective Before Marineford - The Siblings' Vow!"
+            ],
+            [
+                "2010-07-11",
+                "Filler",
+                "Retrospective Before Marineford - Assemble! The Three Admirals"
+            ],
+            [
+                "2010-07-18",
+                "Manga Canon",
+                "Time of the Decisive Battle Draws Near! The Marine's Strongest Battle Formation is Ready!"
+            ],
+            [
+                "2010-08-01",
+                "Manga Canon",
+                "Enormous Fleet Appears - Invasion! The Whitebeard Pirates"
+            ],
+            [
+                "2010-08-08",
+                "Manga Canon",
+                "Beginning of the War! Ace and Whitebeard's Past"
+            ],
+            [
+                "2010-08-15",
+                "Manga Canon",
+                "Power to Destroy the World! The Gura Gura no Mi's Ability"
+            ],
+            [
+                "2010-08-22",
+                "Manga Canon",
+                "Everything to Ash! Admiral Akainu's Power"
+            ],
+            [
+                "2010-08-29",
+                "Manga Canon",
+                "Devil's Descendant! Little Oars Jr. Dashes Off!"
+            ],
+            [
+                "2010-09-05",
+                "Manga Canon",
+                "the Winner is Justice - Put Into Motion! Sengoku's Plan!"
+            ],
+            [
+                "2010-09-12",
+                "Manga Canon",
+                "Hat Team Arrives - The Battlefield Grows More Intense"
+            ],
+            [
+                "2010-09-19",
+                "Manga Canon",
+                "Save You Even If I Die - Luffy vs. The Marines, The Battle Starts"
+            ],
+            [
+                "2010-09-26",
+                "Manga Canon",
+                "Battles! Devil Fruit User Army vs. Devil Fruit User Army"
+            ],
+            [
+                "2010-10-03",
+                "Manga Canon",
+                "Causes Disaster - Iva-san’s Angry Attack"
+            ],
+            [
+                "2010-10-10",
+                "Manga Canon",
+                "Master Swordsman Mihawk - The Black Sword's Slash Draws Near Luffy"
+            ],
+            [
+                "2010-10-17",
+                "Manga Canon",
+                "Extermination Operation Begins - The Might of the Pacifista Army"
+            ],
+            [
+                "2010-10-24",
+                "Manga Canon",
+                "Plot! Whitebeard Entrapped"
+            ],
+            [
+                "2010-10-31",
+                "Manga Canon",
+                "Encirclement Walls Activated! The Whitebeard Pirates Driven Into a Corner!!"
+            ],
+            [
+                "2010-11-07",
+                "Manga Canon",
+                "Order to Perform the Execution is Given - Break through the Encircling Wall!"
+            ],
+            [
+                "2010-11-14",
+                "Manga Canon",
+                "Into the Final Phase! Whitebeard's Maneuver to Turn the Tides"
+            ],
+            [
+                "2010-11-21",
+                "Manga Canon",
+                "Strength is Exhausted! All-Out War in the Oris Plaza!!"
+            ],
+            [
+                "2010-11-28",
+                "Manga Canon",
+                "that Reduces One's Life - Tension Hormones Return"
+            ],
+            [
+                "2010-12-05",
+                "Manga Canon",
+                "a Promise!! Luffy and Coby Clash"
+            ],
+            [
+                "2010-12-12",
+                "Manga Canon",
+                "Front of the Execution Platform! The Way to Ace Has Opened!!"
+            ],
+            [
+                "2010-12-19",
+                "Manga Canon",
+                "Path They Each Chose - Luffy vs. Garp!"
+            ],
+            [
+                "2010-12-26",
+                "Manga Canon",
+                "Freed! Whitebeard's Final Captain's Order!"
+            ],
+            [
+                "2011-01-09",
+                "Manga Canon",
+                "Power that Burns Even Fire - Akainu's Ruthless Pursuit"
+            ],
+            [
+                "2011-01-16",
+                "Mixed Canon/Filler",
+                "for the Answer - Fire Fist Ace Dies on the Battlefield"
+            ],
+            [
+                "2011-01-23",
+                "Mixed Canon/Filler",
+                "Headquarters Collapses! Whitebeard's Silent Rage!"
+            ],
+            [
+                "2011-01-30",
+                "Mixed Canon/Filler",
+                "the Score - Whitebeard vs. The Blackbeard Pirates"
+            ],
+            [
+                "2011-02-06",
+                "Mixed Canon/Filler",
+                "Opening of the Show - Blackbeard's Plot Is Revealed"
+            ],
+            [
+                "2011-02-13",
+                "Manga Canon",
+                "Tenacity! The Fist of Magma Attacks Luffy"
+            ],
+            [
+                "2011-02-20",
+                "Manga Canon",
+                "Desperate Cry - Seconds of Valor that Change Destiny"
+            ],
+            [
+                "2011-03-06",
+                "Manga Canon",
+                "Shanks! The Ultimate War Ends at Last"
+            ],
+            [
+                "2011-03-20",
+                "Manga Canon",
+                "Independent Rivals! The Beginning of the 'New Era'!"
+            ],
+            [
+                "2011-03-27",
+                "Mixed Canon/Filler",
+                "at the Island of Women - Cruel Reality Tortures Luffy"
+            ],
+            [
+                "2011-04-03",
+                "Filler",
+                "Strongest Tag-Team! Luffy and Toriko's Hard Struggle!"
+            ],
+            [
+                "2011-04-10",
+                "Manga Canon",
+                "and Ace - The Story of the Brothers' Meeting!"
+            ],
+            [
+                "2011-04-17",
+                "Manga Canon",
+                "Sabo! The Boy From Gray Terminal"
+            ],
+            [
+                "2011-04-24",
+                "Manga Canon",
+                "Won't Run - Ace's Desperate Rescue Operation"
+            ],
+            [
+                "2011-05-01",
+                "Manga Canon",
+                "to the Sea! The Oath Cups of the Three Brats!"
+            ],
+            [
+                "2011-05-08",
+                "Anime Canon",
+                "the Dadan Family!? The Secret Base is Complete"
+            ],
+            [
+                "2011-05-15",
+                "Anime Canon",
+                "Luffy!? The Man who Fought the Pirate King!"
+            ],
+            [
+                "2011-05-22",
+                "Anime Canon",
+                "Battle Against the Big Tiger! Who Will Be the Captain!"
+            ],
+            [
+                "2011-05-29",
+                "Manga Canon",
+                "Freedom! The Nobles' Trap Draws Near the Three Brothers"
+            ],
+            [
+                "2011-06-05",
+                "Manga Canon",
+                "Fire Has Been Set - The Gray Terminal in Crisis"
+            ],
+            [
+                "2011-06-12",
+                "Manga Canon",
+                "Is Freedom? The Boy's Sad Departure"
+            ],
+            [
+                "2011-06-19",
+                "Mixed Canon/Filler",
+                "Counting On You! A Letter From the Brother!"
+            ],
+            [
+                "2011-06-26",
+                "Manga Canon",
+                "Fulfill the Promise - Separate Departures!"
+            ],
+            [
+                "2011-07-03",
+                "Manga Canon",
+                "Want to See Them! Luffy's Tearful Scream"
+            ],
+            [
+                "2011-07-10",
+                "Anime Canon",
+                "Straw Hat Crew Shocked! The Bad News is Received"
+            ],
+            [
+                "2011-07-17",
+                "Manga Canon",
+                "with Dark King Rayleigh - It's Time For Luffy's Decision"
+            ],
+            [
+                "2011-07-31",
+                "Manga Canon",
+                "to the Captain - Jailbreak at the Sky Island and the Incident on the Winter Island"
+            ],
+            [
+                "2011-08-07",
+                "Manga Canon",
+                "The Great Swordsman Mihawk - Zoro's Struggle of Willpower"
+            ],
+            [
+                "2011-08-14",
+                "Mixed Canon/Filler",
+                "Suffering - The Queen Returns to His Kingdom!"
+            ],
+            [
+                "2011-08-21",
+                "Manga Canon",
+                "Unexpected Return! Luffy, to Marineford!"
+            ],
+            [
+                "2011-08-28",
+                "Manga Canon",
+                "to My Friends - The Big News Comes Through To Them!"
+            ],
+            [
+                "2011-09-04",
+                "Manga Canon",
+                "Pirates Move Out! The Earth Shattering New World"
+            ],
+            [
+                "2011-09-11",
+                "Manga Canon",
+                "Through Hell - Sanji's Fight with Men at Stake"
+            ],
+            [
+                "2011-09-18",
+                "Manga Canon",
+                "Will Be Stronger! Zoro's Vow to the Captain"
+            ],
+            [
+                "2011-09-25",
+                "Manga Canon",
+                "Training Commences - 2 Years From Now at the Promised Place"
+            ],
+            [
+                "2011-10-02",
+                "Manga Canon",
+                "New Chapter Begins - The Straw Hat Crew Reunites!"
+            ],
+            [
+                "2011-10-09",
+                "Manga Canon",
+                "Hair-Trigger! Luffy vs. Fake Luffy"
+            ],
+            [
+                "2011-10-16",
+                "Manga Canon",
+                "Marines Move Out - The Target is the Straw Hat Crew"
+            ],
+            [
+                "2011-10-23",
+                "Manga Canon",
+                "Great Buildup - The Fake Straw Hat Crew's Intimidation"
+            ],
+            [
+                "2011-10-30",
+                "Manga Canon",
+                "Battle Begins! Show the Training Results!"
+            ],
+            [
+                "2011-11-06",
+                "Manga Canon",
+                "is Gathered - Luffy Sets Sail to the New World"
+            ],
+            [
+                "2011-11-13",
+                "Manga Canon",
+                "Shocking Truth - The Man Who Protected the Sunny"
+            ],
+            [
+                "2011-11-20",
+                "Manga Canon",
+                "Struggle - The Demon of the Ocean Appears"
+            ],
+            [
+                "2011-11-27",
+                "Manga Canon",
+                "in the Deep Sea - The Separated Straw Hat Crew"
+            ],
+            [
+                "2011-12-04",
+                "Manga Canon",
+                "Volcanic Eruption! Swept into Fishman Island"
+            ],
+            [
+                "2011-12-11",
+                "Manga Canon",
+                "at Fishman Island - The Lovely Mermaids"
+            ],
+            [
+                "2011-12-18",
+                "Manga Canon",
+                "Stimulation! Sanji's Life Crisis!"
+            ],
+            [
+                "2011-12-25",
+                "Manga Canon",
+                "Island Collapses?! Shyarly's Prediction"
+            ],
+            [
+                "2012-01-08",
+                "Manga Canon",
+                "King of Fishman Island - The God of the Sea, Neptune!"
+            ],
+            [
+                "2012-01-15",
+                "Manga Canon",
+                "Palace! Brought by the Shark They Saved"
+            ],
+            [
+                "2012-01-22",
+                "Manga Canon",
+                "Coward and a Crybaby! The Mermaid Princess in Hard-Shell Tower"
+            ],
+            [
+                "2012-01-29",
+                "Manga Canon",
+                "Situation - The Ryugu Palace is Occupied"
+            ],
+            [
+                "2012-02-05",
+                "Manga Canon",
+                "Ryugu Palace in Shock! The Kidnapping of Shirahoshi"
+            ],
+            [
+                "2012-02-12",
+                "Manga Canon",
+                "Attack - The Beginning of the Vengeful Plan"
+            ],
+            [
+                "2012-02-19",
+                "Mixed Canon/Filler",
+                "Battle in the Ryugu Palace! Zoro vs. Hody"
+            ],
+            [
+                "2012-02-26",
+                "Manga Canon",
+                "Shirahoshi - Decken's Pursuit"
+            ],
+            [
+                "2012-03-04",
+                "Manga Canon",
+                "Crew is Defeated!? Hody Controls the Ryugu Palace"
+            ],
+            [
+                "2012-03-18",
+                "Manga Canon",
+                "Fate! Nami and the Fishman Pirates!"
+            ],
+            [
+                "2012-03-25",
+                "Manga Canon",
+                "of the Slave Liberation - Adventurer Tiger"
+            ],
+            [
+                "2012-04-01",
+                "Manga Canon",
+                "Appears! A Trap Aimed at Tiger!"
+            ],
+            [
+                "2012-04-08",
+                "Filler",
+                "Formation! Save Chopper"
+            ],
+            [
+                "2012-04-15",
+                "Manga Canon",
+                "Hero's Last Moments - The Shocking Truth of Tiger"
+            ],
+            [
+                "2012-04-22",
+                "Manga Canon",
+                "Pirates Split - Jinbe vs. Arlong"
+            ],
+            [
+                "2012-04-29",
+                "Manga Canon",
+                "Fishman Island! The Landing of a Celestial Dragon"
+            ],
+            [
+                "2012-05-06",
+                "Manga Canon",
+                "Disaster! An Assassin's Bullet Shuts the Future"
+            ],
+            [
+                "2012-05-13",
+                "Manga Canon",
+                "to the Present! Hody Begins to Move"
+            ],
+            [
+                "2012-05-20",
+                "Manga Canon",
+                "Kingdom is Shaking - Instruction for Neptune's Execution"
+            ],
+            [
+                "2012-05-27",
+                "Manga Canon",
+                "Crack Arises! Luffy vs. Jinbe"
+            ],
+            [
+                "2012-06-03",
+                "Manga Canon",
+                "Accident - The Evil Drug's True Power!"
+            ],
+            [
+                "2012-06-10",
+                "Manga Canon",
+                "Decisive Battle Begins - At Gyoncorde Plaza!"
+            ],
+            [
+                "2012-06-17",
+                "Manga Canon",
+                "Confession - The Truth Behind the Assassination of Otohime"
+            ],
+            [
+                "2012-06-24",
+                "Manga Canon",
+                "Tears! Luffy Finally Appears"
+            ],
+            [
+                "2012-07-01",
+                "Manga Canon",
+                "Clash! Straw Hat Pirates vs. 100,000 Opponents"
+            ],
+            [
+                "2012-07-08",
+                "Manga Canon",
+                "Moves! Zoro and Sanji Sally Forth!"
+            ],
+            [
+                "2012-07-15",
+                "Manga Canon",
+                "Showing! The Secret Weapons of the Sunny!"
+            ],
+            [
+                "2012-07-29",
+                "Manga Canon",
+                "Pirate! Entry of Franky Shogun"
+            ],
+            [
+                "2012-08-05",
+                "Manga Canon",
+                "Approaching! The Crisis of Fishman Island's Destruction!"
+            ],
+            [
+                "2012-08-12",
+                "Manga Canon",
+                "Up, Luffy! Shirahoshi's Desperate Situation"
+            ],
+            [
+                "2012-08-19",
+                "Manga Canon",
+                "Fierce Fight Begins! Luffy vs. Hody!"
+            ],
+            [
+                "2012-08-26",
+                "Manga Canon",
+                "Royal! The Crew vs. the New Fishman Pirates!"
+            ],
+            [
+                "2012-09-02",
+                "Manga Canon",
+                "Defeated?! The Hour of Hody's Revenge"
+            ],
+            [
+                "2012-09-09",
+                "Manga Canon",
+                "Truth! Hody's True Identity!"
+            ],
+            [
+                "2012-09-16",
+                "Manga Canon",
+                "Zero! A Passionate Wish to Luffy!"
+            ],
+            [
+                "2012-09-23",
+                "Manga Canon",
+                "Full-Power Blow! Red Hawk Explodes"
+            ],
+            [
+                "2012-09-30",
+                "Manga Canon",
+                "Finally Settled! The Final Decisive Battle Against Hody"
+            ],
+            [
+                "2012-10-07",
+                "Manga Canon",
+                "Noah! Elephant Gatling of Desperation!"
+            ],
+            [
+                "2012-10-14",
+                "Manga Canon",
+                "the Future! The Path Towards the Sun!"
+            ],
+            [
+                "2012-10-21",
+                "Manga Canon",
+                "Secret - The Truth of Ancient Weapons"
+            ],
+            [
+                "2012-10-28",
+                "Manga Canon",
+                "Crew Is Surprised! The New Marine Fleet Admiral!"
+            ],
+            [
+                "2012-11-04",
+                "Manga Canon",
+                "Lover! Yonko Big Mom"
+            ],
+            [
+                "2012-11-11",
+                "Manga Canon",
+                "Prospects - A Trap Awaiting in the New World"
+            ],
+            [
+                "2012-11-18",
+                "Manga Canon",
+                "Setting Sail! Goodbye Fishman Island"
+            ],
+            [
+                "2012-11-25",
+                "Mixed Canon/Filler",
+                "the New World! Eyes on the Strongest Sea!"
+            ],
+            [
+                "2012-12-02",
+                "Filler",
+                "Ambition Arc - The Little Giant Lily!"
+            ],
+            [
+                "2012-12-09",
+                "Filler",
+                "Ambition Arc - The Mysterious Strongest Army Appears!"
+            ],
+            [
+                "2012-12-16",
+                "Filler",
+                "Ambition Arc - A Desperate Big Escape Strategy!"
+            ],
+            [
+                "2012-12-23",
+                "Filler",
+                "Ambition Arc - Luffy vs. Shuzo!"
+            ],
+            [
+                "2013-01-06",
+                "Manga Canon",
+                "The Burning Island, Punk Hazard"
+            ],
+            [
+                "2013-01-13",
+                "Manga Canon",
+                "Scorching Battle! Luffy vs. the Giant Dragon!"
+            ],
+            [
+                "2013-01-20",
+                "Manga Canon",
+                "Crew is Confused! The Shocking Beheaded Samurai Appears!"
+            ],
+            [
+                "2013-01-27",
+                "Manga Canon",
+                "The Secret of the Island is Finally Revealed"
+            ],
+            [
+                "2013-02-03",
+                "Manga Canon",
+                "the Children! The Crew Starts to Fight"
+            ],
+            [
+                "2013-02-10",
+                "Manga Canon",
+                "Duel of Swordplay - Brook vs. the Mysterious Samurai Torso"
+            ],
+            [
+                "2013-02-17",
+                "Manga Canon",
+                "Trafalgar Law"
+            ],
+            [
+                "2013-03-03",
+                "Manga Canon",
+                "Big Pinch - Luffy Sinks into the Cold Lake"
+            ],
+            [
+                "2013-03-17",
+                "Manga Canon",
+                "Law vs. Vice Admiral Smoker"
+            ],
+            [
+                "2013-03-24",
+                "Manga Canon",
+                "after Two Years! Luffy and Law"
+            ],
+            [
+                "2013-03-31",
+                "Manga Canon",
+                "of the World - The Scary Scientist Caesar"
+            ],
+            [
+                "2013-04-07",
+                "Filler",
+                "Strongest Collaboration vs. Glutton of the Sea"
+            ],
+            [
+                "2013-04-14",
+                "Manga Canon",
+                "Enraged - Master's Inhumane Experiments"
+            ],
+            [
+                "2013-04-21",
+                "Manga Canon",
+                "Annihilate the Crew! Legendary Assassins Attack!"
+            ],
+            [
+                "2013-04-28",
+                "Manga Canon",
+                "Nami! Luffy's Fight on the Snow Mountains"
+            ],
+            [
+                "2013-05-05",
+                "Manga Canon",
+                "The Luffy-Law Pirate Alliance!"
+            ],
+            [
+                "2013-05-12",
+                "Manga Canon",
+                "Master - The Pirate Alliance's Operation Begins!"
+            ],
+            [
+                "2013-05-19",
+                "Manga Canon",
+                "the Verge of Annihilation - A Deadly Monster Comes Flying In"
+            ],
+            [
+                "2013-05-26",
+                "Manga Canon",
+                "Intense Battle - Caesar Exercises His True Ability!"
+            ],
+            [
+                "2013-06-02",
+                "Manga Canon",
+                "Samurai Who Cuts Fire! Foxfire Kin'emon"
+            ],
+            [
+                "2013-06-09",
+                "Manga Canon",
+                "The Identity of the Mysterious Man Vergo!"
+            ],
+            [
+                "2013-06-16",
+                "Manga Canon",
+                "the Children! Master's Evil Hands Close in"
+            ],
+            [
+                "2013-06-23",
+                "Manga Canon",
+                "Up the New World - Caesar's Nightmarish Experiment"
+            ],
+            [
+                "2013-06-30",
+                "Manga Canon",
+                "Worst Weapon of Mass Destruction! Shinokuni"
+            ],
+            [
+                "2013-07-07",
+                "Manga Canon",
+                "Counterattack Begins! Luffy and Law's Great Escape"
+            ],
+            [
+                "2013-07-14",
+                "Manga Canon",
+                "to Building R! The Pirate Alliance's Great Advance!"
+            ],
+            [
+                "2013-07-21",
+                "Manga Canon",
+                "Tears - G-5's Desperate Breakthrough Plan"
+            ],
+            [
+                "2013-07-28",
+                "Manga Canon",
+                "Treacherous Vice Admiral! 'Demon Bamboo' Vergo"
+            ],
+            [
+                "2013-08-11",
+                "Manga Canon",
+                "Fierce Battle - Luffy vs. Caesar"
+            ],
+            [
+                "2013-08-18",
+                "Manga Canon",
+                "Mastermind in the Shadows! Doflamingo Moves"
+            ],
+            [
+                "2013-08-25",
+                "Manga Canon",
+                "Freezing to Death!? The Terrifying Snow Woman, Monet!"
+            ],
+            [
+                "2013-09-01",
+                "Manga Canon",
+                "Fists! The Battle of Two Vice Admirals"
+            ],
+            [
+                "2013-09-08",
+                "Manga Canon",
+                "Small Dragon! Momonosuke Appears"
+            ],
+            [
+                "2013-09-15",
+                "Manga Canon",
+                "Deadly Fight in a Blizzard - The Straw Hats vs. the Snow Woman"
+            ],
+            [
+                "2013-09-22",
+                "Manga Canon",
+                "Technique Blasts! Zoro's Strongest One-Sword Style!"
+            ],
+            [
+                "2013-09-29",
+                "Manga Canon",
+                "Protect My Friends! Mocha's Desperate Escape"
+            ],
+            [
+                "2013-10-06",
+                "Manga Canon",
+                "in Grief! Luffy's Furious Blow"
+            ],
+            [
+                "2013-10-13",
+                "Manga Canon",
+                "Conclusion! Smoker vs. Vergo!"
+            ],
+            [
+                "2013-10-20",
+                "Mixed Canon/Filler",
+                "Defeat! The Strongest Grizzly Magnum"
+            ],
+            [
+                "2013-10-27",
+                "Manga Canon",
+                "The Assassins from Dressrosa"
+            ],
+            [
+                "2013-11-03",
+                "Manga Canon",
+                "Wild! Invincible Franky Shogun"
+            ],
+            [
+                "2013-11-10",
+                "Manga Canon",
+                "Critical Situation! Punk Hazard Explodes"
+            ],
+            [
+                "2013-11-17",
+                "Manga Canon",
+                "Caesar - General Cannon Blasts"
+            ],
+            [
+                "2013-11-24",
+                "Manga Canon",
+                "Touching Reunion! Momonosuke and Kin'emon"
+            ],
+            [
+                "2013-12-01",
+                "Manga Canon",
+                "Time to Say Goodbye - Leaving Punk Hazard!"
+            ],
+            [
+                "2013-12-08",
+                "Mixed Canon/Filler",
+                "G-5 Wiped Out! Doflamingo's Sudden Attack!"
+            ],
+            [
+                "2013-12-15",
+                "Mixed Canon/Filler",
+                "Aokiji vs. Doflamingo"
+            ],
+            [
+                "2013-12-22",
+                "Filler",
+                "Goes Missing! The Pirate Alliance Makes a Sortie"
+            ],
+            [
+                "2014-01-05",
+                "Filler",
+                "Dies at Sea?! The Pirate Alliance Comes Apart"
+            ],
+            [
+                "2014-01-12",
+                "Filler",
+                "Major Turnaround! Luffy's Angry Iron Fist Strikes"
+            ],
+            [
+                "2014-01-19",
+                "Manga Canon",
+                "The Big News Shakes Up the New World"
+            ],
+            [
+                "2014-01-26",
+                "Manga Canon",
+                "The Country of Love and Passion, Dressrosa"
+            ],
+            [
+                "2014-02-02",
+                "Manga Canon",
+                "of Enthusiasm - Corrida Colosseum"
+            ],
+            [
+                "2014-02-09",
+                "Mixed Canon/Filler",
+                "Dangerous Love - Dancing Girl Violet"
+            ],
+            [
+                "2014-02-16",
+                "Mixed Canon/Filler",
+                "Formidable, Unknown Warrior! Lucy Appears"
+            ],
+            [
+                "2014-02-23",
+                "Manga Canon",
+                "Pirate Prince Cavendish"
+            ],
+            [
+                "2014-03-02",
+                "Manga Canon",
+                "Fateful Reunion - Bellamy the Hyena"
+            ],
+            [
+                "2014-03-16",
+                "Manga Canon",
+                "Bartolomeo the Cannibal"
+            ],
+            [
+                "2014-03-23",
+                "Manga Canon",
+                "Names Duke It Out! The Heated B Block Battle!"
+            ],
+            [
+                "2014-03-30",
+                "Manga Canon",
+                "Deadly Blow! The Astonishing King Punch"
+            ],
+            [
+                "2014-04-06",
+                "Manga Canon",
+                "Fighting Fish Strike! Break through the Deadly Iron Bridge"
+            ],
+            [
+                "2014-04-13",
+                "Manga Canon",
+                "The Island of Fairies, Green Bit"
+            ],
+            [
+                "2014-04-20",
+                "Manga Canon",
+                "Unknown World - The Tontatta Kingdom"
+            ],
+            [
+                "2014-04-27",
+                "Manga Canon",
+                "Stratagem of the Century - Doflamingo Makes His Move!"
+            ],
+            [
+                "2014-05-04",
+                "Manga Canon",
+                "Heaven and Earth! Admiral Fujitora's Power"
+            ],
+            [
+                "2014-05-11",
+                "Manga Canon",
+                "Blow of Anger! A Giant vs. Lucy"
+            ],
+            [
+                "2014-05-18",
+                "Manga Canon",
+                "Cannon Blasts! Lucy in Trouble"
+            ],
+            [
+                "2014-05-25",
+                "Mixed Canon/Filler",
+                "Legendary Pirate - Don Chinjao!"
+            ],
+            [
+                "2014-06-01",
+                "Manga Canon",
+                "and Shadow - Darkness behind Dressrosa!"
+            ],
+            [
+                "2014-06-08",
+                "Manga Canon",
+                "a Sortie - The Legendary Hero Usoland"
+            ],
+            [
+                "2014-06-15",
+                "Manga Canon",
+                "Fierce Battle Coming to the End - Lucy vs. Chinjao"
+            ],
+            [
+                "2014-06-22",
+                "Manga Canon",
+                "and the Gladiator of Fate - Rebecca"
+            ],
+            [
+                "2014-06-29",
+                "Manga Canon",
+                "You to the End! Rebecca and the Toy Soldier"
+            ],
+            [
+                "2014-07-06",
+                "Mixed Canon/Filler",
+                "Last and Bloodiest Block - Block D Battle Begins"
+            ],
+            [
+                "2014-07-13",
+                "Mixed Canon/Filler",
+                "Decisive Battle! Jora vs. the Straw Hats"
+            ],
+            [
+                "2014-07-20",
+                "Mixed Canon/Filler",
+                "Sword! Cavendish of the White Horse"
+            ],
+            [
+                "2014-08-02",
+                "Manga Canon",
+                "Big Clash! Sanji vs. Doflamingo"
+            ],
+            [
+                "2014-08-10",
+                "Manga Canon",
+                "Special Attack! Back-to-the-Water Sword Dance"
+            ],
+            [
+                "2014-08-17",
+                "Mixed Canon/Filler",
+                "Most Violent Fighter! Logan vs. Rebecca"
+            ],
+            [
+                "2014-08-24",
+                "Manga Canon",
+                "Big Surprise! A True Identity of the Toy Soldier!"
+            ],
+            [
+                "2014-08-31",
+                "Manga Canon",
+                "Horrible Past! The Secret of Dressrosa"
+            ],
+            [
+                "2014-09-07",
+                "Manga Canon",
+                "Nightmare! The Tragic Night of Dressrosa"
+            ],
+            [
+                "2014-09-14",
+                "Manga Canon",
+                "Showdown Between the Shichibukai - Law vs. Doflamingo"
+            ],
+            [
+                "2014-09-21",
+                "Manga Canon",
+                "Great Rivals Meet Each Other! Straw Hat and Heavenly Yaksha"
+            ],
+            [
+                "2014-09-28",
+                "Manga Canon",
+                "Astonished - The Man Who Inherits Ace's Will"
+            ],
+            [
+                "2014-10-05",
+                "Manga Canon",
+                "SOP Starts - Usoland Charges Forth"
+            ],
+            [
+                "2014-10-12",
+                "Manga Canon",
+                "Burning Passion - Rebecca vs. Suleiman"
+            ],
+            [
+                "2014-10-19",
+                "Manga Canon",
+                "Decided!? A Surprising Result of Block D"
+            ],
+            [
+                "2014-10-26",
+                "Manga Canon",
+                "Admiral's Decision - Fujitora vs. Doflamingo"
+            ],
+            [
+                "2014-11-02",
+                "Manga Canon",
+                "Final Round Starts - Diamante the Hero Shows Up"
+            ],
+            [
+                "2014-11-08",
+                "Manga Canon",
+                "Moving Castle! Executive Officer Pica Rises Up"
+            ],
+            [
+                "2014-11-16",
+                "Mixed Canon/Filler",
+                "Claw Strikes! Lucy's Intimidating Attack!"
+            ],
+            [
+                "2014-11-23",
+                "Manga Canon",
+                "Sugar - The Dwarf Soldiers Charge!"
+            ],
+            [
+                "2014-11-30",
+                "Manga Canon",
+                "Last Light - The Secret of Our Commander!"
+            ],
+            [
+                "2014-12-07",
+                "Manga Canon",
+                "Rupture Human - Gladius Blows Up Big Time!"
+            ],
+            [
+                "2014-12-14",
+                "Manga Canon",
+                "Usoland on the Run!"
+            ],
+            [
+                "2014-12-21",
+                "Manga Canon",
+                "Fateful Encounter - Kyros and King Riku"
+            ],
+            [
+                "2014-12-28",
+                "Manga Canon",
+                "Operation Failed! Hero Usoland Dies!?"
+            ],
+            [
+                "2015-01-11",
+                "Mixed Canon/Filler",
+                "Legend is Back! Kyros' All-out Blow"
+            ],
+            [
+                "2015-01-18",
+                "Manga Canon",
+                "Fire Fist Strikes! The Power of the Mera Mera no Mi Returns"
+            ],
+            [
+                "2015-01-25",
+                "Mixed Canon/Filler",
+                "onto the Scene - The Chief of Staff of the Revolutionary Army, Sabo!"
+            ],
+            [
+                "2015-02-01",
+                "Manga Canon",
+                "Devil's Trap – A Dressrosa Extermination Plan"
+            ],
+            [
+                "2015-02-07",
+                "Manga Canon",
+                "500 Million Man - The Target is Usoland!"
+            ],
+            [
+                "2015-02-14",
+                "Mixed Canon/Filler",
+                "through Enemy Lines - Luffy and Zoro Launch the Counter-Attack"
+            ],
+            [
+                "2015-02-21",
+                "Manga Canon",
+                "a Rumbling of the Ground - The God of Destruction, Giant Pica Descends"
+            ],
+            [
+                "2015-02-28",
+                "Manga Canon",
+                "into a Powerful Front! Luffy and a Group of Brutal Warriors"
+            ],
+            [
+                "2015-03-07",
+                "Mixed Canon/Filler",
+                "Progress! Luffy's Army vs. Pica!"
+            ],
+            [
+                "2015-03-14",
+                "Manga Canon",
+                "Shocking Confession! Law's Soulful Vow!"
+            ],
+            [
+                "2015-03-21",
+                "Manga Canon",
+                "Big Collision! Chief of Staff Sabo vs. Admiral Fujitora"
+            ],
+            [
+                "2015-03-28",
+                "Manga Canon",
+                "Desperate Situation - Luffy Gets Caught in a Trap!"
+            ],
+            [
+                "2015-04-04",
+                "Mixed Canon/Filler",
+                "Great Escape! Luffy's Tide-turning Elephant Gun"
+            ],
+            [
+                "2015-04-11",
+                "Mixed Canon/Filler",
+                "United Front - Luffy's Breakthrough to the Victory"
+            ],
+            [
+                "2015-04-18",
+                "Manga Canon",
+                "Second Samurai - Evening Shower Kanjuro Appears"
+            ],
+            [
+                "2015-05-10",
+                "Manga Canon",
+                "Hard-Fought Battle Against Pica - Zoro's Deadly Attack!"
+            ],
+            [
+                "2015-05-17",
+                "Manga Canon",
+                "Little People's Princess - Captive Mansherry"
+            ],
+            [
+                "2015-05-24",
+                "Manga Canon",
+                "A Gruesome Army of Headcracker Dolls"
+            ],
+            [
+                "2015-05-31",
+                "Manga Canon",
+                "Their Lives! Luffy is the Trump Card for Victory"
+            ],
+            [
+                "2015-06-07",
+                "Manga Canon",
+                "Tearful Reunion - Rebecca and Kyros!"
+            ],
+            [
+                "2015-06-14",
+                "Manga Canon",
+                "Shot One Kill - The Man Who Will Save Dressrosa"
+            ],
+            [
+                "2015-06-21",
+                "Manga Canon",
+                "Erupts - Luffy and Law's Ultimate Stratagem"
+            ],
+            [
+                "2015-06-28",
+                "Mixed Canon/Filler",
+                "Noble Family - The True Identity of Doflamingo!"
+            ],
+            [
+                "2015-07-05",
+                "Manga Canon",
+                "Ultimate Power - The Secret of the Ope Ope no Mi!"
+            ],
+            [
+                "2015-07-12",
+                "Manga Canon",
+                "Memories - Law the Boy from the White City!"
+            ],
+            [
+                "2015-07-19",
+                "Manga Canon",
+                "Celestial Dragon! Doffy's Stormy Past"
+            ],
+            [
+                "2015-08-02",
+                "Manga Canon",
+                "Rocky Road - Law and Corazon's Journey of Life"
+            ],
+            [
+                "2015-08-09",
+                "Manga Canon",
+                "Time is Ticking Down! Seize the Ope Ope no Mi!"
+            ],
+            [
+                "2015-08-16",
+                "Manga Canon",
+                "Moment of Resolution - Corazon's Farewell Smile!"
+            ],
+            [
+                "2015-08-23",
+                "Manga Canon",
+                "Law - The Kindhearted Man's Final Fight!"
+            ],
+            [
+                "2015-08-30",
+                "Manga Canon",
+                "Be Free! Law's Injection Shot Blasts"
+            ],
+            [
+                "2015-09-06",
+                "Manga Canon",
+                "Intense Battle - Law vs. Doflamingo"
+            ],
+            [
+                "2015-09-13",
+                "Manga Canon",
+                "Decisive Battle Against the Executives - Proud Hajrudin"
+            ],
+            [
+                "2015-09-20",
+                "Manga Canon",
+                "Battle of Love - The New Leader Sai vs. Baby 5"
+            ],
+            [
+                "2015-09-27",
+                "Mixed Canon/Filler",
+                "Man's Pride - Bellamy's Last Charge!"
+            ],
+            [
+                "2015-10-04",
+                "Mixed Canon/Filler",
+                "and Stress - Hakuba vs. Dellinger"
+            ],
+            [
+                "2015-10-11",
+                "Manga Canon",
+                "- Homage God Fist Strikes!"
+            ],
+            [
+                "2015-10-18",
+                "Manga Canon",
+                "Healing Princess - Save Mansherry!"
+            ],
+            [
+                "2015-10-25",
+                "Manga Canon",
+                "Manly Duel - Señor's Elegy of Love"
+            ],
+            [
+                "2015-11-01",
+                "Manga Canon",
+                "of Death - Diamante's Storm of Vicious Attacks"
+            ],
+            [
+                "2015-11-08",
+                "Manga Canon",
+                "Bastardo! Kyros' Furious Strike!"
+            ],
+            [
+                "2015-11-15",
+                "Mixed Canon/Filler",
+                "Across the Ground! The Giant Statue Pica's Surprise Maneuver!"
+            ],
+            [
+                "2015-11-22",
+                "Mixed Canon/Filler",
+                "Decisive Battle in Midair - Zoro's New Special Secret Technique Blasts!"
+            ],
+            [
+                "2015-11-29",
+                "Mixed Canon/Filler",
+                "Long! Bellamy's Farewell Blow!"
+            ],
+            [
+                "2015-12-06",
+                "Manga Canon",
+                "Dies - Luffy's Raging Onslaught!"
+            ],
+            [
+                "2015-12-13",
+                "Manga Canon",
+                "Blade of Tenacity - The Gamma Knife Counterattack!"
+            ],
+            [
+                "2015-12-20",
+                "Manga Canon",
+                "Clash - Luffy vs. Doflamingo"
+            ],
+            [
+                "2015-12-27",
+                "Manga Canon",
+                "- The Stunning Secret of Trebol"
+            ],
+            [
+                "2016-01-10",
+                "Manga Canon",
+                "Erupts - I Will Take Everything upon Myself"
+            ],
+            [
+                "2016-01-17",
+                "Mixed Canon/Filler",
+                "Fourth! The Phenomenal Boundman!"
+            ],
+            [
+                "2016-01-24",
+                "Manga Canon",
+                "Massive Counterattack! Doflamingo's Awakening!"
+            ],
+            [
+                "2016-01-31",
+                "Mixed Canon/Filler",
+                "An All-Out Leo Bazooka!"
+            ],
+            [
+                "2016-02-14",
+                "Manga Canon",
+                "Ryuo - Protect Luffy's Life"
+            ],
+            [
+                "2016-02-21",
+                "Mixed Canon/Filler",
+                "of Miracles - Mansherry's Fight!"
+            ],
+            [
+                "2016-02-28",
+                "Mixed Canon/Filler",
+                "Long as We Breathe - Stop the Deadly Birdcage!"
+            ],
+            [
+                "2016-03-06",
+                "Manga Canon",
+                "or Alive - A Fateful Countdown"
+            ],
+            [
+                "2016-03-20",
+                "Mixed Canon/Filler",
+                "on a Celestial - Luffy's King Kong Gun of Anger"
+            ],
+            [
+                "2016-03-27",
+                "Mixed Canon/Filler",
+                "Be Free! Dressrosa's Delight!"
+            ],
+            [
+                "2016-04-03",
+                "Manga Canon",
+                "Unheard-of - Admiral Fujitora's Surprising Decision!"
+            ],
+            [
+                "2016-04-10",
+                "Manga Canon",
+                "a Shock Wave - The Worst Generation Goes Into Action!"
+            ],
+            [
+                "2016-04-17",
+                "Anime Canon",
+                "Birth of the Legend - The Adventures of the Revolutionary Warrior Sabo!"
+            ],
+            [
+                "2016-04-24",
+                "Anime Canon",
+                "Brothers' Bond - The Untold Story Behind Luffy and Sabo's Reunion"
+            ],
+            [
+                "2016-05-01",
+                "Mixed Canon/Filler",
+                "Strongest Creature - Yonko - Kaido of the Beasts"
+            ],
+            [
+                "2016-05-08",
+                "Manga Canon",
+                "Takes Action - The Complete Siege of the Straw Hats"
+            ],
+            [
+                "2016-05-15",
+                "Manga Canon",
+                "State of Emergency - Rebecca Is Kidnapped!"
+            ],
+            [
+                "2016-05-22",
+                "Manga Canon",
+                "Bond Between Father and Daughter - Kyros and Rebecca!"
+            ],
+            [
+                "2016-05-29",
+                "Mixed Canon/Filler",
+                "Pride - Luffy vs. Fujitora, Head-to-Head"
+            ],
+            [
+                "2016-06-05",
+                "Mixed Canon/Filler",
+                "Way Out - Admiral Fujitora's Ruthless Pursuit!"
+            ],
+            [
+                "2016-06-12",
+                "Manga Canon",
+                "Cups - Straw Hat Fleet is Formed!"
+            ],
+            [
+                "2016-06-19",
+                "Mixed Canon/Filler",
+                "Numerous Rivals Struggle Amongst Themselves - The Raging Monsters of the New World"
+            ],
+            [
+                "2016-06-26",
+                "Filler",
+                "Silver Fortress - Luffy and Barto's Great Adventure"
+            ],
+            [
+                "2016-07-03",
+                "Filler",
+                "Underground Maze - Luffy vs. the Tram Human"
+            ],
+            [
+                "2016-07-10",
+                "Filler",
+                "Sword Technique Heats Up - Law and Zoro Finally Appear!"
+            ],
+            [
+                "2016-07-17",
+                "Filler",
+                "Desperate Situation - Luffy Fights a Battle in Extreme Heat"
+            ],
+            [
+                "2016-07-31",
+                "Mixed Canon/Filler",
+                "on a New Adventure - Arriving at the Phantom Island, Zou!"
+            ],
+            [
+                "2016-08-07",
+                "Manga Canon",
+                "New Shichibukai - The Legendary Whitebeard's Son Appears"
+            ],
+            [
+                "2016-08-21",
+                "Manga Canon",
+                "Deadly Elephant Climb - A Great Adventure on the Back of the Giant Elephant!"
+            ],
+            [
+                "2016-08-28",
+                "Mixed Canon/Filler",
+                "Battle Begins - Luffy vs. the Mink Tribe!"
+            ],
+            [
+                "2016-09-04",
+                "Manga Canon",
+                "The Straw Hat Crew Reunites"
+            ],
+            [
+                "2016-09-11",
+                "Manga Canon",
+                "to Counterattack - Great Moves by the Curly Hat Pirates!"
+            ],
+            [
+                "2016-09-25",
+                "Mixed Canon/Filler",
+                "Threat Descends - The Beasts Pirates, Jack!"
+            ],
+            [
+                "2016-10-02",
+                "Mixed Canon/Filler",
+                "of Day - Duke Inuarashi Appears!"
+            ],
+            [
+                "2016-10-09",
+                "Mixed Canon/Filler",
+                "of Night - Master Nekomamushi Emerges"
+            ],
+            [
+                "2016-10-16",
+                "Manga Canon",
+                "Exterminated Capital - The Curly Hat Pirates Arrive!"
+            ],
+            [
+                "2016-10-23",
+                "Manga Canon",
+                "Time Limit Closes in - The Bond Between the Mink Tribe and the Crew!"
+            ],
+            [
+                "2016-10-30",
+                "Manga Canon",
+                "Delinquent Comes Home - Yonko Big Mom's Assassins"
+            ],
+            [
+                "2016-11-06",
+                "Manga Canon",
+                "Truth Behind the Disappearance - Sanji Gets a Startling Invitation"
+            ],
+            [
+                "2016-11-13",
+                "Manga Canon",
+                "My Buds - Sanji's Farewell Note"
+            ],
+            [
+                "2016-11-20",
+                "Mixed Canon/Filler",
+                "Go See Master Nekomamushi"
+            ],
+            [
+                "2016-11-27",
+                "Mixed Canon/Filler",
+                "Decision - Sanji on the Brink of Quitting!"
+            ],
+            [
+                "2016-12-04",
+                "Manga Canon",
+                "Volatile Situation - The Dog and the Cat and the Samurai!"
+            ],
+            [
+                "2016-12-11",
+                "Manga Canon",
+                "Third One! Raizo of the Mist, the Ninja, Appears"
+            ],
+            [
+                "2016-12-18",
+                "Mixed Canon/Filler",
+                "Red Stone! A Guide to the \"One Piece\""
+            ],
+            [
+                "2016-12-25",
+                "Mixed Canon/Filler",
+                "Secret of the Wano Country - The Kozuki Family and the Poneglyphs"
+            ],
+            [
+                "2017-01-08",
+                "Mixed Canon/Filler",
+                "Vow Between Two Men - Luffy and Kozuki Momonosuke"
+            ],
+            [
+                "2017-01-15",
+                "Manga Canon",
+                "Legendary Journey - The Dog and the Cat and the Pirate King!"
+            ],
+            [
+                "2017-01-22",
+                "Manga Canon",
+                "Nightmare Returns - The Invincible Jack's Fierce Attack"
+            ],
+            [
+                "2017-01-29",
+                "Manga Canon",
+                "Battle to Defend Zou - Luffy and Zunisha!"
+            ],
+            [
+                "2017-02-05",
+                "Filler",
+                "Zunisha - The Straw Hat's Rescue Operation!"
+            ],
+            [
+                "2017-02-12",
+                "Manga Canon",
+                "Goodbye and Descending from the Elephant - Setting Out to Take Back Sanji!"
+            ],
+            [
+                "2017-02-19",
+                "Mixed Canon/Filler",
+                "the Reverie - Princess Vivi and Princess Shirahoshi!"
+            ],
+            [
+                "2017-02-26",
+                "Mixed Canon/Filler",
+                "the Reverie - Rebecca and the Sakura Kingdom"
+            ],
+            [
+                "2017-03-05",
+                "Manga Canon",
+                "Returns - An Imminent Threat to the Worst Generation!"
+            ],
+            [
+                "2017-03-19",
+                "Filler",
+                "Hungry Front - Luffy and the Marine Rookies!"
+            ],
+            [
+                "2017-03-26",
+                "Filler",
+                "Implacable Three - A Big Chase After the Straw Hats!"
+            ],
+            [
+                "2017-04-02",
+                "Filler",
+                "Devil's Fist - A Show Down! Luffy vs. Grount"
+            ],
+            [
+                "2017-04-09",
+                "Mixed Canon/Filler",
+                "Homecoming - Into Big Mom's Territory!"
+            ],
+            [
+                "2017-04-16",
+                "Manga Canon",
+                "and 4 - Encountering Germa 66!"
+            ],
+            [
+                "2017-04-23",
+                "Manga Canon",
+                "Deadly Poison Crisis - Luffy and Reiju!"
+            ],
+            [
+                "2017-04-30",
+                "Manga Canon",
+                "Land! Yonko Big Mom Appears"
+            ],
+            [
+                "2017-05-07",
+                "Mixed Canon/Filler",
+                "Yonko's Daughter - Sanji's Fiancée Pudding"
+            ],
+            [
+                "2017-05-14",
+                "Mixed Canon/Filler",
+                "Massive Attack! Mom's Hunger Pangs"
+            ],
+            [
+                "2017-05-21",
+                "Mixed Canon/Filler",
+                "Capital City Falls!? Big Mom and Jinbe"
+            ],
+            [
+                "2017-05-28",
+                "Manga Canon",
+                "Yonko's Castle - Arriving at Whole Cake Island"
+            ],
+            [
+                "2017-06-04",
+                "Manga Canon",
+                "Mysterious Forest Full of Candies - Luffy vs. Luffy!?"
+            ],
+            [
+                "2017-06-11",
+                "Manga Canon",
+                "Assassin - Luffy and the Seducing Woods!"
+            ],
+            [
+                "2017-06-18",
+                "Mixed Canon/Filler",
+                "Seafaring Nation - Germa's King Judge"
+            ],
+            [
+                "2017-06-25",
+                "Manga Canon",
+                "Battle Between Father and Son - Judge vs. Sanji!"
+            ],
+            [
+                "2017-07-02",
+                "Manga Canon",
+                "Giant Ambition - Big Mom and Caesar"
+            ],
+            [
+                "2017-07-09",
+                "Manga Canon",
+                "Land of Souls - Mom’s Fatal Ability!"
+            ],
+            [
+                "2017-07-16",
+                "Manga Canon",
+                "Top Officer! One of the Three Commanders Cracker Appears"
+            ],
+            [
+                "2017-07-23",
+                "Mixed Canon/Filler",
+                "Enemy With 800 Million - Luffy vs. Thousand Arms Cracker"
+            ],
+            [
+                "2017-07-30",
+                "Mixed Canon/Filler",
+                "All-Out Duel - Gear Fourth vs. the Bisu Bisu Ability"
+            ],
+            [
+                "2017-08-06",
+                "Mixed Canon/Filler",
+                "and 2 - Assemble! The Vinsmoke Family"
+            ],
+            [
+                "2017-08-13",
+                "Mixed Canon/Filler",
+                "Benefactor's Life - Sanji and Owner Zeff"
+            ],
+            [
+                "2017-08-20",
+                "Mixed Canon/Filler",
+                "Angry Sanji - The Secret of Germa 66"
+            ],
+            [
+                "2017-08-27",
+                "Mixed Canon/Filler",
+                "Past that He Let Go of - Vinsmoke Sanji"
+            ],
+            [
+                "2017-09-03",
+                "Manga Canon",
+                "the East Blue - Sanji's Resolute Departure"
+            ],
+            [
+                "2017-09-17",
+                "Manga Canon",
+                "Battle of Limits - Luffy and the Infinite Biscuits"
+            ],
+            [
+                "2017-09-24",
+                "Manga Canon",
+                "Power of a Full Stomach - New Gear Fourth Tankman!"
+            ],
+            [
+                "2017-10-01",
+                "Filler",
+                "Heartbreaking Duel - Luffy vs. Sanji - Part 1"
+            ],
+            [
+                "2017-10-01",
+                "Manga Canon",
+                "Heartbreaking Duel - Luffy vs. Sanji - Part 2"
+            ],
+            [
+                "2017-10-15",
+                "Manga Canon",
+                "Storm of Revenge - An Enraged Army Comes to Attack!"
+            ],
+            [
+                "2017-10-22",
+                "Mixed Canon/Filler",
+                "End of the Adventure - Sanji's Resolute Proposal"
+            ],
+            [
+                "2017-10-29",
+                "Manga Canon",
+                "Wait Here - Luffy vs. the Enraged Army"
+            ],
+            [
+                "2017-11-05",
+                "Manga Canon",
+                "the Chateau - Reach the Road Poneglyph"
+            ],
+            [
+                "2017-11-12",
+                "Manga Canon",
+                "Fateful Confrontation - Luffy and Big Mom"
+            ],
+            [
+                "2017-11-19",
+                "Manga Canon",
+                "of the Soul - Brook and Pedro's Lightning Operation"
+            ],
+            [
+                "2017-11-26",
+                "Manga Canon",
+                "- Pudding's Tearful Determination"
+            ],
+            [
+                "2017-12-03",
+                "Mixed Canon/Filler",
+                "History of the Left Eye - Pedro vs. Baron Tamago"
+            ],
+            [
+                "2017-12-10",
+                "Manga Canon",
+                "Cigarette - The Night Before Sanji's Wedding"
+            ],
+            [
+                "2017-12-17",
+                "Manga Canon",
+                "Undaunted Soul - Brook vs. Big Mom"
+            ],
+            [
+                "2017-12-24",
+                "Manga Canon",
+                "Wish - Germa's Failure, Sanji"
+            ],
+            [
+                "2018-01-07",
+                "Mixed Canon/Filler",
+                "Reach Sanji - Luffy's Vengeful Hell-Bent Dash!"
+            ],
+            [
+                "2018-01-14",
+                "Mixed Canon/Filler",
+                "Chateau in Turmoil! Luffy, to the Rendezvous!"
+            ],
+            [
+                "2018-01-21",
+                "Mixed Canon/Filler",
+                "Decision to Part! Sanji and the Straw Hat Bento"
+            ],
+            [
+                "2018-01-28",
+                "Manga Canon",
+                "Yonko Rolls Over - The Great Rescue Brook Mission!"
+            ],
+            [
+                "2018-02-04",
+                "Manga Canon",
+                "Rendezvous - Luffy, a One-on-One at His Limit"
+            ],
+            [
+                "2018-02-11",
+                "Mixed Canon/Filler",
+                "- Luffy and Sanji"
+            ],
+            [
+                "2018-02-18",
+                "Mixed Canon/Filler",
+                "Comes Back - Crash! The Tea Party from Hell"
+            ],
+            [
+                "2018-03-04",
+                "Manga Canon",
+                "Secret Meeting! Luffy vs. the Fire Tank Pirates"
+            ],
+            [
+                "2018-03-18",
+                "Manga Canon",
+                "Deadly Pact - Luffy & Bege's Allied Forces!"
+            ],
+            [
+                "2018-03-25",
+                "Manga Canon",
+                "Engages in a Secret Maneuver - The Wedding Full of Conspiracies Starts Soon!"
+            ],
+            [
+                "2018-04-01",
+                "Mixed Canon/Filler",
+                "Family Gets Together - The Tea Party from Hell Starts!"
+            ],
+            [
+                "2018-04-08",
+                "Manga Canon",
+                "Broken Couple - Sanji and Pudding Enter!"
+            ],
+            [
+                "2018-04-15",
+                "Manga Canon",
+                "Kiss of Death - The Yonko Assassination Plan Begins!"
+            ],
+            [
+                "2018-04-22",
+                "Manga Canon",
+                "the Sake Cup! The Manly Jinbe Pays His Debt"
+            ],
+            [
+                "2018-04-29",
+                "Manga Canon",
+                "Mission Failed!? Big Mom Pirates Strike Back"
+            ],
+            [
+                "2018-05-06",
+                "Mixed Canon/Filler",
+                "Sanji - SOS! Germa 66"
+            ],
+            [
+                "2018-05-13",
+                "Manga Canon",
+                "Secret - The Giant's Island Elbaf and a Little Monster"
+            ],
+            [
+                "2018-05-20",
+                "Manga Canon",
+                "Birth of Mom - The Day That Carmel Vanished"
+            ],
+            [
+                "2018-05-27",
+                "Mixed Canon/Filler",
+                "Launcher Blasts! The Moment of Big Mom's Assassination"
+            ],
+            [
+                "2018-06-03",
+                "Mixed Canon/Filler",
+                "Evil Army - Transform! Germa 66"
+            ],
+            [
+                "2018-06-10",
+                "Manga Canon",
+                "the Father-Son Relationship - Sanji and Judge"
+            ],
+            [
+                "2018-06-17",
+                "Mixed Canon/Filler",
+                "From the Tea Party! Luffy vs. Big Mom"
+            ],
+            [
+                "2018-06-24",
+                "Mixed Canon/Filler",
+                "Execution Begins - Luffy's Allied Forces Are Annihilated!?"
+            ],
+            [
+                "2018-07-01",
+                "Manga Canon",
+                "Chateau Collapses - The Straw Hat's Great Escape Begins!"
+            ],
+            [
+                "2018-07-08",
+                "Manga Canon",
+                "Spear of Elbaf - Onslaught! The Flying Big Mom"
+            ],
+            [
+                "2018-07-15",
+                "Manga Canon",
+                "Determination - Ablaze! The Seducing Woods"
+            ],
+            [
+                "2018-07-22",
+                "Mixed Canon/Filler",
+                "Lightning Counterattack - Nami and Zeus the Thundercloud!"
+            ],
+            [
+                "2018-07-29",
+                "Manga Canon",
+                "Coincidental Reunion - Sanji and the Lovestruck Evil Pudding"
+            ],
+            [
+                "2018-08-05",
+                "Manga Canon",
+                "the Sunny - Fighting Bravely! Chopper and Brook"
+            ],
+            [
+                "2018-08-12",
+                "Mixed Canon/Filler",
+                "the Dawn - Pedro, the Captain of the Guardians"
+            ],
+            [
+                "2018-08-19",
+                "Mixed Canon/Filler",
+                "Be Back - Luffy, Deadly Departure!"
+            ],
+            [
+                "2018-08-26",
+                "Manga Canon",
+                "Man with a Bounty of Billion - The Strongest Sweet Commander, Katakuri"
+            ],
+            [
+                "2018-09-02",
+                "Manga Canon",
+                "Hard Battle Starts - Luffy vs. Katakuri"
+            ],
+            [
+                "2018-09-16",
+                "Mixed Canon/Filler",
+                "Green Room - An Invincible Helmsman, Jinbe"
+            ],
+            [
+                "2018-09-23",
+                "Manga Canon",
+                "Threat of Mole - Luffy's Silent Fight!"
+            ],
+            [
+                "2018-09-30",
+                "Mixed Canon/Filler",
+                "End of the Deadly Battle!? Katakuri's Awakening in Anger"
+            ],
+            [
+                "2018-10-07",
+                "Manga Canon",
+                "Forbidden Secret - Katakuri's Merienda"
+            ],
+            [
+                "2018-10-14",
+                "Manga Canon",
+                "Fights Back - The Invincible Katakuri's Weak Point!"
+            ],
+            [
+                "2018-10-21",
+                "Manga Canon",
+                "Crisis! Gear Fourth vs. Muso Donuts"
+            ],
+            [
+                "2018-10-28",
+                "Mixed Canon/Filler",
+                "Rebellious Daughter, Chiffon - Sanji's Big Plan for Transporting the Cake"
+            ],
+            [
+                "2018-11-04",
+                "Manga Canon",
+                "Man's Way of Life - Bege and Luffy's Determination as Captains"
+            ],
+            [
+                "2018-11-11",
+                "Manga Canon",
+                "Cake Sank!? Sanji and Bege's Getaway Battle"
+            ],
+            [
+                "2018-11-18",
+                "Manga Canon",
+                "- Carrot's Big Mystic Transformation"
+            ],
+            [
+                "2018-11-25",
+                "Mixed Canon/Filler",
+                "Through - The Straw Hats' Mighty Sea Battle!"
+            ],
+            [
+                "2018-12-09",
+                "Manga Canon",
+                "They Clash - Yonko vs. Straw Hats"
+            ],
+            [
+                "2018-12-16",
+                "Manga Canon",
+                "King's Direct Precepts - The Battle Against Katakuri Turns Around"
+            ],
+            [
+                "2018-12-23",
+                "Manga Canon",
+                "He Returns - Sanji, the Man Who'll Stop the Yonko"
+            ],
+            [
+                "2019-01-06",
+                "Manga Canon",
+                "in the Darkness - An Assassin Targetting Luffy!"
+            ],
+            [
+                "2019-01-13",
+                "Mixed Canon/Filler",
+                "Man's Determination - Katakuri's Deadly Big Fight"
+            ],
+            [
+                "2019-01-20",
+                "Manga Canon",
+                "Up - Kenbunshoku Able to Top The Strongest!"
+            ],
+            [
+                "2019-01-27",
+                "Manga Canon",
+                "Fist of Divine Speed - Another Gear Fourth Application Activated!"
+            ],
+            [
+                "2019-02-03",
+                "Manga Canon",
+                "It's Over - The Climax of the Intense Fight against Katakuri"
+            ],
+            [
+                "2019-02-10",
+                "Mixed Canon/Filler",
+                "Desperate Situation - The Iron-Tight Entrapment of Luffy!"
+            ],
+            [
+                "2019-02-17",
+                "Mixed Canon/Filler",
+                "Back from the Brink - The Formidable Reinforcements Germa!"
+            ],
+            [
+                "2019-02-24",
+                "Manga Canon",
+                "Last Hope - The Sun Pirates Emerge"
+            ],
+            [
+                "2019-03-03",
+                "Manga Canon",
+                "Captivating Flavor - Sanji's Cake of Happiness"
+            ],
+            [
+                "2019-03-17",
+                "Manga Canon",
+                "Man of Humanity and Justice - Jinbe, a Desperate Massive Ocean Current"
+            ],
+            [
+                "2019-03-24",
+                "Manga Canon",
+                "Parting Time - Pudding's Last Wish"
+            ],
+            [
+                "2019-03-31",
+                "Mixed Canon/Filler",
+                "World is Stunned - The Fifth Yonko Emerges!"
+            ],
+            [
+                "2019-04-07",
+                "Mixed Canon/Filler",
+                "the Reverie - The Straw Hats' Sworn Allies Come Together"
+            ],
+            [
+                "2019-04-14",
+                "Manga Canon",
+                "Goes into Action - All the Captains of the Revolutionary Army Appear!"
+            ],
+            [
+                "2019-04-21",
+                "Filler",
+                "into Action - The Implacable New Fleet Admiral Sakazuki"
+            ],
+            [
+                "2019-04-28",
+                "Mixed Canon/Filler",
+                "Paramount War - The Inherited Will of the King of the Pirates"
+            ],
+            [
+                "2019-05-05",
+                "Mixed Canon/Filler",
+                "Step Foward for Her Dream - Shirahoshi Goes Out in the Sun!"
+            ],
+            [
+                "2019-05-12",
+                "Mixed Canon/Filler",
+                "Miss Him - Vivi and Rebecca's Sentiments"
+            ],
+            [
+                "2019-05-19",
+                "Mixed Canon/Filler",
+                "the Dark Recesses of the Holyland - A Mysterious Giant Straw Hat"
+            ],
+            [
+                "2019-05-26",
+                "Manga Canon",
+                "Holyland in Tumult - The Targeted Princess Shirahoshi!"
+            ],
+            [
+                "2019-06-02",
+                "Mixed Canon/Filler",
+                "Explosive Situation - Two Yonko Going After Luffy"
+            ],
+            [
+                "2019-06-09",
+                "Mixed Canon/Filler",
+                "Enraged - The Tragedy of the Revolutionary Army Officer Kuma"
+            ],
+            [
+                "2019-06-16",
+                "Mixed Canon/Filler",
+                "It Starts - The Conspiracy-filled Reverie!"
+            ],
+            [
+                "2019-06-23",
+                "Mixed Canon/Filler",
+                "The Keeper of Whitebeard's Last Memento"
+            ],
+            [
+                "2019-06-30",
+                "Manga Canon",
+                "Up a Waterfall! A Great Journey Through the Wano Country's Sea Zone!"
+            ],
+            [
+                "2019-07-07",
+                "Manga Canon",
+                "Country! To the Land of Samurai where Cherry Blossoms Flutter"
+            ],
+            [
+                "2019-07-14",
+                "Manga Canon",
+                "Appears - Luffy vs. Kaido's Army!"
+            ],
+            [
+                "2019-07-21",
+                "Manga Canon",
+                "Come - The Legend of Ace in Wano Country!"
+            ]
+        ]
+    }
+}
