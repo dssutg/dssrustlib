@@ -1,0 +1,491 @@
+[
+	{
+		"name": "gacer",
+		"anims": [
+			{
+				"name": "right_walk",
+				"delay": 300,
+				"crops": [
+					{
+						"file": "sprites.png",
+						"x": 0,
+						"y": 0,
+						"w": 32,
+						"h": 32,
+						"xflip": false,
+						"yflip": false
+					},
+					{
+						"file": "sprites.png",
+						"x": 32,
+						"y": 0,
+						"w": 32,
+						"h": 32,
+						"xflip": false,
+						"yflip": false
+					},
+					{
+						"file": "sprites.png",
+						"x": 64,
+						"y": 0,
+						"w": 32,
+						"h": 32,
+						"xflip": false,
+						"yflip": false
+					},
+					{
+						"file": "sprites.png",
+						"x": 96,
+						"y": 0,
+						"w": 32,
+						"h": 32,
+						"xflip": false,
+						"yflip": false
+					},
+					{
+						"file": "sprites.png",
+						"x": 128,
+						"y": 0,
+						"w": 32,
+						"h": 32,
+						"xflip": false,
+						"yflip": false
+					}
+				]
+			},
+			{
+				"name": "left_walk",
+				"delay": 300,
+				"crops": [
+					{
+						"file": "sprites.png",
+						"x": 0,
+						"y": 0,
+						"w": 32,
+						"h": 32,
+						"xflip": true,
+						"yflip": true
+					},
+					{
+						"file": "sprites.png",
+						"x": 32,
+						"y": 0,
+						"w": 32,
+						"h": 32,
+						"xflip": true,
+						"yflip": true
+					},
+					{
+						"file": "sprites.png",
+						"x": 64,
+						"y": 0,
+						"w": 32,
+						"h": 32,
+						"xflip": true,
+						"yflip": true
+					},
+					{
+						"file": "sprites.png",
+						"x": 96,
+						"y": 0,
+						"w": 32,
+						"h": 32,
+						"xflip": true,
+						"yflip": true
+					},
+					{
+						"file": "sprites.png",
+						"x": 128,
+						"y": 0,
+						"w": 32,
+						"h": 32,
+						"xflip": true,
+						"yflip": true
+					}
+				]
+			},
+			{
+				"name": "up_walk",
+				"delay": 200,
+				"crops": [
+					{
+						"file": "sprites.png",
+						"x": 160,
+						"y": 0,
+						"w": 32,
+						"h": 32,
+						"xflip": true,
+						"yflip": true
+					},
+					{
+						"file": "sprites.png",
+						"x": 160,
+						"y": 32,
+						"w": 32,
+						"h": 32,
+						"xflip": true,
+						"yflip": true
+					},
+					{
+						"file": "sprites.png",
+						"x": 160,
+						"y": 64,
+						"w": 32,
+						"h": 32,
+						"xflip": true,
+						"yflip": true
+					},
+					{
+						"file": "sprites.png",
+						"x": 160,
+						"y": 96,
+						"w": 32,
+						"h": 32,
+						"xflip": true,
+						"yflip": true
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "akame",
+		"anims": [
+			{
+				"name": "right",
+				"delay": 1000,
+				"crops": [
+					{
+						"file": "sprites.png",
+						"x": 32,
+						"y": 32,
+						"w": 200,
+						"h": 67,
+						"xflip": false,
+						"yflip": false
+					}
+				]
+			},
+			{
+				"name": "up",
+				"delay": 1000,
+				"crops": [
+					{
+						"file": "sprites.png",
+						"x": 32,
+						"y": 32,
+						"w": 200,
+						"h": 67,
+						"xflip": false,
+						"yflip": false
+					}
+				]
+			},
+			{
+				"name": "down",
+				"delay": 1000,
+				"crops": [
+					{
+						"file": "sprites.png",
+						"x": 32,
+						"y": 32,
+						"w": 200,
+						"h": 67,
+						"xflip": false,
+						"yflip": false
+					}
+				]
+			},
+			{
+				"name": "left",
+				"delay": 1000,
+				"crops": [
+					{
+						"file": "sprites.png",
+						"x": 32,
+						"y": 32,
+						"w": 200,
+						"h": 67,
+						"xflip": false,
+						"yflip": false
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "red_brick",
+		"anims": [
+			{
+				"name": "b",
+				"delay": 200,
+				"crops": [
+					{
+						"file": "sprites.png",
+						"x": 0,
+						"y": 0,
+						"w": 32,
+						"h": 32,
+						"xflip": false,
+						"yflip": false
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "blue_brick",
+		"anims": [
+			{
+				"name": "b",
+				"delay": 200,
+				"crops": [
+					{
+						"file": "sprites.png",
+						"x": 32,
+						"y": 0,
+						"w": 32,
+						"h": 32,
+						"xflip": false,
+						"yflip": false
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "yellow_brick",
+		"anims": [
+			{
+				"name": "b",
+				"delay": 200,
+				"crops": [
+					{
+						"file": "sprites.png",
+						"x": 32,
+						"y": 0,
+						"w": 32,
+						"h": 32,
+						"xflip": false,
+						"yflip": false
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "yellow_brick",
+		"anims": [
+			{
+				"name": "b",
+				"delay": 200,
+				"crops": [
+					{
+						"file": "sprites.png",
+						"x": 32,
+						"y": 0,
+						"w": 32,
+						"h": 32,
+						"xflip": false,
+						"yflip": false
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "dirt",
+		"anims": [
+			{
+				"name": "b",
+				"delay": 200,
+				"crops": [
+					{
+						"file": "sprites.png",
+						"x": 32,
+						"y": 0,
+						"w": 32,
+						"h": 32,
+						"xflip": false,
+						"yflip": false
+					},
+					{
+						"file": "sprites.png",
+						"x": 64,
+						"y": 0,
+						"w": 32,
+						"h": 32,
+						"xflip": false,
+						"yflip": false
+					},
+					{
+						"file": "sprites.png",
+						"x": 96,
+						"y": 0,
+						"w": 32,
+						"h": 32,
+						"xflip": false,
+						"yflip": false
+					},
+					{
+						"file": "sprites.png",
+						"x": 128,
+						"y": 0,
+						"w": 32,
+						"h": 32,
+						"xflip": false,
+						"yflip": false
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "grass",
+		"anims": [
+			{
+				"name": "b",
+				"delay": 200,
+				"crops": [
+					{
+						"file": "sprites.png",
+						"x": 0,
+						"y": 32,
+						"w": 32,
+						"h": 32,
+						"xflip": false,
+						"yflip": false
+					},
+					{
+						"file": "sprites.png",
+						"x": 32,
+						"y": 32,
+						"w": 32,
+						"h": 32,
+						"xflip": false,
+						"yflip": false
+					},
+					{
+						"file": "sprites.png",
+						"x": 64,
+						"y": 32,
+						"w": 32,
+						"h": 32,
+						"xflip": false,
+						"yflip": false
+					},
+					{
+						"file": "sprites.png",
+						"x": 96,
+						"y": 32,
+						"w": 32,
+						"h": 32,
+						"xflip": false,
+						"yflip": false
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "grass",
+		"anims": {
+			"name": "b",
+			"delay": 200,
+			"crops": [
+				{
+					"file": "hello world",
+					"x": 0,
+					"y": 0,
+					"w": 32,
+					"h": 32,
+					"xflip": false,
+					"yflip": false
+				},
+				{
+					"file": "hello world",
+					"x": 32,
+					"y": 0,
+					"w": 32,
+					"h": 32,
+					"xflip": false,
+					"yflip": false
+				},
+				{
+					"file": "hello world",
+					"x": 64,
+					"y": 0,
+					"w": 32,
+					"h": 32,
+					"xflip": false,
+					"yflip": false
+				}
+			]
+		}
+	},
+	{
+		"name": "test",
+		"anims": [
+			{
+				"name": "base",
+				"delay": 200,
+				"crops": [
+					{
+						"file": "i love you",
+						"x": 0,
+						"y": 1,
+						"w": 1,
+						"h": 1,
+						"xflip": false,
+						"yflip": false
+					},
+					{
+						"file": "i love you",
+						"x": 1,
+						"y": 1,
+						"w": 1,
+						"h": 1,
+						"xflip": false,
+						"yflip": false
+					},
+					{
+						"file": "i love you",
+						"x": 2,
+						"y": 1,
+						"w": 1,
+						"h": 1,
+						"xflip": false,
+						"yflip": false
+					},
+					{
+						"file": "i love you",
+						"x": 0,
+						"y": 2,
+						"w": 1,
+						"h": 1,
+						"xflip": false,
+						"yflip": false
+					},
+					{
+						"file": "i love you",
+						"x": 1,
+						"y": 2,
+						"w": 1,
+						"h": 1,
+						"xflip": false,
+						"yflip": false
+					},
+					{
+						"file": "i love you",
+						"x": 2,
+						"y": 2,
+						"w": 1,
+						"h": 1,
+						"xflip": false,
+						"yflip": false
+					}
+				]
+			}
+		]
+	}
+]

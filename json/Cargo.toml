@@ -1,0 +1,26 @@
+[package]
+name = "tinyjson"
+version = "0.1.0"
+edition = "2021"
+description = "A tiny JSON parser, printer and path selector"
+license = "MIT"
+
+[lints.rust]
+# `coverage_nightly`/`coverage` are set by scripts/coverage (see AGENTS.md);
+# they are intentionally applied only to nightly coverage builds.
+unexpected_cfgs = { level = "allow", check-cfg = [
+    'cfg(coverage_nightly)',
+    'cfg(coverage)',
+] }
+
+[lib]
+name = "tinyjson"
+path = "src/lib.rs"
+
+[[bin]]
+name = "jsonfmt"
+path = "src/bin/jsonfmt/main.rs"
+
+[profile.release]
+# Keep the code tiny and the checks the standard library provides by default.
+panic = "unwind"

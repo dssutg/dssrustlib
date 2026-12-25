@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Line-coverage gate for tinyjson.
+#
+# Requires 100% of the instrumented source lines to run at least once across
+# all test targets (unit tests, integration tests, doc tests and the jsonfmt
+# binary under test). See the "Coverage" section in AGENTS.md for the metric
+# definition, how provably-unreachable code is annotated, and why no line may
+# be excluded with regexes.
+#
+# Usage:
+#   scripts/coverage            # measure and enforce the 100% rule
+#   scripts/coverage --list     # list uncovered lines without failing
+#
+# Requirements: cargo-llvm-cov ("cargo install cargo-llvm-cov"); a nightly
+# toolchain and `scripts/coverage --nightly` are only needed once annotated
+# `#[cfg_attr(coverage_nightly, coverage(off))]` code exists (none do now).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+LIST_ONLY=0
+if [[ "${1:-}" == "--nightly" ]]; then
+    # nightly lets `#[cfg_attr(coverage_nightly, coverage(off))]`
+    # annotations do their job; see AGENTS.md
+    export RUSTUP_TOOLCHAIN=nightly
+    export RUSTFLAGS="--cfg coverage_nightly"
+    LIST_ONLY=0
+elif [[ "${1:-}" == "--list" ]]; then
+    LIST_ONLY=1
+fi
+
+# Measurement hygiene: llvm-cov merges profiles and coverage maps from every
+# object built under its target directory; leftovers from earlier source
+# revisions (old profraws, stale doctest binaries) contribute phantom rows
+# with wrong line numbers, so always start from a completely fresh build.
+TARGET_BASE="${CARGO_TARGET_DIR:-target}"
+rm -rf "$TARGET_BASE/llvm-cov-target"
+
+REPORT="$(mktemp -d)/tinyjson-coverage.txt"
+cargo llvm-cov --all-targets --text 2>/dev/null >"$REPORT"
+
+if [[ "$LIST_ONLY" == 1 ]]; then
+    python3 scripts/uncovered.py "$REPORT"
+else
+    python3 scripts/coverage_gate.py "$REPORT"
+fi
+rm -rf "$(dirname "$REPORT")"
