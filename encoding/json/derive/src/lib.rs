@@ -748,24 +748,59 @@ fn is_option_type(ty: &str) -> bool {
     return false;
 }
 
-fn field_default_expr(item: &Item, field: &Field) -> Option<String> {
+fn field_attr_default_expr(field: &Field) -> Option<String> {
     if let Some(default) = &field.attrs.default {
         return Some(match default {
             DefaultAttr::Flag => "::std::default::Default::default()".to_string(),
             DefaultAttr::Path(path) => format!("{}()", path),
         });
     }
-    if field.attrs.skip || field.attrs.skip_deserializing {
-        return Some("::std::default::Default::default()".to_string());
-    }
-    if is_option_type(&field.ty) {
-        return Some("::std::option::Option::None".to_string());
-    }
+    return None;
+}
+
+fn container_default_expr(item: &Item) -> Option<String> {
     if let Some(default) = &item.attrs.default {
         return Some(match default {
             DefaultAttr::Flag => "::std::default::Default::default()".to_string(),
             DefaultAttr::Path(path) => format!("{}()", path),
         });
+    }
+    return None;
+}
+
+fn container_default_line(item: &Item) -> String {
+    let expr = match container_default_expr(item) {
+        Some(value) => value,
+        None => "::std::default::Default::default()".to_string(),
+    };
+    return format!(
+        "let __default: Self::Value = {};\nlet _ = &__default;\n",
+        expr
+    );
+}
+
+fn field_default_expr(item: &Item, field: &Field) -> Option<String> {
+    if let Some(expr) = field_attr_default_expr(field) {
+        return Some(expr);
+    }
+    if field.attrs.skip || field.attrs.skip_deserializing {
+        return Some("::std::default::Default::default()".to_string());
+    }
+    if item.attrs.default.is_some() {
+        return Some(format!("__default.{}", field.name));
+    }
+    if is_option_type(&field.ty) {
+        return Some("::std::option::Option::None".to_string());
+    }
+    return None;
+}
+
+fn seq_field_default_expr(item: &Item, field: &Field) -> Option<String> {
+    if let Some(expr) = field_attr_default_expr(field) {
+        return Some(expr);
+    }
+    if item.attrs.default.is_some() {
+        return Some(format!("__default.{}", field.name));
     }
     return None;
 }
@@ -902,6 +937,9 @@ fn generate_struct_deserialize(
         "fn visit_seq<A>(self, mut seq: A) -> ::std::result::Result<Self::Value, A::Error>\nwhere A: {}::__private::de::SeqAccess<'de> {{\n",
         krate
     ));
+    if item.attrs.default.is_some() {
+        code.push_str(&container_default_line(item));
+    }
     let mut active_index = 0usize;
     for (index, field) in fields.iter().enumerate() {
         let active = !(field.attrs.skip || field.attrs.skip_deserializing);
@@ -911,10 +949,17 @@ fn generate_struct_deserialize(
                 index, krate, field.ty
             ));
             code.push_str("::std::option::Option::Some(value) => value,\n");
-            code.push_str(&format!(
-                "::std::option::Option::None => return ::std::result::Result::Err(<A::Error as {}::__private::de::Error>::invalid_length({}usize, &concat!(\"struct \", {}))),\n",
-                krate, active_index, type_lit
-            ));
+            match seq_field_default_expr(item, field) {
+                Some(expr) => {
+                    code.push_str(&format!("::std::option::Option::None => {},\n", expr));
+                }
+                None => {
+                    code.push_str(&format!(
+                        "::std::option::Option::None => return ::std::result::Result::Err(<A::Error as {}::__private::de::Error>::invalid_length({}usize, &concat!(\"struct \", {}))),\n",
+                        krate, active_index, type_lit
+                    ));
+                }
+            }
             code.push_str("};\n");
             active_index += 1;
         } else {
@@ -936,6 +981,9 @@ fn generate_struct_deserialize(
         "fn visit_map<A>(self, mut map: A) -> ::std::result::Result<Self::Value, A::Error>\nwhere A: {}::__private::de::MapAccess<'de> {{\n",
         krate
     ));
+    if item.attrs.default.is_some() {
+        code.push_str(&container_default_line(item));
+    }
     for (index, field) in fields.iter().enumerate() {
         let active = !(field.attrs.skip || field.attrs.skip_deserializing);
         if active {

@@ -1,7 +1,9 @@
 //! 7-Zip AES-256 key derivation, key cache and CBC helpers.
 //! The AES block cipher and SHA-256 implementations are inlined under `deps`.
 
+#[cfg(unix)]
 use std::fs::File;
+#[cfg(unix)]
 use std::io::Read;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -385,17 +387,26 @@ pub fn derive_key(power: i32, salt: &[u8], password: &[u8]) -> Result<[u8; AES_K
 
 static FALLBACK_RAND_STATE: AtomicU64 = AtomicU64::new(0x9E37_79B9_7F4A_7C15);
 
-/// Fills `out` with random bytes from `/dev/urandom`, falling back to a time-seeded PRNG if the device cannot be opened.
+/// Fills `out` with random bytes from the operating system CSPRNG (`/dev/urandom` on Unix, `BCryptGenRandom` on Windows), falling back to a time-seeded PRNG on other targets or if the source fails.
 pub fn rand_bytes(out: &mut [u8]) {
-    let ok = match File::open("/dev/urandom") {
-        Ok(mut file) => match file.read_exact(out) {
-            Ok(()) => true,
-            Err(_) => false,
-        },
-        Err(_) => false,
-    };
-    if ok || out.is_empty() {
+    if out.is_empty() {
         return;
+    }
+    #[cfg(unix)]
+    {
+        match File::open("/dev/urandom") {
+            Ok(mut file) => match file.read_exact(out) {
+                Ok(()) => return,
+                Err(_) => {}
+            },
+            Err(_) => {}
+        }
+    }
+    #[cfg(windows)]
+    {
+        if win_fill_random(out) {
+            return;
+        }
     }
     let nanos = match SystemTime::now().duration_since(UNIX_EPOCH) {
         Ok(d) => d.as_nanos() as u64,
@@ -411,6 +422,44 @@ pub fn rand_bytes(out: &mut [u8]) {
         i += 1;
     }
     return;
+}
+
+#[cfg(windows)]
+fn win_fill_random(out: &mut [u8]) -> bool {
+    const BCRYPT_USE_SYSTEM_PREFERRED_RNG: u32 = 0x0000_0002;
+
+    #[link(name = "bcrypt")]
+    extern "system" {
+        fn BCryptGenRandom(
+            h_algorithm: *mut std::ffi::c_void,
+            pb_buffer: *mut u8,
+            cb_buffer: u32,
+            dw_flags: u32,
+        ) -> i32;
+    }
+
+    let mut offset = 0usize;
+    while offset < out.len() {
+        let remaining = out.len() - offset;
+        let chunk = if remaining > u32::MAX as usize {
+            u32::MAX
+        } else {
+            remaining as u32
+        };
+        let status = unsafe {
+            BCryptGenRandom(
+                std::ptr::null_mut(),
+                out[offset..].as_mut_ptr(),
+                chunk,
+                BCRYPT_USE_SYSTEM_PREFERRED_RNG,
+            )
+        };
+        if status != 0 {
+            return false;
+        }
+        offset += chunk as usize;
+    }
+    return true;
 }
 
 /// Encrypts one raw AES-256-CBC block sequence with zero padding.

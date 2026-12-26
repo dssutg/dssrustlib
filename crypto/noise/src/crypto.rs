@@ -41,12 +41,17 @@ pub(crate) fn is_zero_constant_time(a: &[u8]) -> bool {
 
 /// rand_bytes fills `buf` from the operating system entropy source.
 pub(crate) fn rand_bytes(buf: &mut [u8]) -> bool {
-    use std::fs::File;
-    use std::io::Read;
-
     if buf.is_empty() {
         return true;
     }
+    return fill_os_entropy(buf);
+}
+
+#[cfg(unix)]
+fn fill_os_entropy(buf: &mut [u8]) -> bool {
+    use std::fs::File;
+    use std::io::Read;
+
     let mut file = match File::open("/dev/urandom") {
         Ok(f) => f,
         Err(_) => {
@@ -71,6 +76,49 @@ pub(crate) fn rand_bytes(buf: &mut [u8]) -> bool {
         }
     }
     return true;
+}
+
+#[cfg(windows)]
+fn fill_os_entropy(buf: &mut [u8]) -> bool {
+    const BCRYPT_USE_SYSTEM_PREFERRED_RNG: u32 = 0x0000_0002;
+
+    #[link(name = "bcrypt")]
+    extern "system" {
+        fn BCryptGenRandom(
+            h_algorithm: *mut std::ffi::c_void,
+            pb_buffer: *mut u8,
+            cb_buffer: u32,
+            dw_flags: u32,
+        ) -> i32;
+    }
+
+    let mut off = 0usize;
+    while off < buf.len() {
+        let remaining = buf.len() - off;
+        let chunk = if remaining > u32::MAX as usize {
+            u32::MAX
+        } else {
+            remaining as u32
+        };
+        let status = unsafe {
+            BCryptGenRandom(
+                std::ptr::null_mut(),
+                buf[off..].as_mut_ptr(),
+                chunk,
+                BCRYPT_USE_SYSTEM_PREFERRED_RNG,
+            )
+        };
+        if status != 0 {
+            return false;
+        }
+        off += chunk as usize;
+    }
+    return true;
+}
+
+#[cfg(not(any(unix, windows)))]
+fn fill_os_entropy(_buf: &mut [u8]) -> bool {
+    return false;
 }
 
 /// put_u64be writes a big-endian u64 to eight bytes.

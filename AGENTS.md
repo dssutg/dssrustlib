@@ -20,6 +20,14 @@ most crates start with
 All code in this repository, including tests, must follow
 [ORTHODOX-RUST.md](ORTHODOX-RUST.md). Read it before writing or reviewing code.
 
+Platform-dependent code must support both POSIX/Unix and Windows. Whenever a
+crate uses OS-specific APIs, filesystem/process/terminal/entropy/timezone
+behaviour, or `cfg(unix)`/`cfg(windows)` branches, provide a working
+implementation for both platforms. Other targets may keep a minimal fallback,
+but Windows must not be left as a stub under `cfg(not(unix))`. Prefer standard
+library APIs; use direct Win32 FFI (`kernel32`, `bcrypt`, …) with no external
+crates only where the standard library has no equivalent.
+
 ## Commands
 
 ```bash

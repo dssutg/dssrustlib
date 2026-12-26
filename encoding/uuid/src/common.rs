@@ -150,7 +150,49 @@ fn random_fill_impl(bytes: &mut [u8]) {
     return;
 }
 
-#[cfg(not(unix))]
+#[cfg(windows)]
+fn random_fill_impl(bytes: &mut [u8]) {
+    const BCRYPT_USE_SYSTEM_PREFERRED_RNG: u32 = 0x0000_0002;
+
+    #[link(name = "bcrypt")]
+    extern "system" {
+        fn BCryptGenRandom(
+            h_algorithm: *mut std::ffi::c_void,
+            pb_buffer: *mut u8,
+            cb_buffer: u32,
+            dw_flags: u32,
+        ) -> i32;
+    }
+
+    if bytes.is_empty() {
+        return;
+    }
+
+    let mut offset = 0usize;
+    while offset < bytes.len() {
+        let remaining = bytes.len() - offset;
+        let chunk = if remaining > u32::MAX as usize {
+            u32::MAX
+        } else {
+            remaining as u32
+        };
+        let status = unsafe {
+            BCryptGenRandom(
+                std::ptr::null_mut(),
+                bytes[offset..].as_mut_ptr(),
+                chunk,
+                BCRYPT_USE_SYSTEM_PREFERRED_RNG,
+            )
+        };
+        if status != 0 {
+            panic!("The random generator failed to fill the UUID.");
+        }
+        offset += chunk as usize;
+    }
+    return;
+}
+
+#[cfg(not(any(unix, windows)))]
 fn random_fill_impl(bytes: &mut [u8]) {
     use std::collections::hash_map::RandomState;
     use std::hash::BuildHasher;

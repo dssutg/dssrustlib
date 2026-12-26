@@ -58,7 +58,7 @@ fn derive_struct_with_rename_all_and_rename() {
     assert_eq!(from_value_result.port, 443);
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Default, Serialize, Deserialize)]
 #[json(crate = "tinyjson", default)]
 struct DefaultsConfig {
     name: String,
@@ -69,6 +69,56 @@ struct DefaultsConfig {
 
 fn default_items() -> Vec<String> {
     vec!["a".to_string(), "b".to_string()]
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[json(crate = "tinyjson", default)]
+struct CustomDefaults {
+    enabled: bool,
+    count: u32,
+    label: String,
+    optional: Option<String>,
+    #[json(default = "custom_field_default")]
+    override_count: u32,
+}
+
+fn custom_field_default() -> u32 {
+    return 99;
+}
+
+impl Default for CustomDefaults {
+    fn default() -> Self {
+        return Self {
+            enabled: true,
+            count: 7,
+            label: "struct-default".to_string(),
+            optional: Some("present".to_string()),
+            override_count: 11,
+        };
+    }
+}
+
+#[test]
+fn derive_struct_level_default_uses_struct_default() {
+    let parsed: CustomDefaults = from_str("{}").unwrap();
+    assert!(parsed.enabled);
+    assert_eq!(parsed.count, 7);
+    assert_eq!(parsed.label, "struct-default");
+    assert_eq!(parsed.optional.as_deref(), Some("present"));
+    assert_eq!(parsed.override_count, 99);
+    let partial: CustomDefaults = from_str("{\"count\":3}").unwrap();
+    assert!(partial.enabled);
+    assert_eq!(partial.count, 3);
+    assert_eq!(partial.label, "struct-default");
+    assert_eq!(partial.optional.as_deref(), Some("present"));
+    assert_eq!(partial.override_count, 99);
+
+    let seq: CustomDefaults = from_str("[true, 4]").unwrap();
+    assert!(seq.enabled);
+    assert_eq!(seq.count, 4);
+    assert_eq!(seq.label, "struct-default");
+    assert_eq!(seq.optional.as_deref(), Some("present"));
+    assert_eq!(seq.override_count, 99);
 }
 
 #[test]

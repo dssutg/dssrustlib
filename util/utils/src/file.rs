@@ -51,6 +51,10 @@ pub fn write_json_file(
         use std::os::unix::fs::OpenOptionsExt;
         flags.mode(perm);
     }
+    #[cfg(not(unix))]
+    {
+        let _ = perm;
+    }
     // Open the file with the given options and permissions, propagating errors.
     let mut f = flags.open(path).map_err(Json_Write_File_Error::os_Error)?;
     // (the file is closed by the File's Drop) Marshal the value directly to the open file writer.
@@ -68,11 +72,11 @@ pub fn remove_filename_extension(filename: &str) -> &str {
     }
 }
 
-// File-path extension: the suffix beginning at the final dot in the final slash-separated element of the path.
+// File-path extension: the suffix beginning at the final dot in the final path element, for both POSIX and Windows separators.
 fn filepath_ext(path: &str) -> &str {
     let bytes = path.as_bytes();
     let mut i = bytes.len() as i64 - 1;
-    while i >= 0 && bytes[i as usize] != b'/' {
+    while i >= 0 && bytes[i as usize] != b'/' && bytes[i as usize] != b'\\' {
         if bytes[i as usize] == b'.' {
             return &path[i as usize..];
         }

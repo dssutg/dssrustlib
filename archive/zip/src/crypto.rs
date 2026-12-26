@@ -234,42 +234,92 @@ impl Aes_Ctr {
 /// The fixed WinZip AES IV (bytes `[1, 0, ..., 0]`).
 pub const AES_CTR_IV: [u8; 16] = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 
-/// Fills `data` with random bytes from `/dev/urandom`, falling back to a simple time-based generator if the device is unavailable.
+/// Fills `data` with random bytes from the operating system CSPRNG (`/dev/urandom` on Unix, `BCryptGenRandom` on Windows), falling back to a simple time-based generator on other targets or if the source fails.
 pub fn rand_bytes(data: &mut [u8]) {
-    use std::io::Read;
-    let mut ok = false;
-    match std::fs::File::open("/dev/urandom") {
-        Ok(mut f) => {
-            let mut done: usize = 0;
-            while done < data.len() {
-                match f.read(&mut data[done..]) {
-                    Ok(0) => break,
-                    Ok(n) => {
-                        done += n;
+    if data.is_empty() {
+        return;
+    }
+    #[cfg(unix)]
+    {
+        use std::io::Read;
+        let mut ok = false;
+        match std::fs::File::open("/dev/urandom") {
+            Ok(mut f) => {
+                let mut done: usize = 0;
+                while done < data.len() {
+                    match f.read(&mut data[done..]) {
+                        Ok(0) => break,
+                        Ok(n) => {
+                            done += n;
+                        }
+                        Err(_) => break,
                     }
-                    Err(_) => break,
+                }
+                if done == data.len() {
+                    ok = true;
                 }
             }
-            if done == data.len() {
-                ok = true;
-            }
+            Err(_) => {}
         }
-        Err(_) => {}
+        if ok {
+            return;
+        }
     }
-    if !ok {
-        let mut state: u64 =
-            match std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) {
-                Ok(d) => d.as_nanos() as u64,
-                Err(_) => 0x9E37_79B9_7F4A_7C15,
-            };
-        let mut i: usize = 0;
-        while i < data.len() {
-            state = state
-                .wrapping_mul(6364136223846793005)
-                .wrapping_add(1442695040888963407);
-            data[i] = (state >> 33) as u8;
-            i += 1;
+    #[cfg(windows)]
+    {
+        if win_fill_random(data) {
+            return;
         }
+    }
+    let mut state: u64 = match std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) {
+        Ok(d) => d.as_nanos() as u64,
+        Err(_) => 0x9E37_79B9_7F4A_7C15,
+    };
+    let mut i: usize = 0;
+    while i < data.len() {
+        state = state
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
+        data[i] = (state >> 33) as u8;
+        i += 1;
     }
     return;
+}
+
+#[cfg(windows)]
+fn win_fill_random(data: &mut [u8]) -> bool {
+    const BCRYPT_USE_SYSTEM_PREFERRED_RNG: u32 = 0x0000_0002;
+
+    #[link(name = "bcrypt")]
+    extern "system" {
+        fn BCryptGenRandom(
+            h_algorithm: *mut std::ffi::c_void,
+            pb_buffer: *mut u8,
+            cb_buffer: u32,
+            dw_flags: u32,
+        ) -> i32;
+    }
+
+    let mut offset = 0usize;
+    while offset < data.len() {
+        let remaining = data.len() - offset;
+        let chunk = if remaining > u32::MAX as usize {
+            u32::MAX
+        } else {
+            remaining as u32
+        };
+        let status = unsafe {
+            BCryptGenRandom(
+                std::ptr::null_mut(),
+                data[offset..].as_mut_ptr(),
+                chunk,
+                BCRYPT_USE_SYSTEM_PREFERRED_RNG,
+            )
+        };
+        if status != 0 {
+            return false;
+        }
+        offset += chunk as usize;
+    }
+    return true;
 }

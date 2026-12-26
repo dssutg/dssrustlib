@@ -1,6 +1,6 @@
 //! Interaction with the command-line interface (`CLI`) of the system.
 //! It reports terminal attachment, window size, environment-derived color capability, and installs an optional Ctrl+C-style termination handler.
-//! Rust has no package init hook, so the same state is initialized lazily on first use and exposed through the accessor functions [`is_dumb`], [`color_enabled`], and [`color_depth`]. Non-Unix targets return `(0, 0, false)`.
+//! Rust has no package init hook, so the same state is initialized lazily on first use and exposed through the accessor functions [`is_dumb`], [`color_enabled`], and [`color_depth`]. POSIX and Windows are both supported; other targets return `(0, 0, false)`.
 #![allow(non_camel_case_types, non_upper_case_globals)]
 #![allow(
     clippy::needless_return,
@@ -66,10 +66,81 @@ pub fn get_terminal_size() -> (i64, i64, bool) {
         }
         return (0, 0, false);
     }
-    #[cfg(not(unix))]
+    #[cfg(windows)]
+    {
+        return windows_terminal_size();
+    }
+    #[cfg(not(any(unix, windows)))]
     {
         return (0, 0, false);
     }
+}
+
+#[cfg(windows)]
+#[repr(C)]
+struct Win_Coord {
+    x: i16,
+    y: i16,
+}
+
+#[cfg(windows)]
+#[repr(C)]
+struct Win_Small_Rect {
+    left: i16,
+    top: i16,
+    right: i16,
+    bottom: i16,
+}
+
+#[cfg(windows)]
+#[repr(C)]
+struct Win_Console_Screen_Buffer_Info {
+    size: Win_Coord,
+    cursor_position: Win_Coord,
+    attributes: u16,
+    window: Win_Small_Rect,
+    maximum_window_size: Win_Coord,
+}
+
+#[cfg(windows)]
+fn windows_terminal_size() -> (i64, i64, bool) {
+    use std::ffi::c_void;
+
+    const STD_OUTPUT_HANDLE: u32 = 0xFFFF_FFF5;
+
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetStdHandle(n_std_handle: u32) -> *mut c_void;
+        fn GetConsoleScreenBufferInfo(
+            h_console_output: *mut c_void,
+            lp_console_screen_buffer_info: *mut Win_Console_Screen_Buffer_Info,
+        ) -> i32;
+    }
+
+    let handle = unsafe { GetStdHandle(STD_OUTPUT_HANDLE) };
+    if handle.is_null() || handle == (-1isize as *mut c_void) {
+        return (0, 0, false);
+    }
+    let mut info = Win_Console_Screen_Buffer_Info {
+        size: Win_Coord { x: 0, y: 0 },
+        cursor_position: Win_Coord { x: 0, y: 0 },
+        attributes: 0,
+        window: Win_Small_Rect {
+            left: 0,
+            top: 0,
+            right: 0,
+            bottom: 0,
+        },
+        maximum_window_size: Win_Coord { x: 0, y: 0 },
+    };
+    let result = unsafe { GetConsoleScreenBufferInfo(handle, &mut info) };
+    if result == 0 {
+        return (0, 0, false);
+    }
+    let width = (info.window.right - info.window.left + 1) as i64;
+    let height = (info.window.bottom - info.window.top + 1) as i64;
+    let ok = width > 0 && height > 0;
+    return (width, height, ok);
 }
 
 /// Returns true if the terminal is dumb, i.e. cannot process ANSI control sequences.
@@ -103,7 +174,11 @@ pub fn set_termination_handler(handler: Option<Termination_Handler>, user_data: 
     {
         return set_posix_termination_handler(handler, user_data);
     }
-    #[cfg(not(unix))]
+    #[cfg(windows)]
+    {
+        return windows_termination_handler(handler, user_data);
+    }
+    #[cfg(not(any(unix, windows)))]
     {
         let _ = handler;
         let _ = user_data;
@@ -381,6 +456,86 @@ mod posix_termination {
 #[cfg(unix)]
 fn set_posix_termination_handler(handler: Option<Termination_Handler>, user_data: usize) -> bool {
     return posix_termination::set_termination_handler(handler, user_data);
+}
+
+#[cfg(windows)]
+mod windows_termination {
+    use crate::Termination_Handler;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Mutex;
+
+    static REGISTRATION: Mutex<bool> = Mutex::new(false);
+    static HANDLER: AtomicUsize = AtomicUsize::new(0);
+    static USER_DATA: AtomicUsize = AtomicUsize::new(0);
+    static IN_FLIGHT: AtomicUsize = AtomicUsize::new(0);
+
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn SetConsoleCtrlHandler(
+            handler: Option<unsafe extern "system" fn(u32) -> i32>,
+            add: i32,
+        ) -> i32;
+    }
+
+    unsafe extern "system" fn console_handler(event: u32) -> i32 {
+        let _ = event;
+        IN_FLIGHT.fetch_add(1, Ordering::SeqCst);
+        let address = HANDLER.load(Ordering::SeqCst);
+        let mut handled = false;
+        if address != 0 {
+            let handler: Termination_Handler = unsafe { std::mem::transmute(address) };
+            let data = USER_DATA.load(Ordering::Relaxed);
+            handled = handler(data);
+        }
+        IN_FLIGHT.fetch_sub(1, Ordering::Release);
+        if handled {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn set_termination_handler(handler: Option<Termination_Handler>, user_data: usize) -> bool {
+        let mut active = match REGISTRATION.lock() {
+            Ok(value) => value,
+            Err(poisoned) => poisoned.into_inner(),
+        };
+        match handler {
+            None => {
+                if !*active {
+                    return true;
+                }
+                let ok = unsafe { SetConsoleCtrlHandler(Some(console_handler), 0) };
+                if ok == 0 {
+                    return false;
+                }
+                while IN_FLIGHT.load(Ordering::SeqCst) > 0 {
+                    std::hint::spin_loop();
+                }
+                HANDLER.store(0, Ordering::SeqCst);
+                *active = false;
+                return true;
+            }
+            Some(callback) => {
+                if *active {
+                    return false;
+                }
+                USER_DATA.store(user_data, Ordering::Relaxed);
+                HANDLER.store(callback as usize, Ordering::SeqCst);
+                let ok = unsafe { SetConsoleCtrlHandler(Some(console_handler), 1) };
+                if ok == 0 {
+                    HANDLER.store(0, Ordering::SeqCst);
+                    return false;
+                }
+                *active = true;
+                return true;
+            }
+        }
+    }
+}
+
+#[cfg(windows)]
+fn windows_termination_handler(handler: Option<Termination_Handler>, user_data: usize) -> bool {
+    return windows_termination::set_termination_handler(handler, user_data);
 }
 
 #[cfg(test)]

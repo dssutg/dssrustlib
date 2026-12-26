@@ -925,6 +925,7 @@ pub fn region_load_from_buffer(buffer: &[u8], reg: &str) -> (Option<datetime::TZ
     return parse_tzif(buffer, reg);
 }
 
+#[cfg(not(windows))]
 fn local_tz_from_localtime() -> (String, bool) {
     let orig_localtime_path = "/etc/localtime";
     let path_result = fs::canonicalize(orig_localtime_path);
@@ -973,6 +974,7 @@ fn local_tz_from_localtime() -> (String, bool) {
     }
 }
 
+#[cfg(not(windows))]
 fn local_tz_name() -> (String, bool) {
     match std::env::var("TZ") {
         Ok(local_string) => {
@@ -1000,7 +1002,7 @@ fn load_from_tzdir(reg_string: &str) -> (Option<datetime::TZ_Region>, bool) {
 }
 
 /// Load a timezone region by name from the system zoneinfo database.
-/// The special name `"UTC"` returns `(None, true)`. The special name `"local"` consults `TZ` and `/etc/localtime`. `TZDIR` is checked before the standard zoneinfo directories.
+/// The special name `"UTC"` returns `(None, true)`. The special name `"local"` consults `TZ` and `/etc/localtime` on Unix, and the Windows local timezone API on Windows. `TZDIR` is checked before the standard zoneinfo directories.
 pub fn region_load(reg: &str) -> (Option<datetime::TZ_Region>, bool) {
     if reg == "UTC" {
         return (None, true);
@@ -1008,19 +1010,42 @@ pub fn region_load(reg: &str) -> (Option<datetime::TZ_Region>, bool) {
 
     let mut reg_string = reg.to_string();
     if reg == "local" {
-        let local_res = local_tz_name();
-        if !local_res.1 {
-            return (None, false);
+        #[cfg(windows)]
+        {
+            match std::env::var("TZ") {
+                Ok(local_string) => {
+                    if local_string.is_empty() || local_string == "UTC" {
+                        return (None, true);
+                    }
+                    reg_string = local_string;
+                }
+                Err(_) => return windows_local_region(),
+            }
         }
-        if local_res.0 == "UTC" {
-            return (None, true);
+        #[cfg(not(windows))]
+        {
+            let local_res = local_tz_name();
+            if !local_res.1 {
+                return (None, false);
+            }
+            if local_res.0 == "UTC" {
+                return (None, true);
+            }
+            reg_string = local_res.0;
         }
-        reg_string = local_res.0;
     }
 
     let tzdir_loaded = load_from_tzdir(&reg_string);
     if tzdir_loaded.1 {
         return tzdir_loaded;
+    }
+
+    #[cfg(windows)]
+    {
+        let win_loaded = load_from_windows_zoneinfo(&reg_string);
+        if win_loaded.1 {
+            return win_loaded;
+        }
     }
 
     let db_paths = ["/usr/share/zoneinfo", "/share/zoneinfo", "/etc/zoneinfo"];
@@ -1039,6 +1064,153 @@ pub fn region_load(reg: &str) -> (Option<datetime::TZ_Region>, bool) {
     }
 
     return (None, false);
+}
+
+#[cfg(windows)]
+fn load_from_windows_zoneinfo(reg_string: &str) -> (Option<datetime::TZ_Region>, bool) {
+    let root = match std::env::var("SystemRoot") {
+        Ok(value) => value,
+        Err(_) => "C:\\Windows".to_string(),
+    };
+    let dirs = [
+        "System32\\zoneinfo",
+        "System32\\tzdata\\zoneinfo",
+        "System32\\drivers\\etc\\zoneinfo",
+    ];
+    let mut i: usize = 0;
+    while i < dirs.len() {
+        let path = Path::new(&root).join(dirs[i]).join(reg_string);
+        let file_path = match path.to_str() {
+            Some(value) => value,
+            None => return (None, false),
+        };
+        let loaded = load_tzif_file_internal(file_path, reg_string);
+        if loaded.1 {
+            return loaded;
+        }
+        i += 1;
+    }
+    return (None, false);
+}
+
+#[cfg(windows)]
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+struct Win_System_Time {
+    year: u16,
+    month: u16,
+    day_of_week: u16,
+    day: u16,
+    hour: u16,
+    minute: u16,
+    second: u16,
+    milliseconds: u16,
+}
+
+#[cfg(windows)]
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct Win_Time_Zone_Information {
+    bias: i32,
+    standard_name: [u16; 32],
+    standard_date: Win_System_Time,
+    standard_bias: i32,
+    daylight_name: [u16; 32],
+    daylight_date: Win_System_Time,
+    daylight_bias: i32,
+}
+
+#[cfg(windows)]
+impl Default for Win_Time_Zone_Information {
+    fn default() -> Win_Time_Zone_Information {
+        return Win_Time_Zone_Information {
+            bias: 0,
+            standard_name: [0u16; 32],
+            standard_date: Win_System_Time::default(),
+            standard_bias: 0,
+            daylight_name: [0u16; 32],
+            daylight_date: Win_System_Time::default(),
+            daylight_bias: 0,
+        };
+    }
+}
+
+#[cfg(windows)]
+fn windows_wide_to_string(units: &[u16; 32]) -> String {
+    let mut len = 0usize;
+    while len < units.len() && units[len] != 0 {
+        len += 1;
+    }
+    return String::from_utf16_lossy(&units[..len]);
+}
+
+#[cfg(windows)]
+fn windows_transition(date: &Win_System_Time) -> datetime::TZ_Transition_Date {
+    let mut out = datetime::TZ_Transition_Date::default();
+    out.r#type = datetime::TZ_Date_Kind::Month_Week_Day;
+    out.month = date.month as u8;
+    let week = if date.day == 0 {
+        1
+    } else if date.day > 5 {
+        5
+    } else {
+        date.day as u8
+    };
+    out.week = week;
+    out.day = date.day_of_week;
+    out.time = date.hour as i64 * 3600 + date.minute as i64 * 60 + date.second as i64;
+    return out;
+}
+
+#[cfg(windows)]
+fn windows_local_region() -> (Option<datetime::TZ_Region>, bool) {
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetTimeZoneInformation(lp_time_zone_information: *mut Win_Time_Zone_Information) -> u32;
+    }
+
+    let mut info = Win_Time_Zone_Information::default();
+    let tz_id = unsafe { GetTimeZoneInformation(&mut info) };
+    if tz_id == 0xFFFF_FFFF {
+        return (None, true);
+    }
+    let std_name = windows_wide_to_string(&info.standard_name);
+    let dst_name = windows_wide_to_string(&info.daylight_name);
+    let has_dst = (tz_id == 1 || tz_id == 2)
+        && info.standard_date.month != 0
+        && info.daylight_date.month != 0;
+    let std_offset = -((info.bias as i64 + info.standard_bias as i64) * 60);
+    let dst_offset = -((info.bias as i64 + info.daylight_bias as i64) * 60);
+    let std_rrule_name = if std_name.is_empty() {
+        "STD".to_string()
+    } else {
+        std_name.clone()
+    };
+    let dst_rrule_name = if dst_name.is_empty() {
+        "DST".to_string()
+    } else {
+        dst_name.clone()
+    };
+    let mut region = datetime::TZ_Region::default();
+    region.name = if std_name.is_empty() {
+        "local".to_string()
+    } else {
+        std_name.clone()
+    };
+    region.shortnames.push(std_rrule_name.clone());
+    if has_dst {
+        region.shortnames.push(dst_rrule_name.clone());
+    }
+    region.rrule = datetime::TZ_RRule {
+        has_dst,
+        std_name: std_rrule_name,
+        std_offset,
+        std_date: windows_transition(&info.standard_date),
+        dst_name: dst_rrule_name,
+        dst_offset,
+        dst_date: windows_transition(&info.daylight_date),
+    };
+    return (Some(region), true);
 }
 
 fn region_get_nearest(region: &datetime::TZ_Region, tm: time::Time) -> (datetime::TZ_Record, bool) {

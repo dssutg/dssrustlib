@@ -1,8 +1,10 @@
+#[cfg(unix)]
 use std::fs::File;
+#[cfg(unix)]
 use std::io::Read;
 
 // HAS_RAND_BYTES is true when the runtime provides a cryptographic entropy source.
-pub(crate) const HAS_RAND_BYTES: bool = cfg!(unix);
+pub(crate) const HAS_RAND_BYTES: bool = cfg!(any(unix, windows));
 
 // zero_explicit_bytes overwrites every byte of buf with zero.
 pub(crate) fn zero_explicit_bytes(buf: &mut [u8]) {
@@ -32,7 +34,12 @@ pub(crate) fn rand_bytes(dst: &mut [u8]) {
         panic!("crypto: entropy source unavailable");
     }
     zero_explicit_bytes(dst);
+    fill_os_entropy(dst);
+    return;
+}
 
+#[cfg(unix)]
+fn fill_os_entropy(dst: &mut [u8]) {
     let mut file = match File::open("/dev/urandom") {
         Ok(f) => f,
         Err(_) => panic!("crypto: unable to open entropy source"),
@@ -54,6 +61,49 @@ pub(crate) fn rand_bytes(dst: &mut [u8]) {
         }
     }
     return;
+}
+
+#[cfg(windows)]
+fn fill_os_entropy(dst: &mut [u8]) {
+    const BCRYPT_USE_SYSTEM_PREFERRED_RNG: u32 = 0x0000_0002;
+
+    #[link(name = "bcrypt")]
+    extern "system" {
+        fn BCryptGenRandom(
+            h_algorithm: *mut std::ffi::c_void,
+            pb_buffer: *mut u8,
+            cb_buffer: u32,
+            dw_flags: u32,
+        ) -> i32;
+    }
+
+    let mut off = 0usize;
+    while off < dst.len() {
+        let remaining = dst.len() - off;
+        let chunk = if remaining > u32::MAX as usize {
+            u32::MAX
+        } else {
+            remaining as u32
+        };
+        let status = unsafe {
+            BCryptGenRandom(
+                std::ptr::null_mut(),
+                dst[off..].as_mut_ptr(),
+                chunk,
+                BCRYPT_USE_SYSTEM_PREFERRED_RNG,
+            )
+        };
+        if status != 0 {
+            panic!("crypto: entropy source read failed");
+        }
+        off += chunk as usize;
+    }
+    return;
+}
+
+#[cfg(not(any(unix, windows)))]
+fn fill_os_entropy(_dst: &mut [u8]) {
+    panic!("crypto: entropy source unavailable");
 }
 
 // compare_constant_time returns true if and only if a and b are equal, in constant time for equal-length inputs.

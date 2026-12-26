@@ -295,13 +295,57 @@ pub fn disk_publish(sw: &mut Writer) -> Result<(), Error> {
     if !disk.no_sync {
         let _ = disk.temp.as_mut().unwrap().flush();
     }
-    match fs::rename(&disk.temp_path, &disk.path) {
+    match replace_file(&disk.temp_path, &disk.path) {
         Ok(()) => {
             disk.temp = None;
             return Ok(());
         }
         Err(err) => return Err(map_os_error(err)),
     }
+}
+
+#[cfg(not(windows))]
+fn replace_file(temp: &str, target: &str) -> std::io::Result<()> {
+    return fs::rename(temp, target);
+}
+
+#[cfg(windows)]
+fn replace_file(temp: &str, target: &str) -> std::io::Result<()> {
+    use std::os::windows::ffi::OsStrExt;
+
+    const MOVEFILE_REPLACE_EXISTING: u32 = 0x0000_0001;
+    const MOVEFILE_WRITE_THROUGH: u32 = 0x0000_0008;
+
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn MoveFileExW(
+            lp_existing_file_name: *const u16,
+            lp_new_file_name: *const u16,
+            dw_flags: u32,
+        ) -> i32;
+    }
+
+    let mut from_wide: Vec<u16> = Vec::with_capacity(temp.len() + 1);
+    for unit in std::ffi::OsStr::new(temp).encode_wide() {
+        from_wide.push(unit);
+    }
+    from_wide.push(0);
+    let mut to_wide: Vec<u16> = Vec::with_capacity(target.len() + 1);
+    for unit in std::ffi::OsStr::new(target).encode_wide() {
+        to_wide.push(unit);
+    }
+    to_wide.push(0);
+    let ok = unsafe {
+        MoveFileExW(
+            from_wide.as_ptr(),
+            to_wide.as_ptr(),
+            MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH,
+        )
+    };
+    if ok == 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    return Ok(());
 }
 
 /// Closes path state, removing an unpublished temp file.

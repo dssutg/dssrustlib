@@ -4,7 +4,9 @@
 //! The compact Weierstrass scalar-multiplication path is used instead of precomputed tables.
 #![allow(non_camel_case_types, non_upper_case_globals)]
 
+#[cfg(unix)]
 use std::fs::File;
+#[cfg(unix)]
 use std::io::Read;
 use std::sync::atomic::compiler_fence;
 use std::sync::atomic::Ordering;
@@ -47,7 +49,7 @@ pub const PUBLIC_KEY_SIZES: [usize; 5] = [0, 65, 97, 32, 56];
 /// `Curve` to shared secret size in bytes, indexed by `curve as usize`.
 pub const SHARED_SECRET_SIZES: [usize; 5] = [0, 32, 48, 32, 56];
 
-const HAS_RAND_BYTES: bool = true;
+const HAS_RAND_BYTES: bool = cfg!(any(unix, windows));
 
 #[derive(Clone, Copy, Default)]
 enum Priv_Impl {
@@ -87,6 +89,7 @@ pub struct Public_Key {
 }
 
 /// Fill `dst` with bytes from the system entropy source.
+#[cfg(unix)]
 pub(crate) fn rand_bytes(dst: &mut [u8]) -> bool {
     let mut i: usize = 0;
     while i < dst.len() {
@@ -101,6 +104,56 @@ pub(crate) fn rand_bytes(dst: &mut [u8]) -> bool {
         Ok(()) => return true,
         Err(_) => return false,
     }
+}
+
+/// Fill `dst` with bytes from the system entropy source.
+#[cfg(windows)]
+pub(crate) fn rand_bytes(dst: &mut [u8]) -> bool {
+    const BCRYPT_USE_SYSTEM_PREFERRED_RNG: u32 = 0x0000_0002;
+
+    #[link(name = "bcrypt")]
+    extern "system" {
+        fn BCryptGenRandom(
+            h_algorithm: *mut std::ffi::c_void,
+            pb_buffer: *mut u8,
+            cb_buffer: u32,
+            dw_flags: u32,
+        ) -> i32;
+    }
+
+    let mut i: usize = 0;
+    while i < dst.len() {
+        dst[i] = 0;
+        i += 1;
+    }
+    let mut offset = 0usize;
+    while offset < dst.len() {
+        let remaining = dst.len() - offset;
+        let chunk = if remaining > u32::MAX as usize {
+            u32::MAX
+        } else {
+            remaining as u32
+        };
+        let status = unsafe {
+            BCryptGenRandom(
+                std::ptr::null_mut(),
+                dst[offset..].as_mut_ptr(),
+                chunk,
+                BCRYPT_USE_SYSTEM_PREFERRED_RNG,
+            )
+        };
+        if status != 0 {
+            return false;
+        }
+        offset += chunk as usize;
+    }
+    return true;
+}
+
+/// Fill `dst` with bytes from the system entropy source.
+#[cfg(not(any(unix, windows)))]
+pub(crate) fn rand_bytes(_dst: &mut [u8]) -> bool {
+    return false;
 }
 
 fn compare_constant_time(a: &[u8], b: &[u8]) -> i32 {

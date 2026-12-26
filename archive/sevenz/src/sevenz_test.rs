@@ -2985,8 +2985,15 @@ fn test_write_path_and_directory() {
     assert!(std::fs::write(format!("{}/c.bin", deeper), &random).is_ok());
     assert!(std::fs::write(format!("{}/d.c", deeper), &text[..100]).is_ok());
     assert!(std::fs::write(format!("{}/zero.txt", root), b"").is_ok());
+    let mut has_link = false;
     #[cfg(unix)]
-    let _ = std::os::unix::fs::symlink("z.txt", format!("{}/link", root));
+    {
+        has_link = std::os::unix::fs::symlink("z.txt", format!("{}/link", root)).is_ok();
+    }
+    #[cfg(windows)]
+    {
+        has_link = std::os::windows::fs::symlink_file("z.txt", format!("{}/link", root)).is_ok();
+    }
 
     let cases_opts = [
         Writer_Options {
@@ -3052,20 +3059,21 @@ fn test_write_path_and_directory() {
             }
             iterator_destroy(&mut it);
             close_reader(&mut r2);
-            let expected_order = [
-                "pre",
-                "pre/emptydir",
-                "pre/sub",
-                "pre/sub/deeper",
-                "pre/zero.txt",
-                "pre/link",
-                "pre/sub/b.txt",
-                "pre/sub/deeper/c.bin",
-                "pre/sub/deeper/d.c",
-                "pre/z.txt",
-                "pre/sub/tone.wav",
-                "pre/a.exe",
-            ];
+            let mut expected_order: Vec<&str> = Vec::with_capacity(12);
+            expected_order.push("pre");
+            expected_order.push("pre/emptydir");
+            expected_order.push("pre/sub");
+            expected_order.push("pre/sub/deeper");
+            expected_order.push("pre/zero.txt");
+            if has_link {
+                expected_order.push("pre/link");
+            }
+            expected_order.push("pre/sub/b.txt");
+            expected_order.push("pre/sub/deeper/c.bin");
+            expected_order.push("pre/sub/deeper/d.c");
+            expected_order.push("pre/z.txt");
+            expected_order.push("pre/sub/tone.wav");
+            expected_order.push("pre/a.exe");
             assert_eq!(names.len(), expected_order.len(), "dir names {:?}", names);
             let mut ni: usize = 0;
             while ni < names.len() {

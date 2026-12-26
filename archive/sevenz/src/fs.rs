@@ -86,7 +86,21 @@ fn unix_mode_of(meta: &fs::Metadata) -> u32 {
     return (meta.mode() & 0o7777) as u32;
 }
 
-#[cfg(not(unix))]
+#[cfg(windows)]
+fn unix_mode_of(meta: &fs::Metadata) -> u32 {
+    if meta.is_dir() {
+        if meta.permissions().readonly() {
+            return 0o555;
+        }
+        return 0o755;
+    }
+    if meta.permissions().readonly() {
+        return 0o444;
+    }
+    return 0o644;
+}
+
+#[cfg(not(any(unix, windows)))]
 fn unix_mode_of(_meta: &fs::Metadata) -> u32 {
     return 0;
 }

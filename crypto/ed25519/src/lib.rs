@@ -1,10 +1,12 @@
 //! `Ed25519` EdDSA signature algorithm.
 //! Its field backend is derived from the fiat-crypto project (BSD 1-Clause), and its SHA-2 implementation is copyright 2021 zhibog and contributors.
 //! Compact scalar-multiplication tables are used instead of the OPT-enabled precomputed basepoint tables; the SHA-512 implementation is the portable software path.
-//! Explicit memory zeroing is best-effort in safe Rust using assignment plus a compiler fence. System entropy is read from `/dev/urandom`.
+//! Explicit memory zeroing is best-effort in safe Rust using assignment plus a compiler fence. System entropy comes from the operating system CSPRNG (`/dev/urandom` on Unix, `BCryptGenRandom` on Windows).
 #![allow(non_camel_case_types, non_upper_case_globals)]
 
+#[cfg(unix)]
 use std::fs::File;
+#[cfg(unix)]
 use std::io::Read;
 use std::sync::atomic::compiler_fence;
 use std::sync::atomic::Ordering;
@@ -27,7 +29,7 @@ pub const SIGNATURE_SIZE: usize = 64;
 const HDIGEST2_SIZE: usize = 32;
 
 /// Whether the runtime provides a cryptographic entropy source.
-const HAS_RAND_BYTES: bool = true;
+const HAS_RAND_BYTES: bool = cfg!(any(unix, windows));
 
 /// A best-effort constant-time byte comparison (1 equal, 0 not equal).
 fn compare_constant_time(a: &[u8], b: &[u8]) -> i32 {
@@ -46,6 +48,7 @@ fn compare_constant_time(a: &[u8], b: &[u8]) -> i32 {
 }
 
 /// Fill `dst` with bytes from the system entropy source.
+#[cfg(unix)]
 fn rand_bytes(dst: &mut [u8]) -> bool {
     let mut i: usize = 0;
     while i < dst.len() {
@@ -60,6 +63,56 @@ fn rand_bytes(dst: &mut [u8]) -> bool {
         Ok(()) => return true,
         Err(_) => return false,
     }
+}
+
+/// Fill `dst` with bytes from the system entropy source.
+#[cfg(windows)]
+fn rand_bytes(dst: &mut [u8]) -> bool {
+    const BCRYPT_USE_SYSTEM_PREFERRED_RNG: u32 = 0x0000_0002;
+
+    #[link(name = "bcrypt")]
+    extern "system" {
+        fn BCryptGenRandom(
+            h_algorithm: *mut std::ffi::c_void,
+            pb_buffer: *mut u8,
+            cb_buffer: u32,
+            dw_flags: u32,
+        ) -> i32;
+    }
+
+    let mut i: usize = 0;
+    while i < dst.len() {
+        dst[i] = 0;
+        i += 1;
+    }
+    let mut offset = 0usize;
+    while offset < dst.len() {
+        let remaining = dst.len() - offset;
+        let chunk = if remaining > u32::MAX as usize {
+            u32::MAX
+        } else {
+            remaining as u32
+        };
+        let status = unsafe {
+            BCryptGenRandom(
+                std::ptr::null_mut(),
+                dst[offset..].as_mut_ptr(),
+                chunk,
+                BCRYPT_USE_SYSTEM_PREFERRED_RNG,
+            )
+        };
+        if status != 0 {
+            return false;
+        }
+        offset += chunk as usize;
+    }
+    return true;
+}
+
+/// Fill `dst` with bytes from the system entropy source.
+#[cfg(not(any(unix, windows)))]
+fn rand_bytes(_dst: &mut [u8]) -> bool {
+    return false;
 }
 
 /// Best-effort explicit clearing of a byte buffer.

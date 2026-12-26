@@ -54,6 +54,8 @@ mod array_math_test;
 #[cfg(test)]
 mod bcd_test;
 #[cfg(test)]
+mod file_test;
+#[cfg(test)]
 mod fuzzy_test;
 #[cfg(test)]
 mod math_test;

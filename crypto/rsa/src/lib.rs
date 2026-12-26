@@ -1,7 +1,7 @@
 //! RSA (Rivest–Shamir–Adleman) cryptosystem.
 //! The private `core:crypto/_bigint` constant-time big-integer implementation and the `core:crypto/hash` implementations are inlined as private modules so this crate has no dependencies, including no dependency on sibling workspace crates.
 //! See: - <https://www.rfc-editor.org/info/rfc8017/>
-//! - The system entropy source is read from `/dev/urandom` on Unix; `HAS_RAND_BYTES` is conservatively false on other targets. - `hash.Algorithm` becomes this crate's [`Algorithm`] enum, and the partial `PKCS1_HASH_OIDS` map is exposed as [`pkcs1_hash_oid`].
+//! - The system entropy source is read from `/dev/urandom` on Unix and `BCryptGenRandom` on Windows; `HAS_RAND_BYTES` is false on other targets. - `hash.Algorithm` becomes this crate's [`Algorithm`] enum, and the partial `PKCS1_HASH_OIDS` map is exposed as [`pkcs1_hash_oid`].
 #![allow(non_camel_case_types, non_upper_case_globals, clippy::needless_return)]
 
 #[allow(dead_code)]

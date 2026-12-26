@@ -1,7 +1,7 @@
 //! An implementation of the Noise Protocol Framework (Revision 34).
 //! Because workspace crates are independent, all cryptographic primitives Noise needs are inlined as private modules in this crate: AES-GCM (portable bitsliced AES), ChaCha20-Poly1305, SHA-256/SHA-512, BLAKE2s/b, HMAC/HKDF, X25519 and X448. The public `ecdh`, `aead` and `hash` modules expose only the selector enums and key API needed by the Noise surface; no sibling crate is referenced.
 //! See: - <https://noiseprotocol.org/>
-//! Allocator failure statuses are retained for API parity. - The system entropy source reads `/dev/urandom` with `std::fs`. - Hardware-accelerated AES/SIMD paths are omitted; the portable backends are always selected. - `ecdh.curve` and key-size helpers are split into explicit private/public functions because Rust has no overloading.
+//! Allocator failure statuses are retained for API parity. - The system entropy source reads `/dev/urandom` on Unix and `BCryptGenRandom` on Windows. - Hardware-accelerated AES/SIMD paths are omitted; the portable backends are always selected. - `ecdh.curve` and key-size helpers are split into explicit private/public functions because Rust has no overloading.
 #![allow(non_camel_case_types, non_upper_case_globals)]
 #![allow(clippy::needless_return)]
 

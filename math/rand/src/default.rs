@@ -1,6 +1,7 @@
 //!
 
 use crate::rand::{Generator, Generator_Query_Info, Random_Generator};
+#[cfg(unix)]
 use std::io::Read;
 
 const RNG_SEED_SIZE: usize = 32;
@@ -31,23 +32,73 @@ impl Default for Default_Random_State {
 }
 
 /// Fills `buf` with entropy without requiring a generator state.
-/// Reads from `/dev/urandom` when available and falls back to a clock-seeded splitmix64 stream otherwise. Returns `true` when the buffer was filled, including when the fallback was used; an empty buffer is trivially filled. Returns `false` only if the buffer could not be completely filled.
+/// Reads from the operating system CSPRNG: `/dev/urandom` on Unix and `BCryptGenRandom` on Windows. On other targets it falls back to a clock-seeded splitmix64 stream. Returns `true` when the buffer was filled; on Unix and Windows it returns `false` if the operating system entropy source cannot be read. An empty buffer is trivially filled.
 pub fn fill_entropy(buf: &mut [u8]) -> bool {
     if buf.is_empty() {
         return true;
     }
-    // std has no OS RNG API, so /dev/urandom is used when available and a clock-seeded splitmix64 stream is the fallback.
+    #[cfg(any(unix, windows))]
+    {
+        return fill_os_entropy(buf);
+    }
+    #[cfg(not(any(unix, windows)))]
+    {
+        return fill_fallback_entropy(buf);
+    }
+}
+
+#[cfg(unix)]
+fn fill_os_entropy(buf: &mut [u8]) -> bool {
     let file = std::fs::File::open("/dev/urandom");
     match file {
-        Ok(mut f) => {
-            let res = f.read_exact(buf);
-            match res {
-                Ok(_) => return true,
-                Err(_) => {}
-            }
-        }
-        Err(_) => {}
+        Ok(mut f) => match f.read_exact(buf) {
+            Ok(_) => return true,
+            Err(_) => return false,
+        },
+        Err(_) => return false,
     }
+}
+
+#[cfg(windows)]
+fn fill_os_entropy(buf: &mut [u8]) -> bool {
+    const BCRYPT_USE_SYSTEM_PREFERRED_RNG: u32 = 0x0000_0002;
+
+    #[link(name = "bcrypt")]
+    extern "system" {
+        fn BCryptGenRandom(
+            h_algorithm: *mut std::ffi::c_void,
+            pb_buffer: *mut u8,
+            cb_buffer: u32,
+            dw_flags: u32,
+        ) -> i32;
+    }
+
+    let mut offset = 0usize;
+    while offset < buf.len() {
+        let remaining = buf.len() - offset;
+        let chunk = if remaining > u32::MAX as usize {
+            u32::MAX
+        } else {
+            remaining as u32
+        };
+        let status = unsafe {
+            BCryptGenRandom(
+                std::ptr::null_mut(),
+                buf[offset..].as_mut_ptr(),
+                chunk,
+                BCRYPT_USE_SYSTEM_PREFERRED_RNG,
+            )
+        };
+        if status != 0 {
+            return false;
+        }
+        offset += chunk as usize;
+    }
+    return true;
+}
+
+#[cfg(not(any(unix, windows)))]
+fn fill_fallback_entropy(buf: &mut [u8]) -> bool {
     let mut seed = match std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) {
         Ok(d) => d.as_nanos() as u64,
         Err(_) => 0,

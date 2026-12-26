@@ -1,7 +1,7 @@
 //! Elliptic Curve Digital Signature Algorithm per SEC 2.0 section 4.1.
 //! The private `core:crypto/_weierstrass`, `core:crypto/_fiat` field backends (secp256r1/secp384r1 base field and scalar field), `core:crypto/hash`, `core:crypto/hmac` and the minimal DER ASN.1 signature codec are inlined as private modules so this crate has no external or sibling-crate dependency.
 //! See: - <https://secg.org/sec1-v2.pdf>
-//! - The system entropy source is read from `/dev/urandom` on Unix; `HAS_RAND_BYTES` is false on other targets.
+//! - The system entropy source is read from `/dev/urandom` on Unix and `BCryptGenRandom` on Windows; `HAS_RAND_BYTES` is false on other targets.
 #![allow(non_camel_case_types, non_upper_case_globals, clippy::needless_return)]
 
 #[allow(dead_code)]

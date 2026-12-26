@@ -113,12 +113,56 @@ fn os_fs_size(os: &mut OS_FS, h: Handle) -> (i64, FS_Error) {
     }
 }
 
-// os_fs_rename moves `from` to `to` (POSIX rename semantics; overwrites an existing destination).
+// os_fs_rename moves `from` to `to`, replacing an existing destination on both Unix and Windows.
 fn os_fs_rename(_os: &mut OS_FS, from: &str, to: &str) -> FS_Error {
-    match std::fs::rename(from, to) {
+    match replace_file(from, to) {
         Ok(()) => FS_Error::None,
         Err(err) => map_os_error(err),
     }
+}
+
+#[cfg(not(windows))]
+fn replace_file(from: &str, to: &str) -> std::io::Result<()> {
+    return std::fs::rename(from, to);
+}
+
+#[cfg(windows)]
+fn replace_file(from: &str, to: &str) -> std::io::Result<()> {
+    use std::os::windows::ffi::OsStrExt;
+
+    const MOVEFILE_REPLACE_EXISTING: u32 = 0x0000_0001;
+    const MOVEFILE_WRITE_THROUGH: u32 = 0x0000_0008;
+
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn MoveFileExW(
+            lp_existing_file_name: *const u16,
+            lp_new_file_name: *const u16,
+            dw_flags: u32,
+        ) -> i32;
+    }
+
+    let mut from_wide: Vec<u16> = Vec::with_capacity(from.len() + 1);
+    for unit in std::ffi::OsStr::new(from).encode_wide() {
+        from_wide.push(unit);
+    }
+    from_wide.push(0);
+    let mut to_wide: Vec<u16> = Vec::with_capacity(to.len() + 1);
+    for unit in std::ffi::OsStr::new(to).encode_wide() {
+        to_wide.push(unit);
+    }
+    to_wide.push(0);
+    let ok = unsafe {
+        MoveFileExW(
+            from_wide.as_ptr(),
+            to_wide.as_ptr(),
+            MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH,
+        )
+    };
+    if ok == 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    return Ok(());
 }
 
 // os_fs_remove deletes `path`, mapping a missing file to `.Not_Found`.

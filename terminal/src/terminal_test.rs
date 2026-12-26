@@ -58,6 +58,17 @@ fn test_is_terminal_on_regular_file() {
             "a regular file should not be reported as a terminal"
         );
     }
+    #[cfg(windows)]
+    {
+        let file = match std::fs::File::open("NUL") {
+            Ok(value) => value,
+            Err(_) => panic!("failed to open NUL"),
+        };
+        assert!(
+            !is_terminal(&file),
+            "a regular file should not be reported as a terminal"
+        );
+    }
     return;
 }
 
