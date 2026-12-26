@@ -3435,10 +3435,7 @@ fn jpeg_file_api_and_save_inputs() {
     };
     assert!(from_loader.pixels == from_file.pixels, "load File pixels");
 
-    let path2 = format!(
-        "/tmp/opencode/jpeg_file_api_save_{}.jpg",
-        std::process::id()
-    );
+    let path2 = format!("{}/jpeg_file_api_save_{}.jpg", temp_dir, std::process::id());
     match save(
         Save_Input::File(&path2),
         Some(&src),

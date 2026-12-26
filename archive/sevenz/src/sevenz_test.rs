@@ -2284,10 +2284,12 @@ fn check_path_entries(path: &str, expected: &[Expect_Entry], password: &str) {
 }
 
 fn update_temp_dir(tag: &str) -> String {
-    let mut path = String::from("/tmp/opencode/sevenz_test_");
-    path.push_str(tag);
-    path.push('_');
-    path.push_str(&std::process::id().to_string());
+    let mut path = std::env::temp_dir().join("sevenz_test_");
+    path.push(format!("{}_{}", tag, std::process::id()));
+    let path = match path.to_str() {
+        Some(value) => value.to_string(),
+        None => panic!("invalid sevenz temp path"),
+    };
     let _ = std::fs::remove_dir_all(&path);
     assert!(std::fs::create_dir_all(&path).is_ok());
     return path;

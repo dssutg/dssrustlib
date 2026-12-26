@@ -81,11 +81,15 @@ fn gzip_load_from_context_and_file() {
     assert!(result3.is_ok(), "{:?}", result3);
     assert_eq!(out, b"payload");
     let mut missing = Vec::new();
-    let result4 = load_from_file(
-        "/tmp/opencode/definitely-missing-gzip-file.gz",
-        &mut missing,
-        -1,
-    );
+    let missing_path = std::env::temp_dir().join(format!(
+        "dssrustlib-definitely-missing-gzip-{}.gz",
+        std::process::id()
+    ));
+    let missing_path = match missing_path.to_str() {
+        Some(s) => s,
+        None => panic!("invalid missing temp path"),
+    };
+    let result4 = load_from_file(missing_path, &mut missing, -1);
     assert_eq!(result4, Err(Error::General(E_General::File_Not_Found)));
     return;
 }
