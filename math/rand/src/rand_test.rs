@@ -2714,3 +2714,45 @@ fn test_chacha8rand_bytes() {
     }
     return;
 }
+
+#[test]
+fn test_fill_entropy() {
+    let sizes: [usize; 13] = [0, 1, 2, 7, 8, 9, 15, 16, 31, 32, 33, 64, 257];
+    let mut si = 0usize;
+    while si < sizes.len() {
+        let len = sizes[si];
+        let mut buf: Vec<u8> = Vec::with_capacity(len);
+        let mut i = 0usize;
+        while i < len {
+            buf.push(0u8);
+            i += 1;
+        }
+        let ok = fill_entropy(&mut buf);
+        assert!(ok, "fill_entropy({}) returned false", len);
+        assert_eq!(buf.len(), len, "fill_entropy({}) changed length", len);
+        si += 1;
+    }
+
+    let mut empty: [u8; 0] = [];
+    assert!(
+        fill_entropy(&mut empty),
+        "fill_entropy on empty buffer returned false"
+    );
+
+    let mut one = [0u8; 1];
+    assert!(fill_random(&mut one), "fill_random(1) returned false");
+    let mut seven = [0u8; 7];
+    assert!(read_entropy(&mut seven), "read_entropy(7) returned false");
+    let mut nine = [0u8; 9];
+    assert!(fill_entropy(&mut nine), "fill_entropy(9) returned false");
+    let mut large = [0u8; 4096];
+    assert!(
+        fill_entropy(&mut large),
+        "fill_entropy(4096) returned false"
+    );
+    assert!(
+        fill_entropy(&mut large),
+        "repeated fill_entropy returned false"
+    );
+    return;
+}

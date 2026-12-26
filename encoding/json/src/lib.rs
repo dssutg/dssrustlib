@@ -25,6 +25,8 @@ mod lexer;
 pub mod parser;
 pub mod printer;
 pub mod selector;
+pub mod serialization;
+pub mod json;
 pub mod stream;
 pub mod utf8;
 pub mod value;
@@ -35,6 +37,14 @@ pub use parser::Parser;
 pub use printer::{print_str, print_strliteral, print_value, print_value_to_string};
 pub use selector::pathval;
 pub use value::{Object, Pair, SharedStr, Value};
+pub use serialization::{de, ser, Deserialize, DeserializeOwned, Serialize};
+pub use json::{from_slice, from_str, from_value, to_string, to_value, to_vec, to_vec_pretty};
+
+/// Implementation details used by the derive macros.
+#[doc(hidden)]
+pub mod __private {
+    pub use crate::serialization::*;
+}
 
 use std::io::Read;
 

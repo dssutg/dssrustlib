@@ -295,6 +295,17 @@ name = "png"
 version = "0.1.0"
 
 [[package]]
+name = "podbytes"
+version = "0.1.0"
+dependencies = [
+ "podbytes_derive",
+]
+
+[[package]]
+name = "podbytes_derive"
+version = "0.1.0"
+
+[[package]]
 name = "poly1305"
 version = "0.1.0"
 

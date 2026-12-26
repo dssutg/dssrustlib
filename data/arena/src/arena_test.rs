@@ -630,4 +630,255 @@ fn test_alloc_layout_roundtrip() {
         vals.add(2).write(30);
         assert_eq!(ptr::read(vals.add(2)), 30);
     }
+    return;
+}
+
+#[test]
+fn test_reset_reuse_and_release_split() {
+    let page = page_size();
+    let mut arena = Arena::with_reserve(page * 4);
+    let first = arena.alloc_slice_fill_copy(page, 7u8);
+    let addr = first.as_ptr() as usize;
+    let committed = arena.committed_bytes();
+    assert_eq!(committed, page, "first page committed");
+
+    arena.reset_reuse();
+    assert!(arena.is_empty(), "reset_reuse clears bump pointer");
+    assert_eq!(
+        arena.allocated_bytes(),
+        0,
+        "reset_reuse clears current bytes"
+    );
+    assert_eq!(
+        arena.committed_bytes(),
+        committed,
+        "reset_reuse keeps committed pages"
+    );
+    assert_eq!(arena.capacity(), page * 4, "reservation kept");
+
+    let second = arena.alloc_slice_fill_copy(16, 9u8);
+    assert_eq!(second.as_ptr() as usize, addr, "reset_reuse reuses address");
+    assert_eq!(
+        arena.committed_bytes(),
+        committed,
+        "reset_reuse needs no recommit"
+    );
+
+    let big = arena.alloc_slice_fill_copy(page * 2, 5u8);
+    assert_eq!(big[0], 5);
+    assert!(arena.committed_bytes() >= page * 2);
+
+    arena.reset_release();
+    assert!(arena.is_empty(), "reset_release clears bump pointer");
+    assert_eq!(
+        arena.allocated_bytes(),
+        0,
+        "reset_release clears current bytes"
+    );
+    assert_eq!(arena.committed_bytes(), 0, "reset_release decommits pages");
+    assert_eq!(
+        arena.capacity(),
+        page * 4,
+        "reservation kept across release"
+    );
+
+    let third = arena.alloc_slice_fill_copy(8, 3u8);
+    assert_eq!(
+        third.as_ptr() as usize,
+        addr,
+        "reset_release reuses address"
+    );
+    assert_eq!(arena.committed_bytes(), page, "pages recommitted on demand");
+
+    arena.rewind();
+    assert!(arena.is_empty(), "rewind still clears bump pointer");
+    assert_eq!(
+        arena.committed_bytes(),
+        page,
+        "rewind still keeps committed pages"
+    );
+
+    arena.reset();
+    assert!(arena.is_empty(), "reset still clears bump pointer");
+    assert_eq!(arena.committed_bytes(), 0, "reset still decommits pages");
+    return;
+}
+
+#[test]
+fn test_peak_stats_persist_across_resets() {
+    let page = page_size();
+    let arena = Arena::with_reserve(page * 8);
+    let initial = arena.stats();
+    assert_eq!(initial.allocated_bytes, 0, "fresh allocated field");
+    assert_eq!(initial.current_allocated, 0, "fresh current field");
+    assert_eq!(initial.peak_allocated_bytes, 0, "fresh peak field");
+    assert_eq!(initial.high_water, 0, "fresh high water field");
+    assert_eq!(initial.committed_bytes, 0, "fresh committed field");
+    assert_eq!(initial.capacity, page * 8, "fresh capacity field");
+    assert_eq!(initial.reserved_capacity, page * 8, "fresh reserved field");
+    assert_eq!(initial.remaining_bytes, page * 8, "fresh remaining field");
+    assert_eq!(arena.peak_allocated_bytes(), 0, "fresh peak accessor");
+    assert_eq!(arena.high_water_bytes(), 0, "fresh high water accessor");
+
+    let a = arena.alloc_slice_fill_copy(100, 1u8);
+    assert_eq!(a.len(), 100);
+    assert_eq!(arena.allocated_bytes(), 100);
+    assert_eq!(arena.peak_allocated_bytes(), 100);
+    assert_eq!(arena.high_water_bytes(), 100);
+
+    let b = arena.alloc_slice_fill_copy(200, 2u8);
+    assert_eq!(b.len(), 200);
+    assert_eq!(arena.allocated_bytes(), 300);
+    assert_eq!(arena.peak_allocated_bytes(), 300);
+    assert_eq!(arena.high_water_bytes(), 300);
+    assert_eq!(arena.total_allocated_bytes(), 300);
+    assert_eq!(arena.grows(), 300);
+
+    let mut arena = arena;
+    arena.reset_reuse();
+    assert_eq!(arena.allocated_bytes(), 0, "reuse resets current bytes");
+    assert_eq!(
+        arena.peak_allocated_bytes(),
+        300,
+        "reuse must not clear peak"
+    );
+    assert_eq!(arena.high_water_bytes(), 300, "high water persists");
+    assert_eq!(arena.total_allocated_bytes(), 300, "total alias persists");
+    assert!(arena.committed_bytes() >= page);
+
+    let c = arena.alloc_slice_fill_copy(50, 3u8);
+    assert_eq!(c.len(), 50);
+    assert_eq!(arena.allocated_bytes(), 50);
+    assert_eq!(arena.peak_allocated_bytes(), 300, "smaller bump keeps peak");
+
+    arena.reset_release();
+    assert_eq!(arena.allocated_bytes(), 0, "release resets current bytes");
+    assert_eq!(
+        arena.peak_allocated_bytes(),
+        300,
+        "release must not clear peak"
+    );
+    assert_eq!(arena.committed_bytes(), 0, "release decommits");
+
+    let d = arena.alloc_slice_fill_copy(400, 4u8);
+    assert_eq!(d.len(), 400);
+    assert_eq!(arena.allocated_bytes(), 400);
+    assert_eq!(arena.peak_allocated_bytes(), 400, "peak grows to new high");
+
+    let stats = arena.stats();
+    assert_eq!(stats.allocated_bytes(), 400);
+    assert_eq!(stats.current_allocated(), 400);
+    assert_eq!(stats.peak_allocated_bytes(), 400);
+    assert_eq!(stats.peak_allocated(), 400);
+    assert_eq!(stats.high_water_bytes(), 400);
+    assert_eq!(stats.total_allocated_bytes(), 400);
+    assert_eq!(stats.committed_bytes(), page);
+    assert_eq!(stats.committed(), page);
+    assert_eq!(stats.capacity(), page * 8);
+    assert_eq!(stats.reserved_capacity(), page * 8);
+    assert_eq!(stats.remaining_bytes(), page * 8 - 400);
+    assert_eq!(stats.remaining(), page * 8 - 400);
+    return;
+}
+
+#[test]
+fn test_with_capacity_stats_do_not_precommit() {
+    let page = page_size();
+    let requested = page + 1;
+    let arena = Arena::with_capacity(requested);
+    let stats = arena.stats();
+    assert_eq!(arena.capacity(), page * 2, "capacity rounded up to page");
+    assert_eq!(stats.capacity, page * 2, "stats capacity matches");
+    assert_eq!(
+        stats.reserved_capacity,
+        page * 2,
+        "stats reserved capacity matches"
+    );
+    assert_eq!(arena.committed_bytes(), 0, "reservation starts uncommitted");
+    assert_eq!(stats.committed_bytes, 0, "stats starts uncommitted");
+    assert_eq!(arena.allocated_bytes(), 0, "no allocation yet");
+    assert_eq!(stats.allocated_bytes, 0, "stats reports no allocation yet");
+    assert_eq!(
+        arena.peak_allocated_bytes(),
+        0,
+        "reservation alone is not an allocation"
+    );
+    assert_eq!(stats.remaining_bytes, page * 2, "all capacity remaining");
+    return;
+}
+
+#[test]
+fn test_small_arena_constructors_and_budget() {
+    let page = page_size();
+    assert_eq!(SMALL_RESERVE_SIZE, Arena::SMALL_RESERVE_SIZE);
+    assert!(SMALL_RESERVE_SIZE > 0, "small reserve size positive");
+    assert!(
+        SMALL_RESERVE_SIZE < DEFAULT_RESERVE_SIZE,
+        "small reserve size smaller than default"
+    );
+
+    let arena = Arena::small();
+    assert!(
+        arena.capacity() >= SMALL_RESERVE_SIZE,
+        "small capacity at least small size"
+    );
+    assert_eq!(arena.capacity() % page, 0, "small capacity is page aligned");
+    assert!(
+        arena.capacity() < DEFAULT_RESERVE_SIZE,
+        "small capacity is smaller than default"
+    );
+    assert_eq!(arena.committed_bytes(), 0, "small arena starts uncommitted");
+    assert_eq!(arena.allocated_bytes(), 0, "small arena starts empty");
+    assert_eq!(
+        arena.peak_allocated_bytes(),
+        0,
+        "small arena peak starts zero"
+    );
+    let value = arena.alloc(123u32);
+    assert_eq!(*value, 123);
+    assert_eq!(arena.peak_allocated_bytes(), 4, "small arena tracks peak");
+
+    let fallible = Arena::try_small();
+    match fallible {
+        Ok(fallback_arena) => {
+            assert_eq!(fallback_arena.capacity() % page, 0);
+            assert!(fallback_arena.capacity() >= SMALL_RESERVE_SIZE);
+        }
+        Err(err) => {
+            panic!("Arena::try_small failed unexpectedly: {err}");
+        }
+    }
+
+    let cfg = ArenaConfig::small();
+    assert_eq!(cfg.reserve_size, SMALL_RESERVE_SIZE);
+    let built = cfg.build();
+    match built {
+        Ok(built_arena) => {
+            assert!(built_arena.capacity() >= SMALL_RESERVE_SIZE);
+            assert_eq!(built_arena.capacity() % page, 0);
+        }
+        Err(err) => {
+            panic!("ArenaConfig::small build failed unexpectedly: {err}");
+        }
+    }
+
+    let default_cfg = ArenaConfig::with_default_size();
+    assert_eq!(default_cfg.reserve_size, DEFAULT_RESERVE_SIZE);
+    let budget_cfg = ArenaConfig::with_budget(page * 3);
+    assert_eq!(budget_cfg.reserve_size, page * 3);
+
+    let budget = Arena::with_budget(page * 3);
+    assert_eq!(budget.capacity(), page * 3, "budget sets reservation");
+    assert_eq!(budget.committed_bytes(), 0, "budget does not precommit");
+
+    let fallible_budget = Arena::try_with_budget(page * 5);
+    match fallible_budget {
+        Ok(ok_budget) => {
+            assert_eq!(ok_budget.capacity(), page * 5);
+        }
+        Err(err) => {
+            panic!("Arena::try_with_budget failed unexpectedly: {err}");
+        }
+    }
+    return;
 }

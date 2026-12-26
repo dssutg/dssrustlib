@@ -1,0 +1,9 @@
+[package]
+name = "podbytes_derive"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Unlicense"
+
+[lib]
+proc-macro = true
+

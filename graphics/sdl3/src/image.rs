@@ -1,4 +1,10 @@
 use crate::*;
+use std::ffi::CString;
+use std::path::Path;
+
+use crate::iostream::IOStream;
+use crate::surface::Surface;
+use crate::{get_error, Error};
 
 /// SDL constant `MAJOR_VERSION`.
 pub const MAJOR_VERSION: i32 = 3;
@@ -603,4 +609,489 @@ unsafe extern "C" {
         closeio: bool,
         quality: c_int,
     ) -> bool;
+}
+
+/// Raw SDL_image bindings re-exported for callers that need the C surface.
+pub mod sys {
+    pub use super::*;
+}
+
+fn path_to_cstring(path: &Path) -> Result<CString, Error> {
+    let text = match path.to_str() {
+        Some(value) => value,
+        None => return Err(Error(String::from("path contains invalid UTF-8"))),
+    };
+    let c_text = match CString::new(text) {
+        Ok(value) => value,
+        Err(error) => return Err(Error(error.to_string())),
+    };
+    return Ok(c_text);
+}
+
+fn surface_from_raw<'a>(raw: *mut crate::sdl3_surface::Surface) -> Result<Surface<'a>, Error> {
+    if raw.is_null() {
+        return Err(get_error());
+    }
+    return Ok(unsafe { Surface::from_ll(raw) });
+}
+
+/// Get the version of the dynamically linked SDL_image library.
+#[doc(alias = "IMG_Version")]
+pub fn get_linked_version() -> i32 {
+    return unsafe { Version() };
+}
+
+/// Load a PNG image from an SDL IOStream.
+#[doc(alias = "IMG_LoadPNG_IO")]
+pub fn load_png_io(src: &IOStream<'_>) -> Result<Surface<'static>, Error> {
+    let raw = unsafe { LoadPNG_IO(src.raw()) };
+    return surface_from_raw::<'static>(raw);
+}
+
+/// Load a PNG image from a byte slice.
+#[doc(alias = "IMG_LoadPNG_IO")]
+pub fn load_png_from_bytes(bytes: &[u8]) -> Result<Surface<'static>, Error> {
+    let stream = match IOStream::from_bytes(bytes) {
+        Ok(value) => value,
+        Err(error) => return Err(error),
+    };
+    return load_png_io(&stream);
+}
+
+/// Load a PNG image from a file path.
+#[doc(alias = "IMG_LoadPNG_IO")]
+pub fn load_png<P: AsRef<Path>>(path: P) -> Result<Surface<'static>, Error> {
+    let stream = match IOStream::from_file(path, "rb") {
+        Ok(value) => value,
+        Err(error) => return Err(error),
+    };
+    return load_png_io(&stream);
+}
+
+/// Save a surface as a PNG file.
+#[doc(alias = "IMG_SavePNG")]
+pub fn save_png<P: AsRef<Path>>(surface: &Surface<'_>, path: P) -> Result<(), Error> {
+    let c_path = match path_to_cstring(path.as_ref()) {
+        Ok(value) => value,
+        Err(error) => return Err(error),
+    };
+    let ok = unsafe { SavePNG(surface.raw(), c_path.as_ptr()) };
+    if !ok {
+        return Err(get_error());
+    }
+    return Ok(());
+}
+
+/// Save a surface as PNG data into an SDL IOStream.
+#[doc(alias = "IMG_SavePNG_IO")]
+pub fn save_png_io(surface: &Surface<'_>, dst: &mut IOStream<'_>) -> Result<(), Error> {
+    let ok = unsafe { SavePNG_IO(surface.raw(), dst.raw(), false) };
+    if !ok {
+        return Err(get_error());
+    }
+    return Ok(());
+}
+
+/// Decode PNG bytes into tightly packed RGBA32 pixels.
+///
+/// Returns `(width, height, pixels)` where each pixel is four bytes in
+/// red, green, blue, alpha order.
+#[doc(alias = "IMG_LoadPNG_IO")]
+pub fn decode_png(bytes: &[u8]) -> Result<(u32, u32, Vec<u8>), Error> {
+    let surface = match load_png_from_bytes(bytes) {
+        Ok(value) => value,
+        Err(error) => return Err(error),
+    };
+    let raw_surface = surface.raw();
+    if raw_surface.is_null() {
+        return Err(get_error());
+    }
+    let width = unsafe { (*raw_surface).w };
+    let height = unsafe { (*raw_surface).h };
+    if width <= 0 || height <= 0 {
+        return Err(Error(String::from("PNG has invalid dimensions")));
+    }
+    let width_usize = width as usize;
+    let height_usize = height as usize;
+    let pixel_count = match width_usize.checked_mul(height_usize) {
+        Some(value) => value,
+        None => return Err(Error(String::from("PNG dimensions overflow"))),
+    };
+    let byte_len = match pixel_count.checked_mul(4) {
+        Some(value) => value,
+        None => return Err(Error(String::from("PNG dimensions overflow"))),
+    };
+    let dst_pitch = match width.checked_mul(4) {
+        Some(value) => value,
+        None => return Err(Error(String::from("PNG width overflow"))),
+    };
+    let needs_lock = unsafe { crate::sdl3_surface::MUSTLOCK(raw_surface) };
+    if needs_lock {
+        let locked = unsafe { crate::sdl3_surface::LockSurface(raw_surface) };
+        if !locked {
+            return Err(get_error());
+        }
+    }
+    let src_pixels = unsafe { (*raw_surface).pixels };
+    let src_pitch = unsafe { (*raw_surface).pitch };
+    let src_format = unsafe { (*raw_surface).format };
+    let mut pixels: Vec<u8> = vec![0u8; byte_len];
+    let ok = unsafe {
+        crate::sdl3_surface::ConvertPixels(
+            width,
+            height,
+            src_format,
+            src_pixels,
+            src_pitch,
+            crate::sdl3_pixels::PixelFormat::RGBA32,
+            pixels.as_mut_ptr() as *mut crate::c_void,
+            dst_pitch,
+        )
+    };
+    if needs_lock {
+        unsafe {
+            crate::sdl3_surface::UnlockSurface(raw_surface);
+        }
+    }
+    if !ok {
+        return Err(get_error());
+    }
+    return Ok((width as u32, height as u32, pixels));
+}
+
+/// Encode tightly packed RGBA32 pixels and save them as a PNG file.
+#[doc(alias = "IMG_SavePNG")]
+pub fn save_rgba_png<P: AsRef<Path>>(
+    path: P,
+    pixels: &[u8],
+    width: u32,
+    height: u32,
+) -> Result<(), Error> {
+    let width_i32 = match i32::try_from(width) {
+        Ok(value) => value,
+        Err(_) => return Err(Error(String::from("width is too large"))),
+    };
+    let height_i32 = match i32::try_from(height) {
+        Ok(value) => value,
+        Err(_) => return Err(Error(String::from("height is too large"))),
+    };
+    if width_i32 <= 0 || height_i32 <= 0 {
+        return Err(Error(String::from("invalid image dimensions")));
+    }
+    let pixel_count = match (width as usize).checked_mul(height as usize) {
+        Some(value) => value,
+        None => return Err(Error(String::from("image dimensions overflow"))),
+    };
+    let expected_len = match pixel_count.checked_mul(4) {
+        Some(value) => value,
+        None => return Err(Error(String::from("image dimensions overflow"))),
+    };
+    if pixels.len() < expected_len {
+        return Err(Error(String::from("pixel buffer is too small")));
+    }
+    let pitch = match width_i32.checked_mul(4) {
+        Some(value) => value,
+        None => return Err(Error(String::from("image width overflow"))),
+    };
+    let raw = unsafe {
+        crate::sdl3_surface::CreateSurfaceFrom(
+            width_i32,
+            height_i32,
+            crate::sdl3_pixels::PixelFormat::RGBA32,
+            pixels.as_ptr() as *mut crate::c_void,
+            pitch,
+        )
+    };
+    if raw.is_null() {
+        return Err(get_error());
+    }
+    let surface = match surface_from_raw::<'static>(raw) {
+        Ok(value) => value,
+        Err(error) => return Err(error),
+    };
+    return save_png(&surface, path);
+}
+
+/// Surface constructors that load image data.
+pub trait LoadSurface: Sized {
+    /// Load a surface from an image file.
+    fn from_file<P: AsRef<Path>>(filename: P) -> Result<Self, Error>;
+    /// Load a surface from an XPM string array.
+    fn from_xpm_array(xpm: *const *const crate::c_char) -> Result<Self, Error>;
+}
+
+impl<'a> LoadSurface for Surface<'a> {
+    fn from_file<P: AsRef<Path>>(filename: P) -> Result<Surface<'a>, Error> {
+        let c_filename = match path_to_cstring(filename.as_ref()) {
+            Ok(value) => value,
+            Err(error) => return Err(error),
+        };
+        let raw = unsafe { Load(c_filename.as_ptr()) };
+        return surface_from_raw::<'a>(raw);
+    }
+
+    fn from_xpm_array(xpm: *const *const crate::c_char) -> Result<Surface<'a>, Error> {
+        let raw = unsafe { ReadXPMFromArray(xpm as *mut *const crate::c_char) };
+        return surface_from_raw::<'a>(raw);
+    }
+}
+
+/// Surface methods that save image data.
+pub trait SaveSurface {
+    /// Save the surface as a PNG file.
+    fn save<P: AsRef<Path>>(&self, filename: P) -> Result<(), Error>;
+    /// Save the surface as PNG data into an SDL IOStream.
+    fn save_io(&self, dst: &mut IOStream<'_>) -> Result<(), Error>;
+}
+
+impl SaveSurface for Surface<'_> {
+    fn save<P: AsRef<Path>>(&self, filename: P) -> Result<(), Error> {
+        return save_png(self, filename);
+    }
+
+    fn save_io(&self, dst: &mut IOStream<'_>) -> Result<(), Error> {
+        return save_png_io(self, dst);
+    }
+}
+
+/// Image loading and format detection methods for `IOStream`.
+pub trait ImageIOStream {
+    /// Load an image surface in any supported format.
+    fn load(&self) -> Result<Surface<'static>, Error>;
+    /// Load an image surface with an explicit format name.
+    fn load_typed(&self, image_type: &str) -> Result<Surface<'static>, Error>;
+    /// Load a CUR image.
+    fn load_cur(&self) -> Result<Surface<'static>, Error>;
+    /// Load an ICO image.
+    fn load_ico(&self) -> Result<Surface<'static>, Error>;
+    /// Load a BMP image.
+    fn load_bmp(&self) -> Result<Surface<'static>, Error>;
+    /// Load a PNM image.
+    fn load_pnm(&self) -> Result<Surface<'static>, Error>;
+    /// Load an XPM image.
+    fn load_xpm(&self) -> Result<Surface<'static>, Error>;
+    /// Load an XCF image.
+    fn load_xcf(&self) -> Result<Surface<'static>, Error>;
+    /// Load a PCX image.
+    fn load_pcx(&self) -> Result<Surface<'static>, Error>;
+    /// Load a GIF image.
+    fn load_gif(&self) -> Result<Surface<'static>, Error>;
+    /// Load a JPEG image.
+    fn load_jpg(&self) -> Result<Surface<'static>, Error>;
+    /// Load a TIFF image.
+    fn load_tif(&self) -> Result<Surface<'static>, Error>;
+    /// Load a PNG image.
+    fn load_png(&self) -> Result<Surface<'static>, Error>;
+    /// Load a TGA image.
+    fn load_tga(&self) -> Result<Surface<'static>, Error>;
+    /// Load an LBM image.
+    fn load_lbm(&self) -> Result<Surface<'static>, Error>;
+    /// Load an XV image.
+    fn load_xv(&self) -> Result<Surface<'static>, Error>;
+    /// Load a WebP image.
+    fn load_webp(&self) -> Result<Surface<'static>, Error>;
+    /// Return true if the stream contains a CUR image.
+    fn is_cur(&self) -> bool;
+    /// Return true if the stream contains an ICO image.
+    fn is_ico(&self) -> bool;
+    /// Return true if the stream contains a BMP image.
+    fn is_bmp(&self) -> bool;
+    /// Return true if the stream contains a PNM image.
+    fn is_pnm(&self) -> bool;
+    /// Return true if the stream contains an XPM image.
+    fn is_xpm(&self) -> bool;
+    /// Return true if the stream contains an XCF image.
+    fn is_xcf(&self) -> bool;
+    /// Return true if the stream contains a PCX image.
+    fn is_pcx(&self) -> bool;
+    /// Return true if the stream contains a GIF image.
+    fn is_gif(&self) -> bool;
+    /// Return true if the stream contains a JPEG image.
+    fn is_jpg(&self) -> bool;
+    /// Return true if the stream contains a TIFF image.
+    fn is_tif(&self) -> bool;
+    /// Return true if the stream contains a PNG image.
+    fn is_png(&self) -> bool;
+    /// Return true if the stream contains an LBM image.
+    fn is_lbm(&self) -> bool;
+    /// Return true if the stream contains an XV image.
+    fn is_xv(&self) -> bool;
+    /// Return true if the stream contains a WebP image.
+    fn is_webp(&self) -> bool;
+}
+
+impl ImageIOStream for IOStream<'_> {
+    fn load(&self) -> Result<Surface<'static>, Error> {
+        let raw = unsafe { Load_IO(self.raw(), false) };
+        return surface_from_raw::<'static>(raw);
+    }
+
+    fn load_typed(&self, image_type: &str) -> Result<Surface<'static>, Error> {
+        let c_type = match CString::new(image_type) {
+            Ok(value) => value,
+            Err(error) => return Err(Error(error.to_string())),
+        };
+        let raw = unsafe { LoadTyped_IO(self.raw(), false, c_type.as_ptr()) };
+        return surface_from_raw::<'static>(raw);
+    }
+
+    fn load_cur(&self) -> Result<Surface<'static>, Error> {
+        let raw = unsafe { LoadCUR_IO(self.raw()) };
+        return surface_from_raw::<'static>(raw);
+    }
+
+    fn load_ico(&self) -> Result<Surface<'static>, Error> {
+        let raw = unsafe { LoadICO_IO(self.raw()) };
+        return surface_from_raw::<'static>(raw);
+    }
+
+    fn load_bmp(&self) -> Result<Surface<'static>, Error> {
+        let raw = unsafe { LoadBMP_IO(self.raw()) };
+        return surface_from_raw::<'static>(raw);
+    }
+
+    fn load_pnm(&self) -> Result<Surface<'static>, Error> {
+        let raw = unsafe { LoadPNM_IO(self.raw()) };
+        return surface_from_raw::<'static>(raw);
+    }
+
+    fn load_xpm(&self) -> Result<Surface<'static>, Error> {
+        let raw = unsafe { LoadXPM_IO(self.raw()) };
+        return surface_from_raw::<'static>(raw);
+    }
+
+    fn load_xcf(&self) -> Result<Surface<'static>, Error> {
+        let raw = unsafe { LoadXCF_IO(self.raw()) };
+        return surface_from_raw::<'static>(raw);
+    }
+
+    fn load_pcx(&self) -> Result<Surface<'static>, Error> {
+        let raw = unsafe { LoadPCX_IO(self.raw()) };
+        return surface_from_raw::<'static>(raw);
+    }
+
+    fn load_gif(&self) -> Result<Surface<'static>, Error> {
+        let raw = unsafe { LoadGIF_IO(self.raw()) };
+        return surface_from_raw::<'static>(raw);
+    }
+
+    fn load_jpg(&self) -> Result<Surface<'static>, Error> {
+        let raw = unsafe { LoadJPG_IO(self.raw()) };
+        return surface_from_raw::<'static>(raw);
+    }
+
+    fn load_tif(&self) -> Result<Surface<'static>, Error> {
+        let raw = unsafe { LoadTIF_IO(self.raw()) };
+        return surface_from_raw::<'static>(raw);
+    }
+
+    fn load_png(&self) -> Result<Surface<'static>, Error> {
+        let raw = unsafe { LoadPNG_IO(self.raw()) };
+        return surface_from_raw::<'static>(raw);
+    }
+
+    fn load_tga(&self) -> Result<Surface<'static>, Error> {
+        let raw = unsafe { LoadTGA_IO(self.raw()) };
+        return surface_from_raw::<'static>(raw);
+    }
+
+    fn load_lbm(&self) -> Result<Surface<'static>, Error> {
+        let raw = unsafe { LoadLBM_IO(self.raw()) };
+        return surface_from_raw::<'static>(raw);
+    }
+
+    fn load_xv(&self) -> Result<Surface<'static>, Error> {
+        let raw = unsafe { LoadXV_IO(self.raw()) };
+        return surface_from_raw::<'static>(raw);
+    }
+
+    fn load_webp(&self) -> Result<Surface<'static>, Error> {
+        let raw = unsafe { LoadWEBP_IO(self.raw()) };
+        return surface_from_raw::<'static>(raw);
+    }
+
+    fn is_cur(&self) -> bool {
+        return unsafe { isCUR(self.raw()) };
+    }
+
+    fn is_ico(&self) -> bool {
+        return unsafe { isICO(self.raw()) };
+    }
+
+    fn is_bmp(&self) -> bool {
+        return unsafe { isBMP(self.raw()) };
+    }
+
+    fn is_pnm(&self) -> bool {
+        return unsafe { isPNM(self.raw()) };
+    }
+
+    fn is_xpm(&self) -> bool {
+        return unsafe { isXPM(self.raw()) };
+    }
+
+    fn is_xcf(&self) -> bool {
+        return unsafe { isXCF(self.raw()) };
+    }
+
+    fn is_pcx(&self) -> bool {
+        return unsafe { isPCX(self.raw()) };
+    }
+
+    fn is_gif(&self) -> bool {
+        return unsafe { isGIF(self.raw()) };
+    }
+
+    fn is_jpg(&self) -> bool {
+        return unsafe { isJPG(self.raw()) };
+    }
+
+    fn is_tif(&self) -> bool {
+        return unsafe { isTIF(self.raw()) };
+    }
+
+    fn is_png(&self) -> bool {
+        return unsafe { isPNG(self.raw()) };
+    }
+
+    fn is_lbm(&self) -> bool {
+        return unsafe { isLBM(self.raw()) };
+    }
+
+    fn is_xv(&self) -> bool {
+        return unsafe { isXV(self.raw()) };
+    }
+
+    fn is_webp(&self) -> bool {
+        return unsafe { isWEBP(self.raw()) };
+    }
+}
+
+#[cfg(test)]
+mod image_safe_test {
+    use super::*;
+
+    #[test]
+    fn test_path_conversion() {
+        let c_path = match path_to_cstring(Path::new("image.png")) {
+            Ok(value) => value,
+            Err(error) => panic!("path conversion failed: {}", error),
+        };
+        assert_eq!(c_path.as_bytes(), b"image.png", "got/want path bytes");
+        let bad = path_to_cstring(Path::new("bad\0name.png"));
+        assert!(bad.is_err(), "NUL path must fail");
+        return;
+    }
+
+    #[test]
+    fn test_safe_image_types_compile() {
+        assert!(
+            core::mem::size_of::<Surface<'static>>() > 0,
+            "surface is sized"
+        );
+        assert_eq!(MAJOR_VERSION, 3, "got/want major");
+        assert_eq!(MINOR_VERSION, 4, "got/want minor");
+        assert_eq!(PATCHLEVEL, 10, "got/want patch");
+        return;
+    }
 }

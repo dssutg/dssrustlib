@@ -9,7 +9,8 @@ mod arena;
 mod sys;
 
 pub use arena::{
-    AllocErr, AllocError, AllocOrInitError, Arena, ArenaConfig, ArenaError, DEFAULT_RESERVE_SIZE,
+    AllocErr, AllocError, AllocOrInitError, Arena, ArenaConfig, ArenaError, ArenaStats, Stats,
+    DEFAULT_RESERVE_SIZE, SMALL_RESERVE_SIZE,
 };
 
 /// Compatibility alias for [`Arena`].

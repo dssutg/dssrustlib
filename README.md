@@ -177,7 +177,7 @@ is intentionally excluded from the root workspace.
 | `ease` | Animation easing families (quadratic through bounce), closed-form inverses and a delta-time tween map. |
 | `fixed` | Fixed-point rational numbers over integer backing types with conversion to/from `f64`, wrapping/saturating arithmetic, rounding, and decimal formatting. |
 | `grid_buckets` | Generic 2D cell grid as a spatial index: handle-based objects occupy every cell of their rect, and a range query returns each one exactly once. |
-| `linalg` | Linear algebra for 2D/3D/4D transforms: generic f16/f32/f64 vectors, matrices, quaternions, inverse/spline helpers, Euler conversions, swizzles and GLSL/HLSL math namespaces. |
+| `linalg` | Field-based linear algebra for 2D/3D/4D transforms: field-based vectors, column-major matrices, quaternions, affine transforms, swizzles and a software binary16 scalar. |
 | `math_noise` | OpenSimplex2 2D/3D/4D coherent noise with lattice orientation variants and deterministic vectors. |
 | `octree` | Generic loose octree for 3D spatial partitioning: AABB/sphere/point/ray queries for culling, broad-phase, and picking. |
 | `rand` | Random number generators (ChaCha8Rand, PCG64, xoshiro256**) and distributions. |

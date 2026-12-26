@@ -17,6 +17,42 @@ pub use core::ffi::{
     c_ulong, c_ulonglong, c_ushort, c_void,
 };
 
+// Safe wrapper modules layered over the raw bindings below.
+///
+pub mod error;
+///
+pub mod sdl;
+///
+pub use sdl::*;
+///
+pub mod audio;
+///
+pub mod clipboard;
+///
+pub mod event;
+///
+pub mod gpu;
+///
+pub mod iostream;
+///
+pub mod keyboard;
+///
+pub mod loadso;
+///
+pub mod mouse;
+///
+pub mod pixels;
+///
+pub mod properties;
+///
+pub mod rect;
+///
+pub mod surface;
+///
+pub mod sys;
+///
+pub mod video;
+
 ///
 pub mod sdl3_assert;
 pub use sdl3_assert::*;

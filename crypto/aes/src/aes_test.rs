@@ -1014,3 +1014,414 @@ fn sha512_compress(state: &mut [u64; 8], block: &[u8; 128]) {
     state[7] = state[7].wrapping_add(h);
     return;
 }
+
+#[derive(Clone, Copy)]
+struct Cbc_Vector {
+    key: &'static str,
+    iv: &'static str,
+    plaintext: &'static str,
+    ciphertext: &'static str,
+}
+
+fn cbc_vectors() -> [Cbc_Vector; 3] {
+    return [
+        Cbc_Vector {
+            key: "2b7e151628aed2a6abf7158809cf4f3c",
+            iv: "000102030405060708090a0b0c0d0e0f",
+            plaintext: "6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710",
+            ciphertext: "7649abac8119b246cee98e9b12e9197d5086cb9b507219ee95db113a917678b273bed6b8e3c1743b7116e69e222295163ff1caa1681fac09120eca307586e1a7",
+        },
+        Cbc_Vector {
+            key: "8e73b0f7da0e6452c810f32b809079e562f8ead2522c6b7b",
+            iv: "000102030405060708090a0b0c0d0e0f",
+            plaintext: "6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710",
+            ciphertext: "4f021db243bc633d7178183a9fa071e8b4d9ada9ad7dedf4e5e738763f69145a571b242012fb7ae07fa9baac3df102e008b0e27988598881d920a9e64f5615cd",
+        },
+        Cbc_Vector {
+            key: "603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4",
+            iv: "000102030405060708090a0b0c0d0e0f",
+            plaintext: "6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710",
+            ciphertext: "f58c4c04d6e5f1ba779eabfb5f7bfbd69cfc4e967edb808d679f777bc6702c7d39f23369a9d9bacfa530e26304231461b2eb05e2c39be9fcda6c19078c6a9d1b",
+        },
+    ];
+}
+
+#[test]
+fn test_aes_cbc_vectors() {
+    let impls = supported_aes_impls();
+    let vectors = cbc_vectors();
+    for impl_kind in impls {
+        for v in vectors {
+            let key = decode_hex(v.key);
+            let iv = decode_hex(v.iv);
+            let plaintext = decode_hex(v.plaintext);
+            let ciphertext = decode_hex(v.ciphertext);
+
+            let mut ctx = Context_CBC::default();
+            init_cbc(&mut ctx, &key, &iv, impl_kind);
+            let mut dst = vec![0u8; plaintext.len()];
+            cbc_encrypt(&mut ctx, &mut dst, &plaintext, &iv);
+            let got = encode_hex(&dst);
+            assert!(
+                got == v.ciphertext,
+                "AES-CBC/{:?}: expected {}, got {}",
+                impl_kind,
+                v.ciphertext,
+                got
+            );
+
+            init_cbc(&mut ctx, &key, &iv, impl_kind);
+            let mut dec = vec![0u8; ciphertext.len()];
+            cbc_decrypt(&mut ctx, &mut dec, &ciphertext, &iv);
+            let got_pt = encode_hex(&dec);
+            assert!(
+                got_pt == v.plaintext,
+                "AES-CBC/{:?}: decrypt expected {}, got {}",
+                impl_kind,
+                v.plaintext,
+                got_pt
+            );
+
+            let split = 32usize;
+            let mut chunked = vec![0u8; plaintext.len()];
+            init_cbc(&mut ctx, &key, &iv, impl_kind);
+            cbc_encrypt(&mut ctx, &mut chunked[0..split], &plaintext[0..split], &iv);
+            cbc_encrypt_update(&mut ctx, &mut chunked[split..], &plaintext[split..]);
+            assert!(
+                chunked == ciphertext,
+                "AES-CBC/{:?}: chunked ciphertext mismatch",
+                impl_kind
+            );
+
+            let mut dec_chunked = vec![0u8; ciphertext.len()];
+            init_cbc(&mut ctx, &key, &iv, impl_kind);
+            cbc_decrypt(
+                &mut ctx,
+                &mut dec_chunked[0..split],
+                &ciphertext[0..split],
+                &iv,
+            );
+            cbc_decrypt_update(&mut ctx, &mut dec_chunked[split..], &ciphertext[split..]);
+            assert!(
+                dec_chunked == plaintext,
+                "AES-CBC/{:?}: chunked plaintext mismatch",
+                impl_kind
+            );
+            reset_cbc(&mut ctx);
+        }
+    }
+    return;
+}
+
+fn expect_pkcs7_unpad(data: &[u8], block_size: usize, msg: &str) -> Vec<u8> {
+    match pkcs7_unpad(data, block_size) {
+        Some(value) => return value,
+        None => panic!("{}: expected Some, got None", msg),
+    }
+}
+
+fn expect_pkcs7_reject(data: &[u8], block_size: usize, msg: &str) {
+    match pkcs7_unpad(data, block_size) {
+        Some(value) => {
+            let _ = value;
+            panic!("{}: expected None, got Some", msg);
+        }
+        None => return,
+    }
+}
+
+#[test]
+fn test_pkcs7_padding() {
+    assert!(
+        pkcs7_padding_len(b"", 16) == 16
+            && pkcs7_padding_len(b"abc", 16) == 13
+            && pkcs7_padding_len(&[0u8; 15], 16) == 1
+            && pkcs7_padding_len(&[0u8; 16], 16) == 16
+            && pkcs7_padding_len(&[0u8; 17], 16) == 15
+            && pkcs7_padding_len(&[0u8; 3], 8) == 5
+            && pkcs7_padding_len(&[0u8; 8], 8) == 8,
+        "pkcs7_padding_len returned unexpected padding counts"
+    );
+
+    let empty_padded = pkcs7_pad(b"", 16);
+    assert!(
+        empty_padded.len() == 16,
+        "empty PKCS#7 pad must produce one block, got {}",
+        empty_padded.len()
+    );
+    let mut i = 0usize;
+    while i < 16 {
+        assert!(
+            empty_padded[i] == 0x10,
+            "empty PKCS#7 pad byte {} is {:#x}, want 0x10",
+            i,
+            empty_padded[i]
+        );
+        i += 1;
+    }
+    let empty_unpadded = expect_pkcs7_unpad(&empty_padded, 16, "empty padded block");
+    assert!(
+        empty_unpadded.is_empty(),
+        "unpadded empty message must be empty"
+    );
+
+    let abc_padded = pkcs7_pad(b"abc", 16);
+    assert!(
+        abc_padded.len() == 16 && &abc_padded[0..3] == b"abc",
+        "PKCS#7 pad of abc has wrong length or prefix"
+    );
+    i = 3;
+    while i < 16 {
+        assert!(
+            abc_padded[i] == 13,
+            "PKCS#7 pad of abc has byte {} = {}, want 13",
+            i,
+            abc_padded[i]
+        );
+        i += 1;
+    }
+    let abc_unpadded = expect_pkcs7_unpad(&abc_padded, 16, "abc padded");
+    assert!(
+        abc_unpadded == b"abc",
+        "unpadded abc mismatch: {:?}",
+        abc_unpadded
+    );
+
+    let full = [0x5au8; 16];
+    let full_padded = pkcs7_pad(&full, 16);
+    assert!(
+        full_padded.len() == 32,
+        "full block must get a full padding block"
+    );
+    i = 16;
+    while i < 32 {
+        assert!(
+            full_padded[i] == 16,
+            "full-block padding byte {} is {}, want 16",
+            i,
+            full_padded[i]
+        );
+        i += 1;
+    }
+    let full_unpadded = expect_pkcs7_unpad(&full_padded, 16, "full padded block");
+    assert!(full_unpadded == full, "unpadded full block mismatch");
+
+    let odd_padded = pkcs7_pad(&[1, 2, 3, 4, 5], 8);
+    assert!(
+        odd_padded.len() == 8 && odd_padded[7] == 3,
+        "8-byte block pad"
+    );
+    let odd_unpadded = expect_pkcs7_unpad(&odd_padded, 8, "8-byte block");
+    assert!(odd_unpadded == [1, 2, 3, 4, 5], "8-byte unpadded mismatch");
+
+    let zero_pad = [0u8; 16];
+    expect_pkcs7_reject(&zero_pad, 16, "zero padding byte");
+    let mut too_much = [0u8; 16];
+    too_much[15] = 17;
+    expect_pkcs7_reject(&too_much, 16, "padding count > block size");
+    let mut inconsistent = [0u8; 16];
+    inconsistent[15] = 4;
+    inconsistent[13] = 4;
+    expect_pkcs7_reject(&inconsistent, 16, "inconsistent padding bytes");
+    expect_pkcs7_reject(b"", 16, "empty unpadded input");
+    expect_pkcs7_reject(&abc_padded[0..15], 16, "non-block-multiple input");
+    expect_pkcs7_reject(&abc_padded, 0, "zero block size");
+    expect_pkcs7_reject(&abc_padded, 256, "block size > 255");
+    expect_pkcs7_reject(&abc_padded, 15, "misaligned block size");
+    return;
+}
+
+fn check_cbc_pkcs7_known(
+    key: &[u8],
+    iv: &[u8; BLOCK_SIZE],
+    plaintext: &[u8],
+    ciphertext_hex: &str,
+    label: &str,
+) {
+    let ct = match encrypt_cbc_pkcs7(key, iv, plaintext) {
+        Ok(value) => value,
+        Err(error) => panic!("{}: encrypt failed: {:?}", label, error),
+    };
+    let got = encode_hex(&ct);
+    assert!(
+        got == ciphertext_hex,
+        "{}: encrypt expected {}, got {}",
+        label,
+        ciphertext_hex,
+        got
+    );
+    let pt = match decrypt_cbc_pkcs7(key, iv, &ct) {
+        Ok(value) => value,
+        Err(error) => panic!("{}: decrypt failed: {:?}", label, error),
+    };
+    assert!(
+        pt == plaintext,
+        "{}: decrypt expected {:?}, got {:?}",
+        label,
+        plaintext,
+        pt
+    );
+    return;
+}
+
+#[test]
+fn test_aes_cbc_pkcs7_known_vectors() {
+    let key = decode_hex("2b7e151628aed2a6abf7158809cf4f3c");
+    let iv_bytes = decode_hex("000102030405060708090a0b0c0d0e0f");
+    let mut iv = [0u8; BLOCK_SIZE];
+    iv.copy_from_slice(&iv_bytes);
+
+    check_cbc_pkcs7_known(&key, &iv, b"", "c84af0b613435d5d9182801a9bd9320b", "empty");
+    check_cbc_pkcs7_known(&key, &iv, b"abc", "f327e7290b9b923d29d949db2c9f75cc", "abc");
+    check_cbc_pkcs7_known(
+        &key,
+        &iv,
+        b"0123456789abcdef",
+        "64768548007aef9f3d258e5c34cdc21bde0a1268436e159434fc21de3696d928",
+        "one full block",
+    );
+    check_cbc_pkcs7_known(
+        &key,
+        &iv,
+        b"The quick brown fox jumps over the lazy dog",
+        "bd13204f67d8167f20211c99b0a7cc0506d5c703eafb01a7d0473b5cc999aaa24dc316ca580592ee0001df0bdbf4d33a",
+        "quick brown fox",
+    );
+    return;
+}
+
+#[test]
+fn test_aes_cbc_pkcs7_roundtrip() {
+    let key_sizes = [KEY_SIZE_128, KEY_SIZE_192, KEY_SIZE_256];
+    let lengths = [0usize, 1, 15, 16, 17, 31, 32, 33, 64, 100, 257];
+    let mut iv = [0u8; BLOCK_SIZE];
+    let mut j = 0usize;
+    while j < BLOCK_SIZE {
+        iv[j] = (j * 13 + 7) as u8;
+        j += 1;
+    }
+
+    let mut ki = 0usize;
+    while ki < key_sizes.len() {
+        let key_size = key_sizes[ki];
+        let mut key = vec![0u8; key_size];
+        let mut i = 0usize;
+        while i < key_size {
+            key[i] = (i * 37 + key_size * 11 + 1) as u8;
+            i += 1;
+        }
+
+        let mut li = 0usize;
+        while li < lengths.len() {
+            let n = lengths[li];
+            let mut plaintext = Vec::with_capacity(n);
+            i = 0;
+            while i < n {
+                plaintext.push((i * 29 + 3) as u8);
+                i += 1;
+            }
+            let ciphertext = match encrypt_cbc_pkcs7(&key, &iv, &plaintext) {
+                Ok(value) => value,
+                Err(error) => panic!(
+                    "key size {}, length {}: encrypt failed: {:?}",
+                    key_size, n, error
+                ),
+            };
+            let want_len = ((n / BLOCK_SIZE) + 1) * BLOCK_SIZE;
+            assert!(
+                ciphertext.len() == want_len,
+                "key size {}, length {}: ciphertext length {}, want {}",
+                key_size,
+                n,
+                ciphertext.len(),
+                want_len
+            );
+            let decoded = match decrypt_cbc_pkcs7(&key, &iv, &ciphertext) {
+                Ok(value) => value,
+                Err(error) => panic!(
+                    "key size {}, length {}: decrypt failed: {:?}",
+                    key_size, n, error
+                ),
+            };
+            assert!(
+                decoded == plaintext,
+                "key size {}, length {}: roundtrip mismatch",
+                key_size,
+                n
+            );
+            li += 1;
+        }
+        ki += 1;
+    }
+    return;
+}
+
+fn expect_cbc_error(result: Result<Vec<u8>, Cbc_Error>, want: Cbc_Error, msg: &str) {
+    match result {
+        Ok(value) => {
+            let _ = value;
+            panic!("{}: expected {:?}, got Ok", msg, want);
+        }
+        Err(error) => {
+            assert!(error == want, "{}: got {:?}, want {:?}", msg, error, want);
+            return;
+        }
+    }
+}
+
+#[test]
+fn test_aes_cbc_pkcs7_errors() {
+    let iv = [0u8; BLOCK_SIZE];
+    let block = [0u8; BLOCK_SIZE];
+    let bad_key_lengths = [0usize, 1, 15, 17, 23, 25, 31, 33, 64];
+    let mut i = 0usize;
+    while i < bad_key_lengths.len() {
+        let key = vec![0u8; bad_key_lengths[i]];
+        expect_cbc_error(
+            encrypt_cbc_pkcs7(&key, &iv, b"abc"),
+            Cbc_Error::InvalidKeySize,
+            "encrypt invalid key size",
+        );
+        expect_cbc_error(
+            decrypt_cbc_pkcs7(&key, &iv, &block),
+            Cbc_Error::InvalidKeySize,
+            "decrypt invalid key size",
+        );
+        i += 1;
+    }
+
+    let key = [0x11u8; KEY_SIZE_128];
+    let bad_lengths = [0usize, 1, 2, 15, 17, 31, 33, 47];
+    i = 0;
+    while i < bad_lengths.len() {
+        let ciphertext = vec![0u8; bad_lengths[i]];
+        expect_cbc_error(
+            decrypt_cbc_pkcs7(&key, &iv, &ciphertext),
+            Cbc_Error::InvalidCiphertextLength,
+            "decrypt invalid ciphertext length",
+        );
+        i += 1;
+    }
+
+    let mut malformed_padding = [[0u8; BLOCK_SIZE]; 3];
+    malformed_padding[0][BLOCK_SIZE - 1] = 0;
+    malformed_padding[1][BLOCK_SIZE - 1] = 17;
+    malformed_padding[2][BLOCK_SIZE - 1] = 4;
+    malformed_padding[2][BLOCK_SIZE - 2] = 4;
+
+    i = 0;
+    while i < malformed_padding.len() {
+        let mut ciphertext = vec![0u8; BLOCK_SIZE];
+        let mut ctx = Context_CBC::default();
+        init_cbc(&mut ctx, &key, &iv, Implementation::Portable);
+        cbc_encrypt(&mut ctx, &mut ciphertext, &malformed_padding[i], &iv);
+        reset_cbc(&mut ctx);
+        expect_cbc_error(
+            decrypt_cbc_pkcs7(&key, &iv, &ciphertext),
+            Cbc_Error::InvalidPadding,
+            "decrypt malformed padding",
+        );
+        i += 1;
+    }
+    return;
+}

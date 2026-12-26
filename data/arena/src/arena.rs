@@ -22,6 +22,10 @@ pub const DEFAULT_RESERVE_SIZE: usize = 4 * 1024 * 1024 * 1024;
 #[cfg(not(target_pointer_width = "64"))]
 pub const DEFAULT_RESERVE_SIZE: usize = 128 * 1024 * 1024;
 
+/// Small reservation size used by [`Arena::small`] for short-lived local arenas.
+/// This is 1 MiB on every target and is rounded up to the operating system page size when reserved.
+pub const SMALL_RESERVE_SIZE: usize = 1 << 20;
+
 /// Error returned when an arena allocation cannot be satisfied.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct AllocErr;
@@ -86,21 +90,147 @@ impl Default for ArenaConfig {
 impl ArenaConfig {
     /// Creates a configuration with the default reservation size.
     pub const fn new() -> Self {
-        Self {
+        return Self {
             reserve_size: DEFAULT_RESERVE_SIZE,
-        }
+        };
+    }
+
+    /// Alias for [`ArenaConfig::new`], creating a configuration with the default reservation size.
+    pub const fn with_default_size() -> Self {
+        return Self {
+            reserve_size: DEFAULT_RESERVE_SIZE,
+        };
+    }
+
+    /// Creates a configuration for a small short-lived arena using [`SMALL_RESERVE_SIZE`].
+    pub const fn small() -> Self {
+        return Self {
+            reserve_size: SMALL_RESERVE_SIZE,
+        };
     }
 
     /// Creates a configuration that reserves `reserve_size` bytes of address space (rounded up to the page size).
     pub const fn with_reserve_size(reserve_size: usize) -> Self {
-        Self { reserve_size }
+        return Self { reserve_size };
+    }
+
+    /// Alias for [`ArenaConfig::with_reserve_size`], naming the reservation as a memory budget.
+    pub const fn with_budget(reserve_size: usize) -> Self {
+        return Self { reserve_size };
     }
 
     /// Builds an arena from this configuration.
     pub fn build(self) -> Result<Arena, ArenaError> {
-        Arena::try_with_reserve(self.reserve_size)
+        return Arena::try_with_reserve(self.reserve_size);
     }
 }
+
+/// A snapshot of an arena's allocation and reservation statistics.
+/// `allocated_bytes` and `remaining_bytes` describe the current epoch and drop back after a reset; `peak_allocated_bytes` is the high-water mark and persists across resets until the arena is dropped.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct ArenaStats {
+    /// Bytes handed out in the current epoch.
+    pub current_allocated: usize,
+    /// Bytes handed out in the current epoch.
+    pub allocated_bytes: usize,
+    /// Highest number of bytes ever handed out in one epoch.
+    pub peak_allocated: usize,
+    /// High-water mark of bytes handed out.
+    pub peak: usize,
+    /// High-water mark of bytes handed out (alias field for `peak_allocated`).
+    pub high_water: usize,
+    /// Highest number of bytes ever handed out in one epoch.
+    pub peak_allocated_bytes: usize,
+    /// Current committed physical pages in bytes.
+    pub committed: usize,
+    /// Current committed physical pages in bytes.
+    pub committed_bytes: usize,
+    /// Total reserved virtual address capacity in bytes, page aligned.
+    pub capacity: usize,
+    /// Total reserved virtual address capacity in bytes, page aligned.
+    pub reserved: usize,
+    /// Total reserved virtual address capacity in bytes, page aligned.
+    pub reserved_capacity: usize,
+    /// Unallocated bytes remaining in the current epoch.
+    pub remaining: usize,
+    /// Unallocated bytes remaining in the current epoch.
+    pub remaining_bytes: usize,
+}
+
+impl ArenaStats {
+    /// Bytes handed out in the current epoch, including alignment padding.
+    pub fn current_allocated(&self) -> usize {
+        return self.current_allocated;
+    }
+
+    /// Bytes handed out in the current epoch, including alignment padding.
+    pub fn allocated_bytes(&self) -> usize {
+        return self.allocated_bytes;
+    }
+
+    /// Highest number of bytes ever handed out in one epoch.
+    pub fn peak_allocated(&self) -> usize {
+        return self.peak_allocated;
+    }
+
+    /// Highest number of bytes ever handed out in one epoch.
+    pub fn peak_allocated_bytes(&self) -> usize {
+        return self.peak_allocated_bytes;
+    }
+
+    /// Alias for [`ArenaStats::peak_allocated_bytes`].
+    pub fn peak(&self) -> usize {
+        return self.peak_allocated_bytes;
+    }
+
+    /// Alias for [`ArenaStats::peak_allocated_bytes`].
+    pub fn high_water_bytes(&self) -> usize {
+        return self.peak_allocated_bytes;
+    }
+
+    /// Alias for [`ArenaStats::peak_allocated_bytes`].
+    pub fn total_allocated_bytes(&self) -> usize {
+        return self.peak_allocated_bytes;
+    }
+
+    /// Alias for [`ArenaStats::peak_allocated_bytes`].
+    pub fn grows(&self) -> usize {
+        return self.peak_allocated_bytes;
+    }
+
+    /// Current committed physical pages in bytes.
+    pub fn committed(&self) -> usize {
+        return self.committed;
+    }
+
+    /// Current committed physical pages in bytes.
+    pub fn committed_bytes(&self) -> usize {
+        return self.committed_bytes;
+    }
+
+    /// Total reserved virtual address capacity in bytes, page aligned.
+    pub fn capacity(&self) -> usize {
+        return self.capacity;
+    }
+
+    /// Alias for [`ArenaStats::capacity`].
+    pub fn reserved_capacity(&self) -> usize {
+        return self.reserved_capacity;
+    }
+
+    /// Unallocated bytes remaining in the current epoch.
+    pub fn remaining(&self) -> usize {
+        return self.remaining;
+    }
+
+    /// Unallocated bytes remaining in the current epoch.
+    pub fn remaining_bytes(&self) -> usize {
+        return self.remaining_bytes;
+    }
+}
+
+/// Short alias for [`ArenaStats`].
+pub type Stats = ArenaStats;
 
 /// A bump allocator backed by a virtual-memory reservation.
 /// The arena reserves a contiguous range of virtual address space up front, inaccessible and without committing physical memory. Each allocation advances a bump pointer and commits the pages it touches. It is the virtual-memory-only equivalent of a bump arena: there is no chunk list and no fallback to the system heap.
@@ -114,6 +244,7 @@ pub struct Arena {
     reserve_size: usize,
     page_size: usize,
     offset: Cell<usize>,
+    peak: Cell<usize>,
     committed: Cell<usize>,
     // !Sync like bumpalo; PhantomData<Cell<()>> documents the interior mutability explicitly even though Cell fields already make it !Sync.
     _not_sync: PhantomData<Cell<()>>,
@@ -126,16 +257,32 @@ impl Arena {
     /// Default reservation size used by [`Arena::new`].
     pub const DEFAULT_RESERVE_SIZE: usize = DEFAULT_RESERVE_SIZE;
 
+    /// Small reservation size used by [`Arena::small`].
+    pub const SMALL_RESERVE_SIZE: usize = SMALL_RESERVE_SIZE;
+
     /// Creates an arena with the default reservation size.
     /// # Panics
     /// Panics if the operating system cannot reserve the virtual address range. Use [`Arena::try_new`] to handle that failure.
     pub fn new() -> Self {
-        Self::with_reserve(DEFAULT_RESERVE_SIZE)
+        return Self::with_reserve(DEFAULT_RESERVE_SIZE);
     }
 
     /// Creates an arena with the default reservation size, returning an error if the address space cannot be reserved.
     pub fn try_new() -> Result<Self, ArenaError> {
-        Self::try_with_reserve(DEFAULT_RESERVE_SIZE)
+        return Self::try_with_reserve(DEFAULT_RESERVE_SIZE);
+    }
+
+    /// Creates an arena with a small reservation intended for short-lived local scopes.
+    /// The reservation uses [`SMALL_RESERVE_SIZE`] (rounded up to the page size) and commits no pages until allocation. [`Arena::new`] keeps its larger default reservation; this constructor is a compact alternative.
+    /// # Panics
+    /// Panics if the operating system cannot reserve the virtual address range. Use [`Arena::try_small`] to handle that failure.
+    pub fn small() -> Self {
+        return Self::with_reserve(SMALL_RESERVE_SIZE);
+    }
+
+    /// Creates an arena with a small reservation, returning an error if the address space cannot be reserved.
+    pub fn try_small() -> Result<Self, ArenaError> {
+        return Self::try_with_reserve(SMALL_RESERVE_SIZE);
     }
 
     /// Creates an arena that reserves `reserve_size` bytes of virtual address space (rounded up to the page size).
@@ -155,6 +302,7 @@ impl Arena {
                 reserve_size: 0,
                 page_size,
                 offset: Cell::new(0),
+                peak: Cell::new(0),
                 committed: Cell::new(0),
                 _not_sync: PhantomData,
             });
@@ -173,6 +321,7 @@ impl Arena {
             reserve_size: mapped_size,
             page_size,
             offset: Cell::new(0),
+            peak: Cell::new(0),
             committed: Cell::new(0),
             _not_sync: PhantomData,
         })
@@ -185,7 +334,18 @@ impl Arena {
 
     /// Alias for [`Arena::try_with_reserve`], matching bumpalo's constructor.
     pub fn try_with_capacity(capacity: usize) -> Result<Self, ArenaError> {
-        Self::try_with_reserve(capacity)
+        return Self::try_with_reserve(capacity);
+    }
+
+    /// Alias for [`Arena::with_reserve`], naming the reservation as a memory budget.
+    /// This reserves virtual address space and does not commit physical pages or count as allocated bytes until allocations occur.
+    pub fn with_budget(budget: usize) -> Self {
+        return Self::with_reserve(budget);
+    }
+
+    /// Fallible alias for [`Arena::with_budget`].
+    pub fn try_with_budget(budget: usize) -> Result<Self, ArenaError> {
+        return Self::try_with_reserve(budget);
     }
 
     /// Creates an arena from a configuration.
@@ -217,18 +377,64 @@ impl Arena {
     }
 
     /// Returns the number of bytes handed out so far in the current epoch, including alignment padding between allocations.
+    /// This drops back to zero after [`Arena::reset`], [`Arena::reset_release`], [`Arena::reset_reuse`], or [`Arena::rewind`].
     pub fn allocated_bytes(&self) -> usize {
-        self.offset.get()
+        return self.offset.get();
+    }
+
+    /// Returns the highest number of bytes ever handed out in one epoch.
+    /// The high-water mark persists across resets and rewinds until the arena is dropped.
+    pub fn peak_allocated_bytes(&self) -> usize {
+        return self.peak.get();
+    }
+
+    /// Alias for [`Arena::peak_allocated_bytes`].
+    pub fn high_water_bytes(&self) -> usize {
+        return self.peak_allocated_bytes();
+    }
+
+    /// Alias for [`Arena::peak_allocated_bytes`].
+    pub fn total_allocated_bytes(&self) -> usize {
+        return self.peak_allocated_bytes();
+    }
+
+    /// Alias for [`Arena::peak_allocated_bytes`].
+    pub fn grows(&self) -> usize {
+        return self.peak_allocated_bytes();
     }
 
     /// Returns the number of bytes currently committed by this arena.
     pub fn committed_bytes(&self) -> usize {
-        self.committed.get()
+        return self.committed.get();
     }
 
     /// Returns the number of unallocated bytes left in the reservation.
     pub fn remaining_bytes(&self) -> usize {
-        self.reserve_size.saturating_sub(self.offset.get())
+        return self.reserve_size.saturating_sub(self.offset.get());
+    }
+
+    /// Returns a snapshot of the arena's allocation, high-water, commitment, capacity, and remaining statistics.
+    pub fn stats(&self) -> ArenaStats {
+        let allocated = self.offset.get();
+        let peak = self.peak.get();
+        let committed = self.committed.get();
+        let capacity = self.reserve_size;
+        let remaining = self.reserve_size.saturating_sub(allocated);
+        return ArenaStats {
+            current_allocated: allocated,
+            allocated_bytes: allocated,
+            peak_allocated: peak,
+            peak,
+            high_water: peak,
+            peak_allocated_bytes: peak,
+            committed,
+            committed_bytes: committed,
+            capacity,
+            reserved: capacity,
+            reserved_capacity: capacity,
+            remaining,
+            remaining_bytes: remaining,
+        };
     }
 
     /// Returns the remaining bump capacity in bytes.
@@ -301,6 +507,9 @@ impl Arena {
         }
 
         self.offset.set(end);
+        if end > self.peak.get() {
+            self.peak.set(end);
+        }
         // SAFETY: base is non-null, end <= reserve_size and the pages covering [start, end) were just committed.
         Ok(unsafe { NonNull::new_unchecked(self.base.add(start)) })
     }
@@ -847,9 +1056,16 @@ impl Arena {
     }
 
     /// Rewinds the bump pointer to the start and releases all committed physical pages back to the operating system.
-    /// No destructors are run for values allocated in the arena. The arena's virtual reservation is kept, so subsequent allocations reuse the same address range.
+    /// No destructors are run for values allocated in the arena. The arena's virtual reservation is kept, so subsequent allocations reuse the same address range. The peak allocation statistics persist across the reset.
     /// If the platform refuses to decommit a range, the arena falls back to simply rewinding the bump pointer while keeping those pages committed.
     pub fn reset(&mut self) {
+        self.reset_release();
+        return;
+    }
+
+    /// Releases committed physical pages and rewinds the bump pointer, matching [`Arena::reset`].
+    /// No destructors are run. The virtual reservation and peak statistics are kept, so subsequent allocations reuse the same address range but must commit pages again.
+    pub fn reset_release(&mut self) {
         let committed = self.committed.get();
         if committed != 0 && !self.base.is_null() {
             // SAFETY: base..base+committed is the committed part of our reservation and no references into it can exist because we hold &mut self.
@@ -859,12 +1075,21 @@ impl Arena {
             }
         }
         self.offset.set(0);
+        return;
+    }
+
+    /// Rewinds the bump pointer without releasing committed physical pages, matching [`Arena::rewind`].
+    /// This is the cheap reuse path: the same virtual pages stay committed and a subsequent allocation in the same range avoids recommitment. No destructors are run. The peak allocation statistics persist across the reset.
+    pub fn reset_reuse(&mut self) {
+        self.rewind();
+        return;
     }
 
     /// Rewinds the bump pointer without decommitting pages.
-    /// This is cheaper than [`Arena::reset`] when the same pages will be reused immediately, but it keeps the committed physical memory around. No destructors are run.
+    /// This is cheaper than [`Arena::reset`] when the same pages will be reused immediately, but it keeps the committed physical memory around. No destructors are run. The peak allocation statistics persist across the rewind.
     pub fn rewind(&mut self) {
         self.offset.set(0);
+        return;
     }
 }
 
@@ -890,6 +1115,7 @@ impl fmt::Debug for Arena {
             .field("reserve_size", &self.reserve_size)
             .field("page_size", &self.page_size)
             .field("allocated_bytes", &self.offset.get())
+            .field("peak_allocated_bytes", &self.peak.get())
             .field("committed_bytes", &self.committed.get())
             .finish()
     }

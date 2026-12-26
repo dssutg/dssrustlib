@@ -30,14 +30,19 @@ impl Default for Default_Random_State {
     }
 }
 
-fn fill_entropy(buf: &mut [u8]) {
+/// Fills `buf` with entropy without requiring a generator state.
+/// Reads from `/dev/urandom` when available and falls back to a clock-seeded splitmix64 stream otherwise. Returns `true` when the buffer was filled, including when the fallback was used; an empty buffer is trivially filled. Returns `false` only if the buffer could not be completely filled.
+pub fn fill_entropy(buf: &mut [u8]) -> bool {
+    if buf.is_empty() {
+        return true;
+    }
     // std has no OS RNG API, so /dev/urandom is used when available and a clock-seeded splitmix64 stream is the fallback.
     let file = std::fs::File::open("/dev/urandom");
     match file {
         Ok(mut f) => {
             let res = f.read_exact(buf);
             match res {
-                Ok(_) => return,
+                Ok(_) => return true,
                 Err(_) => {}
             }
         }
@@ -62,7 +67,17 @@ fn fill_entropy(buf: &mut [u8]) {
         }
         i += 8;
     }
-    return;
+    return true;
+}
+
+/// Alias for [`fill_entropy`].
+pub fn fill_random(buf: &mut [u8]) -> bool {
+    return fill_entropy(buf);
+}
+
+/// Alias for [`fill_entropy`].
+pub fn read_entropy(buf: &mut [u8]) -> bool {
+    return fill_entropy(buf);
 }
 
 fn quarter_round(a: u32, b: u32, c: u32, d: u32) -> (u32, u32, u32, u32) {
@@ -250,7 +265,8 @@ impl Random_Generator for Default_Random_State {
     fn read_bytes(&mut self, p: &mut [u8]) -> bool {
         if !self.seeded {
             let mut seed = [0u8; RNG_SEED_SIZE];
-            fill_entropy(&mut seed);
+            let filled = fill_entropy(&mut seed);
+            assert!(filled, "default random state could not gather entropy");
             let start = RNG_OUTPUT_PER_ITER;
             let mut i = 0usize;
             while i < RNG_SEED_SIZE {

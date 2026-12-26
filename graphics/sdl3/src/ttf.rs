@@ -1,4 +1,13 @@
 use crate::*;
+use std::error;
+use std::ffi::{CStr, CString, NulError};
+use std::fmt;
+use std::marker::PhantomData;
+use std::path::Path;
+use std::sync::atomic::{AtomicU32, Ordering};
+
+use crate::iostream::IOStream;
+use crate::{get_error, Error};
 
 /// SDL enum `DrawCommand`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -31,7 +40,7 @@ pub struct CopyOperation {
     /// Field `text_offset`.
     pub text_offset: c_int,
     /// Field `glyph_font`.
-    pub glyph_font: *mut Font,
+    pub glyph_font: *mut RawFont,
     /// Field `glyph_index`.
     pub glyph_index: u32,
     /// Field `src`.
@@ -65,7 +74,7 @@ pub struct TextLayout {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TextData {
     /// Field `font`.
-    pub font: *mut Font,
+    pub font: *mut RawFont,
     /// Field `color`.
     pub color: crate::FColor,
     /// Field `needs_layout_update`.
@@ -193,11 +202,14 @@ pub const MINOR_VERSION: i32 = 2;
 /// SDL constant `PATCHLEVEL`.
 pub const PATCHLEVEL: i32 = 2;
 
-/// SDL struct `Font`.
+/// SDL struct `RawFont`.
 #[repr(C)]
-pub struct Font {
+pub struct RawFont {
     _private: [u8; 0],
 }
+
+/// Alias for the raw font handle matching the SDL_ttf C type name.
+pub type TTF_Font = RawFont;
 
 /// SDL struct `Text`.
 #[repr(C)]
@@ -213,10 +225,10 @@ pub struct Text {
     pub internal: *mut TextData,
 }
 
-/// SDL enum `FontStyle`.
+/// Raw SDL enum `FontStyle`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[repr(u32)]
-pub enum FontStyle {
+pub enum RawFontStyle {
     /// Enumerator `BOLD`.
     BOLD = 0,
     /// Enumerator `ITALIC`.
@@ -470,127 +482,127 @@ unsafe extern "C" {
     pub fn WasInit() -> c_int;
     /// SDL C binding `TTF_OpenFont`.
     #[link_name = "TTF_OpenFont"]
-    pub fn OpenFont(file: *const c_char, ptsize: f32) -> *mut Font;
+    pub fn OpenFont(file: *const c_char, ptsize: f32) -> *mut RawFont;
     /// SDL C binding `TTF_OpenFontIO`.
     #[link_name = "TTF_OpenFontIO"]
-    pub fn OpenFontIO(src: *mut crate::IOStream, closeio: bool, ptsize: f32) -> *mut Font;
+    pub fn OpenFontIO(src: *mut crate::IOStream, closeio: bool, ptsize: f32) -> *mut RawFont;
     /// SDL C binding `TTF_OpenFontWithProperties`.
     #[link_name = "TTF_OpenFontWithProperties"]
-    pub fn OpenFontWithProperties(props: crate::PropertiesID) -> *mut Font;
+    pub fn OpenFontWithProperties(props: crate::PropertiesID) -> *mut RawFont;
     /// SDL C binding `TTF_CopyFont`.
     #[link_name = "TTF_CopyFont"]
-    pub fn CopyFont(existing_font: *mut Font) -> *mut Font;
+    pub fn CopyFont(existing_font: *mut RawFont) -> *mut RawFont;
     /// SDL C binding `TTF_GetFontProperties`.
     #[link_name = "TTF_GetFontProperties"]
-    pub fn GetFontProperties(font: *mut Font) -> crate::PropertiesID;
+    pub fn GetFontProperties(font: *mut RawFont) -> crate::PropertiesID;
     /// SDL C binding `TTF_GetFontGeneration`.
     #[link_name = "TTF_GetFontGeneration"]
-    pub fn GetFontGeneration(font: *mut Font) -> u32;
+    pub fn GetFontGeneration(font: *mut RawFont) -> u32;
     /// SDL C binding `TTF_GetFontSize`.
     #[link_name = "TTF_GetFontSize"]
-    pub fn GetFontSize(font: *mut Font) -> f32;
+    pub fn GetFontSize(font: *mut RawFont) -> f32;
     /// SDL C binding `TTF_SetFontStyle`.
     #[link_name = "TTF_SetFontStyle"]
-    pub fn SetFontStyle(font: *mut Font, style: FontStyleFlags);
+    pub fn SetFontStyle(font: *mut RawFont, style: FontStyleFlags);
     /// SDL C binding `TTF_GetFontStyle`.
     #[link_name = "TTF_GetFontStyle"]
-    pub fn GetFontStyle(font: *mut Font) -> FontStyleFlags;
+    pub fn GetFontStyle(font: *mut RawFont) -> FontStyleFlags;
     /// SDL C binding `TTF_SetFontOutline`.
     #[link_name = "TTF_SetFontOutline"]
-    pub fn SetFontOutline(font: *mut Font, outline: c_int) -> bool;
+    pub fn SetFontOutline(font: *mut RawFont, outline: c_int) -> bool;
     /// SDL C binding `TTF_GetFontOutline`.
     #[link_name = "TTF_GetFontOutline"]
-    pub fn GetFontOutline(font: *mut Font) -> c_int;
+    pub fn GetFontOutline(font: *mut RawFont) -> c_int;
     /// SDL C binding `TTF_SetFontHinting`.
     #[link_name = "TTF_SetFontHinting"]
-    pub fn SetFontHinting(font: *mut Font, hinting: Hinting);
+    pub fn SetFontHinting(font: *mut RawFont, hinting: Hinting);
     /// SDL C binding `TTF_GetFontHinting`.
     #[link_name = "TTF_GetFontHinting"]
-    pub fn GetFontHinting(font: *mut Font) -> Hinting;
+    pub fn GetFontHinting(font: *mut RawFont) -> Hinting;
     /// SDL C binding `TTF_GetNumFontFaces`.
     #[link_name = "TTF_GetNumFontFaces"]
-    pub fn GetNumFontFaces(font: *mut Font) -> c_int;
+    pub fn GetNumFontFaces(font: *mut RawFont) -> c_int;
     /// SDL C binding `TTF_SetFontSDF`.
     #[link_name = "TTF_SetFontSDF"]
-    pub fn SetFontSDF(font: *mut Font, enabled: bool) -> bool;
+    pub fn SetFontSDF(font: *mut RawFont, enabled: bool) -> bool;
     /// SDL C binding `TTF_GetFontSDF`.
     #[link_name = "TTF_GetFontSDF"]
-    pub fn GetFontSDF(font: *mut Font) -> bool;
+    pub fn GetFontSDF(font: *mut RawFont) -> bool;
     /// SDL C binding `TTF_GetFontWeight`.
     #[link_name = "TTF_GetFontWeight"]
-    pub fn GetFontWeight(font: *mut Font) -> c_int;
+    pub fn GetFontWeight(font: *mut RawFont) -> c_int;
     /// SDL C binding `TTF_SetFontWrapAlignment`.
     #[link_name = "TTF_SetFontWrapAlignment"]
-    pub fn SetFontWrapAlignment(font: *mut Font, align: HorizontalAlignment);
+    pub fn SetFontWrapAlignment(font: *mut RawFont, align: HorizontalAlignment);
     /// SDL C binding `TTF_GetFontWrapAlignment`.
     #[link_name = "TTF_GetFontWrapAlignment"]
-    pub fn GetFontWrapAlignment(font: *mut Font) -> HorizontalAlignment;
+    pub fn GetFontWrapAlignment(font: *mut RawFont) -> HorizontalAlignment;
     /// SDL C binding `TTF_GetFontHeight`.
     #[link_name = "TTF_GetFontHeight"]
-    pub fn GetFontHeight(font: *mut Font) -> c_int;
+    pub fn GetFontHeight(font: *mut RawFont) -> c_int;
     /// SDL C binding `TTF_GetFontAscent`.
     #[link_name = "TTF_GetFontAscent"]
-    pub fn GetFontAscent(font: *mut Font) -> c_int;
+    pub fn GetFontAscent(font: *mut RawFont) -> c_int;
     /// SDL C binding `TTF_GetFontDescent`.
     #[link_name = "TTF_GetFontDescent"]
-    pub fn GetFontDescent(font: *mut Font) -> c_int;
+    pub fn GetFontDescent(font: *mut RawFont) -> c_int;
     /// SDL C binding `TTF_SetFontLineSkip`.
     #[link_name = "TTF_SetFontLineSkip"]
-    pub fn SetFontLineSkip(font: *mut Font, lineskip: c_int);
+    pub fn SetFontLineSkip(font: *mut RawFont, lineskip: c_int);
     /// SDL C binding `TTF_GetFontLineSkip`.
     #[link_name = "TTF_GetFontLineSkip"]
-    pub fn GetFontLineSkip(font: *mut Font) -> c_int;
+    pub fn GetFontLineSkip(font: *mut RawFont) -> c_int;
     /// SDL C binding `TTF_SetFontKerning`.
     #[link_name = "TTF_SetFontKerning"]
-    pub fn SetFontKerning(font: *mut Font, enabled: bool);
+    pub fn SetFontKerning(font: *mut RawFont, enabled: bool);
     /// SDL C binding `TTF_GetFontKerning`.
     #[link_name = "TTF_GetFontKerning"]
-    pub fn GetFontKerning(font: *mut Font) -> bool;
+    pub fn GetFontKerning(font: *mut RawFont) -> bool;
     /// SDL C binding `TTF_FontIsFixedWidth`.
     #[link_name = "TTF_FontIsFixedWidth"]
-    pub fn FontIsFixedWidth(font: *mut Font) -> bool;
+    pub fn FontIsFixedWidth(font: *mut RawFont) -> bool;
     /// SDL C binding `TTF_FontIsScalable`.
     #[link_name = "TTF_FontIsScalable"]
-    pub fn FontIsScalable(font: *mut Font) -> bool;
+    pub fn FontIsScalable(font: *mut RawFont) -> bool;
     /// SDL C binding `TTF_GetFontFamilyName`.
     #[link_name = "TTF_GetFontFamilyName"]
-    pub fn GetFontFamilyName(font: *mut Font) -> *const c_char;
+    pub fn GetFontFamilyName(font: *mut RawFont) -> *const c_char;
     /// SDL C binding `TTF_GetFontStyleName`.
     #[link_name = "TTF_GetFontStyleName"]
-    pub fn GetFontStyleName(font: *mut Font) -> *const c_char;
+    pub fn GetFontStyleName(font: *mut RawFont) -> *const c_char;
     /// SDL C binding `TTF_GetFontDirection`.
     #[link_name = "TTF_GetFontDirection"]
-    pub fn GetFontDirection(font: *mut Font) -> Direction;
+    pub fn GetFontDirection(font: *mut RawFont) -> Direction;
     /// SDL C binding `TTF_StringToTag`.
     #[link_name = "TTF_StringToTag"]
     pub fn StringToTag(string: *const c_char) -> u32;
     /// SDL C binding `TTF_GetFontScript`.
     #[link_name = "TTF_GetFontScript"]
-    pub fn GetFontScript(font: *mut Font) -> u32;
+    pub fn GetFontScript(font: *mut RawFont) -> u32;
     /// SDL C binding `TTF_GetGlyphScript`.
     #[link_name = "TTF_GetGlyphScript"]
     pub fn GetGlyphScript(ch: u32) -> u32;
     /// SDL C binding `TTF_FontHasGlyph`.
     #[link_name = "TTF_FontHasGlyph"]
-    pub fn FontHasGlyph(font: *mut Font, ch: u32) -> bool;
+    pub fn FontHasGlyph(font: *mut RawFont, ch: u32) -> bool;
     /// SDL C binding `TTF_GetGlyphImage`.
     #[link_name = "TTF_GetGlyphImage"]
     pub fn GetGlyphImage(
-        font: *mut Font,
+        font: *mut RawFont,
         ch: u32,
         image_type: *mut ImageType,
     ) -> *mut crate::Surface;
     /// SDL C binding `TTF_GetGlyphImageForIndex`.
     #[link_name = "TTF_GetGlyphImageForIndex"]
     pub fn GetGlyphImageForIndex(
-        font: *mut Font,
+        font: *mut RawFont,
         glyph_index: u32,
         image_type: *mut ImageType,
     ) -> *mut crate::Surface;
     /// SDL C binding `TTF_RenderText_Solid`.
     #[link_name = "TTF_RenderText_Solid"]
     pub fn RenderText_Solid(
-        font: *mut Font,
+        font: *mut RawFont,
         text: *mut u8,
         length: usize,
         fg: crate::Color,
@@ -598,7 +610,7 @@ unsafe extern "C" {
     /// SDL C binding `TTF_RenderText_Solid_Wrapped`.
     #[link_name = "TTF_RenderText_Solid_Wrapped"]
     pub fn RenderText_Solid_Wrapped(
-        font: *mut Font,
+        font: *mut RawFont,
         text: *mut u8,
         length: usize,
         fg: crate::Color,
@@ -606,11 +618,11 @@ unsafe extern "C" {
     ) -> *mut crate::Surface;
     /// SDL C binding `TTF_RenderGlyph_Solid`.
     #[link_name = "TTF_RenderGlyph_Solid"]
-    pub fn RenderGlyph_Solid(font: *mut Font, ch: u32, fg: crate::Color) -> *mut crate::Surface;
+    pub fn RenderGlyph_Solid(font: *mut RawFont, ch: u32, fg: crate::Color) -> *mut crate::Surface;
     /// SDL C binding `TTF_RenderText_Shaded`.
     #[link_name = "TTF_RenderText_Shaded"]
     pub fn RenderText_Shaded(
-        font: *mut Font,
+        font: *mut RawFont,
         text: *mut u8,
         length: usize,
         fg: crate::Color,
@@ -619,7 +631,7 @@ unsafe extern "C" {
     /// SDL C binding `TTF_RenderText_Shaded_Wrapped`.
     #[link_name = "TTF_RenderText_Shaded_Wrapped"]
     pub fn RenderText_Shaded_Wrapped(
-        font: *mut Font,
+        font: *mut RawFont,
         text: *mut u8,
         length: usize,
         fg: crate::Color,
@@ -629,7 +641,7 @@ unsafe extern "C" {
     /// SDL C binding `TTF_RenderGlyph_Shaded`.
     #[link_name = "TTF_RenderGlyph_Shaded"]
     pub fn RenderGlyph_Shaded(
-        font: *mut Font,
+        font: *mut RawFont,
         ch: u32,
         fg: crate::Color,
         bg: crate::Color,
@@ -637,7 +649,7 @@ unsafe extern "C" {
     /// SDL C binding `TTF_RenderText_Blended`.
     #[link_name = "TTF_RenderText_Blended"]
     pub fn RenderText_Blended(
-        font: *mut Font,
+        font: *mut RawFont,
         text: *mut u8,
         length: usize,
         fg: crate::Color,
@@ -645,7 +657,7 @@ unsafe extern "C" {
     /// SDL C binding `TTF_RenderText_Blended_Wrapped`.
     #[link_name = "TTF_RenderText_Blended_Wrapped"]
     pub fn RenderText_Blended_Wrapped(
-        font: *mut Font,
+        font: *mut RawFont,
         text: *mut u8,
         length: usize,
         fg: crate::Color,
@@ -653,11 +665,15 @@ unsafe extern "C" {
     ) -> *mut crate::Surface;
     /// SDL C binding `TTF_RenderGlyph_Blended`.
     #[link_name = "TTF_RenderGlyph_Blended"]
-    pub fn RenderGlyph_Blended(font: *mut Font, ch: u32, fg: crate::Color) -> *mut crate::Surface;
+    pub fn RenderGlyph_Blended(
+        font: *mut RawFont,
+        ch: u32,
+        fg: crate::Color,
+    ) -> *mut crate::Surface;
     /// SDL C binding `TTF_RenderText_LCD`.
     #[link_name = "TTF_RenderText_LCD"]
     pub fn RenderText_LCD(
-        font: *mut Font,
+        font: *mut RawFont,
         text: *mut u8,
         length: usize,
         fg: crate::Color,
@@ -666,7 +682,7 @@ unsafe extern "C" {
     /// SDL C binding `TTF_RenderText_LCD_Wrapped`.
     #[link_name = "TTF_RenderText_LCD_Wrapped"]
     pub fn RenderText_LCD_Wrapped(
-        font: *mut Font,
+        font: *mut RawFont,
         text: *mut u8,
         length: usize,
         fg: crate::Color,
@@ -676,7 +692,7 @@ unsafe extern "C" {
     /// SDL C binding `TTF_RenderGlyph_LCD`.
     #[link_name = "TTF_RenderGlyph_LCD"]
     pub fn RenderGlyph_LCD(
-        font: *mut Font,
+        font: *mut RawFont,
         ch: u32,
         fg: crate::Color,
         bg: crate::Color,
@@ -709,7 +725,7 @@ unsafe extern "C" {
     #[link_name = "TTF_CreateText"]
     pub fn CreateText(
         engine: *mut TextEngine,
-        font: *mut Font,
+        font: *mut RawFont,
         text: *mut u8,
         length: usize,
     ) -> *mut Text;
@@ -721,7 +737,7 @@ unsafe extern "C" {
     pub fn GetTextEngine(text: *mut Text) -> *mut TextEngine;
     /// SDL C binding `TTF_GetTextFont`.
     #[link_name = "TTF_GetTextFont"]
-    pub fn GetTextFont(text: *mut Text) -> *mut Font;
+    pub fn GetTextFont(text: *mut Text) -> *mut RawFont;
     /// SDL C binding `TTF_GetTextDirection`.
     #[link_name = "TTF_GetTextDirection"]
     pub fn GetTextDirection(text: *mut Text) -> Direction;
@@ -750,38 +766,38 @@ unsafe extern "C" {
     pub fn Init() -> bool;
     /// SDL C binding `TTF_AddFallbackFont`.
     #[link_name = "TTF_AddFallbackFont"]
-    pub fn AddFallbackFont(font: *mut Font, fallback: *mut Font) -> bool;
+    pub fn AddFallbackFont(font: *mut RawFont, fallback: *mut RawFont) -> bool;
     /// SDL C binding `TTF_RemoveFallbackFont`.
     #[link_name = "TTF_RemoveFallbackFont"]
-    pub fn RemoveFallbackFont(font: *mut Font, fallback: *mut Font);
+    pub fn RemoveFallbackFont(font: *mut RawFont, fallback: *mut RawFont);
     /// SDL C binding `TTF_ClearFallbackFonts`.
     #[link_name = "TTF_ClearFallbackFonts"]
-    pub fn ClearFallbackFonts(font: *mut Font);
+    pub fn ClearFallbackFonts(font: *mut RawFont);
     /// SDL C binding `TTF_SetFontSize`.
     #[link_name = "TTF_SetFontSize"]
-    pub fn SetFontSize(font: *mut Font, ptsize: f32) -> bool;
+    pub fn SetFontSize(font: *mut RawFont, ptsize: f32) -> bool;
     /// SDL C binding `TTF_SetFontSizeDPI`.
     #[link_name = "TTF_SetFontSizeDPI"]
-    pub fn SetFontSizeDPI(font: *mut Font, ptsize: f32, hdpi: c_int, vdpi: c_int) -> bool;
+    pub fn SetFontSizeDPI(font: *mut RawFont, ptsize: f32, hdpi: c_int, vdpi: c_int) -> bool;
     /// SDL C binding `TTF_GetFontDPI`.
     #[link_name = "TTF_GetFontDPI"]
-    pub fn GetFontDPI(font: *mut Font, hdpi: *mut c_int, vdpi: *mut c_int) -> bool;
+    pub fn GetFontDPI(font: *mut RawFont, hdpi: *mut c_int, vdpi: *mut c_int) -> bool;
     /// SDL C binding `TTF_SetFontDirection`.
     #[link_name = "TTF_SetFontDirection"]
-    pub fn SetFontDirection(font: *mut Font, direction: Direction) -> bool;
+    pub fn SetFontDirection(font: *mut RawFont, direction: Direction) -> bool;
     /// SDL C binding `TTF_TagToString`.
     #[link_name = "TTF_TagToString"]
     pub fn TagToString(tag: u32, string: *mut c_char, size: usize);
     /// SDL C binding `TTF_SetFontScript`.
     #[link_name = "TTF_SetFontScript"]
-    pub fn SetFontScript(font: *mut Font, script: u32) -> bool;
+    pub fn SetFontScript(font: *mut RawFont, script: u32) -> bool;
     /// SDL C binding `TTF_SetFontLanguage`.
     #[link_name = "TTF_SetFontLanguage"]
-    pub fn SetFontLanguage(font: *mut Font, language_bcp47: *const c_char) -> bool;
+    pub fn SetFontLanguage(font: *mut RawFont, language_bcp47: *const c_char) -> bool;
     /// SDL C binding `TTF_GetGlyphMetrics`.
     #[link_name = "TTF_GetGlyphMetrics"]
     pub fn GetGlyphMetrics(
-        font: *mut Font,
+        font: *mut RawFont,
         ch: u32,
         minx: *mut c_int,
         maxx: *mut c_int,
@@ -791,12 +807,16 @@ unsafe extern "C" {
     ) -> bool;
     /// SDL C binding `TTF_GetGlyphKerning`.
     #[link_name = "TTF_GetGlyphKerning"]
-    pub fn GetGlyphKerning(font: *mut Font, previous_ch: u32, ch: u32, kerning: *mut c_int)
-        -> bool;
+    pub fn GetGlyphKerning(
+        font: *mut RawFont,
+        previous_ch: u32,
+        ch: u32,
+        kerning: *mut c_int,
+    ) -> bool;
     /// SDL C binding `TTF_GetStringSize`.
     #[link_name = "TTF_GetStringSize"]
     pub fn GetStringSize(
-        font: *mut Font,
+        font: *mut RawFont,
         text: *mut u8,
         length: usize,
         w: *mut c_int,
@@ -805,7 +825,7 @@ unsafe extern "C" {
     /// SDL C binding `TTF_GetStringSizeWrapped`.
     #[link_name = "TTF_GetStringSizeWrapped"]
     pub fn GetStringSizeWrapped(
-        font: *mut Font,
+        font: *mut RawFont,
         text: *mut u8,
         length: usize,
         wrap_width: c_int,
@@ -815,7 +835,7 @@ unsafe extern "C" {
     /// SDL C binding `TTF_MeasureString`.
     #[link_name = "TTF_MeasureString"]
     pub fn MeasureString(
-        font: *mut Font,
+        font: *mut RawFont,
         text: *mut u8,
         length: usize,
         max_width: c_int,
@@ -847,7 +867,7 @@ unsafe extern "C" {
     pub fn SetTextEngine(text: *mut Text, engine: *mut TextEngine) -> bool;
     /// SDL C binding `TTF_SetTextFont`.
     #[link_name = "TTF_SetTextFont"]
-    pub fn SetTextFont(text: *mut Text, font: *mut Font) -> bool;
+    pub fn SetTextFont(text: *mut Text, font: *mut RawFont) -> bool;
     /// SDL C binding `TTF_SetTextDirection`.
     #[link_name = "TTF_SetTextDirection"]
     pub fn SetTextDirection(text: *mut Text, direction: Direction) -> bool;
@@ -940,8 +960,1010 @@ unsafe extern "C" {
     pub fn DestroyText(text: *mut Text);
     /// SDL C binding `TTF_CloseFont`.
     #[link_name = "TTF_CloseFont"]
-    pub fn CloseFont(font: *mut Font);
+    pub fn CloseFont(font: *mut RawFont);
     /// SDL C binding `TTF_Quit`.
     #[link_name = "TTF_Quit"]
     pub fn Quit();
+}
+
+/// Raw SDL_ttf bindings re-exported for callers that need the C surface.
+pub mod sys {
+    pub use super::*;
+}
+
+/// Bit flags describing a font's style.
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub struct FontStyle(pub u32);
+
+impl FontStyle {
+    /// No style applied.
+    pub const NORMAL: FontStyle = FontStyle(0);
+    /// Bold style.
+    pub const BOLD: FontStyle = FontStyle(1);
+    /// Italic style.
+    pub const ITALIC: FontStyle = FontStyle(2);
+    /// Underline style.
+    pub const UNDERLINE: FontStyle = FontStyle(4);
+    /// Strikethrough style.
+    pub const STRIKETHROUGH: FontStyle = FontStyle(8);
+
+    /// Returns the raw bit mask.
+    pub const fn bits(self) -> u32 {
+        return self.0;
+    }
+
+    /// Builds a flag set from a raw bit mask.
+    pub const fn from_bits(bits: u32) -> FontStyle {
+        return FontStyle(bits);
+    }
+
+    /// Builds a flag set from a raw bit mask, discarding unknown bits.
+    pub const fn from_bits_truncate(bits: u32) -> FontStyle {
+        return FontStyle(bits & 0x0F);
+    }
+
+    /// Returns an empty flag set.
+    pub const fn empty() -> FontStyle {
+        return FontStyle(0);
+    }
+
+    /// Returns all defined style flags.
+    pub const fn all() -> FontStyle {
+        return FontStyle(0x0F);
+    }
+
+    /// Returns true if no style bits are set.
+    pub const fn is_empty(self) -> bool {
+        return self.0 == 0;
+    }
+
+    /// Returns true if all bits in `other` are set.
+    pub const fn contains(self, other: FontStyle) -> bool {
+        return (self.0 & other.0) == other.0;
+    }
+
+    /// Returns true if any bit in `other` is set.
+    pub const fn intersects(self, other: FontStyle) -> bool {
+        return (self.0 & other.0) != 0;
+    }
+}
+
+impl core::ops::BitOr for FontStyle {
+    type Output = FontStyle;
+    fn bitor(self, rhs: FontStyle) -> FontStyle {
+        return FontStyle(self.0 | rhs.0);
+    }
+}
+
+impl core::ops::BitAnd for FontStyle {
+    type Output = FontStyle;
+    fn bitand(self, rhs: FontStyle) -> FontStyle {
+        return FontStyle(self.0 & rhs.0);
+    }
+}
+
+impl core::ops::BitXor for FontStyle {
+    type Output = FontStyle;
+    fn bitxor(self, rhs: FontStyle) -> FontStyle {
+        return FontStyle(self.0 ^ rhs.0);
+    }
+}
+
+impl core::ops::BitOrAssign for FontStyle {
+    fn bitor_assign(&mut self, rhs: FontStyle) {
+        self.0 |= rhs.0;
+        return;
+    }
+}
+
+impl core::ops::BitAndAssign for FontStyle {
+    fn bitand_assign(&mut self, rhs: FontStyle) {
+        self.0 &= rhs.0;
+        return;
+    }
+}
+
+impl core::ops::BitXorAssign for FontStyle {
+    fn bitxor_assign(&mut self, rhs: FontStyle) {
+        self.0 ^= rhs.0;
+        return;
+    }
+}
+
+impl core::ops::Not for FontStyle {
+    type Output = FontStyle;
+    fn not(self) -> FontStyle {
+        return FontStyle(!self.0);
+    }
+}
+
+/// Information about a specific glyph in a font face.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct GlyphMetrics {
+    /// Minimum x offset of the glyph.
+    pub minx: i32,
+    /// Maximum x offset of the glyph.
+    pub maxx: i32,
+    /// Minimum y offset of the glyph.
+    pub miny: i32,
+    /// Maximum y offset of the glyph.
+    pub maxy: i32,
+    /// Horizontal advance of the glyph.
+    pub advance: i32,
+}
+
+/// The result of an SDL_ttf font operation.
+pub type FontResult<T> = Result<T, FontError>;
+
+/// A font-related error.
+#[derive(Clone, Debug)]
+pub enum FontError {
+    /// A byte string contains an embedded NUL byte.
+    InvalidLatin1Text(NulError),
+    /// SDL_ttf reported an error.
+    SdlError(Error),
+}
+
+impl fmt::Display for FontError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            FontError::InvalidLatin1Text(value) => {
+                return write!(formatter, "Invalid text bytes: {}", value);
+            }
+            FontError::SdlError(value) => {
+                return write!(formatter, "SDL3 error: {}", value);
+            }
+        }
+    }
+}
+
+impl error::Error for FontError {
+    fn source(&self) -> Option<&(dyn error::Error + 'static)> {
+        match self {
+            FontError::InvalidLatin1Text(value) => return Some(value),
+            FontError::SdlError(value) => return Some(value),
+        }
+    }
+}
+
+static TTF_COUNT: AtomicU32 = AtomicU32::new(0);
+
+fn path_to_cstring(path: &Path) -> Result<CString, Error> {
+    let text = match path.to_str() {
+        Some(value) => value,
+        None => return Err(Error(String::from("path contains invalid UTF-8"))),
+    };
+    let c_text = match CString::new(text) {
+        Ok(value) => value,
+        Err(error) => return Err(Error(error.to_string())),
+    };
+    return Ok(c_text);
+}
+
+fn raw_color(color: crate::pixels::Color) -> crate::sdl3_pixels::Color {
+    return crate::sdl3_pixels::Color {
+        r: color.r,
+        g: color.g,
+        b: color.b,
+        a: color.a,
+    };
+}
+
+fn surface_from_ll<'a>(
+    raw: *mut crate::sdl3_surface::Surface,
+) -> Result<crate::surface::Surface<'a>, Error> {
+    if raw.is_null() {
+        return Err(get_error());
+    }
+    return Ok(unsafe { crate::surface::Surface::from_ll(raw) });
+}
+
+/// RAII context for SDL_ttf initialization.
+#[must_use]
+pub struct Sdl3TtfContext;
+
+impl Sdl3TtfContext {
+    fn new() -> Result<Sdl3TtfContext, Error> {
+        let previous = TTF_COUNT.fetch_add(1, Ordering::Relaxed);
+        if previous == 0 {
+            let ok = unsafe { Init() };
+            if !ok {
+                TTF_COUNT.store(0, Ordering::Relaxed);
+                return Err(get_error());
+            }
+        }
+        return Ok(Sdl3TtfContext);
+    }
+
+    /// Load a font from a file with the given point size.
+    #[doc(alias = "TTF_OpenFont")]
+    pub fn load_font<P: AsRef<Path>>(
+        &self,
+        path: P,
+        point_size: f32,
+    ) -> Result<Font<'static>, Error> {
+        let c_path = match path_to_cstring(path.as_ref()) {
+            Ok(value) => value,
+            Err(error) => return Err(error),
+        };
+        let raw = unsafe { OpenFont(c_path.as_ptr(), point_size) };
+        if raw.is_null() {
+            return Err(get_error());
+        }
+        return Ok(Font::new(self.clone(), raw, None));
+    }
+
+    /// Load a font from an SDL IOStream with the given point size.
+    #[doc(alias = "TTF_OpenFontIO")]
+    pub fn load_font_from_iostream<'r>(
+        &self,
+        iostream: IOStream<'r>,
+        point_size: f32,
+    ) -> Result<Font<'r>, Error> {
+        let raw = unsafe { OpenFontIO(iostream.raw(), false, point_size) };
+        if raw.is_null() {
+            return Err(get_error());
+        }
+        return Ok(Font::new(self.clone(), raw, Some(iostream)));
+    }
+}
+
+impl Clone for Sdl3TtfContext {
+    fn clone(&self) -> Sdl3TtfContext {
+        let previous = TTF_COUNT.fetch_add(1, Ordering::Relaxed);
+        assert!(previous > 0, "cloning an uninitialized SDL_ttf context");
+        return Sdl3TtfContext;
+    }
+}
+
+impl Drop for Sdl3TtfContext {
+    fn drop(&mut self) {
+        let previous = TTF_COUNT.fetch_sub(1, Ordering::Relaxed);
+        assert!(previous > 0, "dropping an uninitialized SDL_ttf context");
+        if previous == 1 {
+            unsafe {
+                Quit();
+            }
+        }
+        return;
+    }
+}
+
+/// Initialize SDL_ttf and return an RAII context guard.
+#[doc(alias = "TTF_Init")]
+pub fn init() -> Result<Sdl3TtfContext, Error> {
+    return Sdl3TtfContext::new();
+}
+
+/// Return true if SDL_ttf has been initialized.
+#[doc(alias = "TTF_WasInit")]
+pub fn has_been_initialized() -> bool {
+    return unsafe { WasInit() == 1 };
+}
+
+/// Get the version of the dynamically linked SDL_ttf library.
+#[doc(alias = "TTF_Version")]
+pub fn get_linked_version() -> i32 {
+    return unsafe { Version() };
+}
+
+enum RenderableText<'a> {
+    Utf8(&'a str),
+    Char(String),
+}
+
+impl RenderableText<'_> {
+    fn convert(&self) -> FontResult<CString> {
+        let bytes: &[u8] = match self {
+            RenderableText::Utf8(text) => text.as_bytes(),
+            RenderableText::Char(text) => text.as_bytes(),
+        };
+        let c_text = match CString::new(bytes) {
+            Ok(value) => value,
+            Err(error) => return Err(FontError::InvalidLatin1Text(error)),
+        };
+        return Ok(c_text);
+    }
+}
+
+/// A loaded TTF font.
+pub struct Font<'iostream> {
+    raw: *mut RawFont,
+    #[allow(dead_code)]
+    context: Sdl3TtfContext,
+    iostream: Option<IOStream<'iostream>>,
+    _marker: PhantomData<*mut ()>,
+}
+
+impl<'r> Drop for Font<'r> {
+    fn drop(&mut self) {
+        if !self.raw.is_null() {
+            unsafe {
+                CloseFont(self.raw);
+            }
+        }
+        return;
+    }
+}
+
+impl<'r> Font<'r> {
+    pub(crate) fn new(
+        context: Sdl3TtfContext,
+        raw: *mut RawFont,
+        iostream: Option<IOStream<'r>>,
+    ) -> Font<'r> {
+        return Font {
+            raw,
+            context,
+            iostream,
+            _marker: PhantomData,
+        };
+    }
+
+    /// Get the raw font pointer.
+    pub fn raw(&self) -> *mut RawFont {
+        return self.raw;
+    }
+
+    /// Copy this font. Fonts created from an IOStream cannot be copied.
+    #[doc(alias = "TTF_CopyFont")]
+    pub fn try_clone(&self) -> Result<Font<'r>, Error> {
+        if self.iostream.is_some() {
+            return Err(Error(String::from("Can't copy Font using IOStream")));
+        }
+        let raw = unsafe { CopyFont(self.raw) };
+        if raw.is_null() {
+            return Err(get_error());
+        }
+        return Ok(Font {
+            raw,
+            context: self.context.clone(),
+            iostream: None,
+            _marker: PhantomData,
+        });
+    }
+
+    /// Start rendering the given UTF-8 text.
+    pub fn render<'a, 'b>(&'a self, text: &'b str) -> PartialRendering<'a, 'b>
+    where
+        'r: 'a,
+    {
+        return PartialRendering {
+            text: RenderableText::Utf8(text),
+            font: self,
+        };
+    }
+
+    /// Start rendering the given character.
+    pub fn render_char<'a>(&'a self, ch: char) -> PartialRendering<'a, 'static>
+    where
+        'r: 'a,
+    {
+        let mut text = String::with_capacity(ch.len_utf8());
+        text.push(ch);
+        return PartialRendering {
+            text: RenderableText::Char(text),
+            font: self,
+        };
+    }
+
+    /// Get the width and height of the given text.
+    #[doc(alias = "TTF_GetStringSize")]
+    pub fn size_of(&self, text: &str) -> FontResult<(u32, u32)> {
+        let c_text = match RenderableText::Utf8(text).convert() {
+            Ok(value) => value,
+            Err(error) => return Err(error),
+        };
+        let mut width: c_int = 0;
+        let mut height: c_int = 0;
+        let ok = unsafe {
+            GetStringSize(
+                self.raw,
+                c_text.as_ptr() as *mut u8,
+                0,
+                &mut width,
+                &mut height,
+            )
+        };
+        if !ok {
+            return Err(FontError::SdlError(get_error()));
+        }
+        return Ok((width as u32, height as u32));
+    }
+
+    /// Get the width and height of the given character.
+    pub fn size_of_char(&self, ch: char) -> FontResult<(u32, u32)> {
+        let mut text = String::with_capacity(ch.len_utf8());
+        text.push(ch);
+        return self.size_of(&text);
+    }
+
+    /// Get the font style flags.
+    #[doc(alias = "TTF_GetFontStyle")]
+    pub fn get_style(&self) -> FontStyle {
+        let flags = unsafe { GetFontStyle(self.raw) };
+        return FontStyle::from_bits(flags.bits());
+    }
+
+    /// Set the font style flags.
+    #[doc(alias = "TTF_SetFontStyle")]
+    pub fn set_style(&mut self, styles: FontStyle) {
+        unsafe {
+            SetFontStyle(self.raw, FontStyleFlags(styles.bits()));
+        }
+        return;
+    }
+
+    /// Add a fallback font for missing glyphs.
+    #[doc(alias = "TTF_AddFallbackFont")]
+    pub fn add_fallback_font(&mut self, other: &Font<'static>) -> Result<(), Error> {
+        let ok = unsafe { AddFallbackFont(self.raw, other.raw) };
+        if !ok {
+            return Err(get_error());
+        }
+        return Ok(());
+    }
+
+    /// Remove a fallback font.
+    #[doc(alias = "TTF_RemoveFallbackFont")]
+    pub fn remove_fallback_font(&mut self, other: &Font<'static>) {
+        unsafe {
+            RemoveFallbackFont(self.raw, other.raw);
+        }
+        return;
+    }
+
+    /// Remove all fallback fonts.
+    #[doc(alias = "TTF_ClearFallbackFonts")]
+    pub fn clear_fallback_font(&mut self) {
+        unsafe {
+            ClearFallbackFonts(self.raw);
+        }
+        return;
+    }
+
+    /// Remove all fallback fonts.
+    #[doc(alias = "TTF_ClearFallbackFonts")]
+    pub fn clear_fallback_fonts(&mut self) {
+        unsafe {
+            ClearFallbackFonts(self.raw);
+        }
+        return;
+    }
+
+    /// Get the font outline width.
+    #[doc(alias = "TTF_GetFontOutline")]
+    pub fn get_outline_width(&self) -> u16 {
+        return unsafe { GetFontOutline(self.raw) } as u16;
+    }
+
+    /// Set the font outline width.
+    #[doc(alias = "TTF_SetFontOutline")]
+    pub fn set_outline_width(&mut self, width: u16) -> bool {
+        return unsafe { SetFontOutline(self.raw, width as c_int) };
+    }
+
+    /// Get the Freetype hinting mode.
+    #[doc(alias = "TTF_GetFontHinting")]
+    pub fn get_hinting(&self) -> Hinting {
+        return unsafe { GetFontHinting(self.raw) };
+    }
+
+    /// Set the Freetype hinting mode.
+    #[doc(alias = "TTF_SetFontHinting")]
+    pub fn set_hinting(&mut self, hinting: Hinting) {
+        unsafe {
+            SetFontHinting(self.raw, hinting);
+        }
+        return;
+    }
+
+    /// Return true if kerning is enabled.
+    #[doc(alias = "TTF_GetFontKerning")]
+    pub fn get_kerning(&self) -> bool {
+        return unsafe { GetFontKerning(self.raw) };
+    }
+
+    /// Set whether kerning is enabled.
+    #[doc(alias = "TTF_SetFontKerning")]
+    pub fn set_kerning(&mut self, kerning: bool) {
+        unsafe {
+            SetFontKerning(self.raw, kerning);
+        }
+        return;
+    }
+
+    /// Get the total height of the font.
+    #[doc(alias = "TTF_GetFontHeight")]
+    pub fn height(&self) -> i32 {
+        return unsafe { GetFontHeight(self.raw) } as i32;
+    }
+
+    /// Get the font ascent.
+    #[doc(alias = "TTF_GetFontAscent")]
+    pub fn ascent(&self) -> i32 {
+        return unsafe { GetFontAscent(self.raw) } as i32;
+    }
+
+    /// Get the font descent (normally negative).
+    #[doc(alias = "TTF_GetFontDescent")]
+    pub fn descent(&self) -> i32 {
+        return unsafe { GetFontDescent(self.raw) } as i32;
+    }
+
+    /// Get the recommended line spacing.
+    #[doc(alias = "TTF_GetFontLineSkip")]
+    pub fn recommended_line_spacing(&self) -> i32 {
+        return unsafe { GetFontLineSkip(self.raw) } as i32;
+    }
+
+    /// Get the line skip setting.
+    #[doc(alias = "TTF_GetFontLineSkip")]
+    pub fn get_line_skip(&self) -> i32 {
+        return unsafe { GetFontLineSkip(self.raw) } as i32;
+    }
+
+    /// Set the line skip setting.
+    #[doc(alias = "TTF_SetFontLineSkip")]
+    pub fn set_line_skip(&mut self, lineskip: i32) {
+        unsafe {
+            SetFontLineSkip(self.raw, lineskip);
+        }
+        return;
+    }
+
+    /// Get the number of faces in this font file.
+    #[doc(alias = "TTF_GetNumFontFaces")]
+    pub fn face_count(&self) -> u16 {
+        return unsafe { GetNumFontFaces(self.raw) } as u16;
+    }
+
+    /// Return true if the current face is fixed width.
+    #[doc(alias = "TTF_FontIsFixedWidth")]
+    pub fn face_is_fixed_width(&self) -> bool {
+        return unsafe { FontIsFixedWidth(self.raw) };
+    }
+
+    /// Return true if the current face is scalable.
+    #[doc(alias = "TTF_FontIsScalable")]
+    pub fn face_is_scalable(&self) -> bool {
+        return unsafe { FontIsScalable(self.raw) };
+    }
+
+    /// Get the family name of the current face.
+    #[doc(alias = "TTF_GetFontFamilyName")]
+    pub fn face_family_name(&self) -> Option<String> {
+        let c_name = unsafe { GetFontFamilyName(self.raw) };
+        if c_name.is_null() {
+            return None;
+        }
+        let name = unsafe { CStr::from_ptr(c_name) };
+        return Some(String::from_utf8_lossy(name.to_bytes()).to_string());
+    }
+
+    /// Get the style name of the current face.
+    #[doc(alias = "TTF_GetFontStyleName")]
+    pub fn face_style_name(&self) -> Option<String> {
+        let c_name = unsafe { GetFontStyleName(self.raw) };
+        if c_name.is_null() {
+            return None;
+        }
+        let name = unsafe { CStr::from_ptr(c_name) };
+        return Some(String::from_utf8_lossy(name.to_bytes()).to_string());
+    }
+
+    /// Return true if the font has a glyph for the character.
+    #[doc(alias = "TTF_FontHasGlyph")]
+    pub fn has_glyph(&self, ch: char) -> bool {
+        return unsafe { FontHasGlyph(self.raw, ch as u32) };
+    }
+
+    /// Return a glyph index-like value if the character is present.
+    #[doc(alias = "TTF_FontHasGlyph")]
+    pub fn find_glyph(&self, ch: char) -> Option<u16> {
+        let present = unsafe { FontHasGlyph(self.raw, ch as u32) };
+        if !present {
+            return None;
+        }
+        return Some(present as u16);
+    }
+
+    /// Get glyph metrics for a character, returning `None` on failure.
+    #[doc(alias = "TTF_GetGlyphMetrics")]
+    pub fn find_glyph_metrics(&self, ch: char) -> Option<GlyphMetrics> {
+        let mut minx: c_int = 0;
+        let mut maxx: c_int = 0;
+        let mut miny: c_int = 0;
+        let mut maxy: c_int = 0;
+        let mut advance: c_int = 0;
+        let ok = unsafe {
+            GetGlyphMetrics(
+                self.raw,
+                ch as u32,
+                &mut minx,
+                &mut maxx,
+                &mut miny,
+                &mut maxy,
+                &mut advance,
+            )
+        };
+        if !ok {
+            return None;
+        }
+        return Some(GlyphMetrics {
+            minx,
+            maxx,
+            miny,
+            maxy,
+            advance,
+        });
+    }
+
+    /// Get glyph metrics for a character.
+    #[doc(alias = "TTF_GetGlyphMetrics")]
+    pub fn glyph_metrics(&self, ch: char) -> Result<GlyphMetrics, Error> {
+        let mut minx: c_int = 0;
+        let mut maxx: c_int = 0;
+        let mut miny: c_int = 0;
+        let mut maxy: c_int = 0;
+        let mut advance: c_int = 0;
+        let ok = unsafe {
+            GetGlyphMetrics(
+                self.raw,
+                ch as u32,
+                &mut minx,
+                &mut maxx,
+                &mut miny,
+                &mut maxy,
+                &mut advance,
+            )
+        };
+        if !ok {
+            return Err(get_error());
+        }
+        return Ok(GlyphMetrics {
+            minx,
+            maxx,
+            miny,
+            maxy,
+            advance,
+        });
+    }
+
+    /// Get the rendered image of a glyph as a surface.
+    #[doc(alias = "TTF_GetGlyphImage")]
+    pub fn glyph_image(&self, ch: char) -> Result<crate::surface::Surface<'static>, Error> {
+        let mut image_type = ImageType::INVALID;
+        let raw = unsafe { GetGlyphImage(self.raw, ch as u32, &mut image_type) };
+        return surface_from_ll::<'static>(raw);
+    }
+
+    /// Get the rendered image of a glyph by index as a surface.
+    #[doc(alias = "TTF_GetGlyphImageForIndex")]
+    pub fn glyph_image_for_index(
+        &self,
+        glyph_index: u32,
+    ) -> Result<crate::surface::Surface<'static>, Error> {
+        let mut image_type = ImageType::INVALID;
+        let raw = unsafe { GetGlyphImageForIndex(self.raw, glyph_index, &mut image_type) };
+        return surface_from_ll::<'static>(raw);
+    }
+
+    /// Get the kerning between two characters.
+    #[doc(alias = "TTF_GetGlyphKerning")]
+    pub fn get_glyph_kerning(&self, previous_ch: char, ch: char) -> Result<i32, Error> {
+        let mut kerning: c_int = 0;
+        let ok = unsafe { GetGlyphKerning(self.raw, previous_ch as u32, ch as u32, &mut kerning) };
+        if !ok {
+            return Err(get_error());
+        }
+        return Ok(kerning);
+    }
+
+    /// Get the current font point size.
+    #[doc(alias = "TTF_GetFontSize")]
+    pub fn get_size(&self) -> Result<f32, Error> {
+        let size = unsafe { GetFontSize(self.raw) };
+        if size == 0.0 {
+            return Err(get_error());
+        }
+        return Ok(size);
+    }
+
+    /// Set the font point size.
+    #[doc(alias = "TTF_SetFontSize")]
+    pub fn set_size(&self, size: f32) -> Result<(), Error> {
+        let ok = unsafe { SetFontSize(self.raw, size) };
+        if !ok {
+            return Err(get_error());
+        }
+        return Ok(());
+    }
+
+    /// Set the font point size and DPI.
+    #[doc(alias = "TTF_SetFontSizeDPI")]
+    pub fn set_size_dpi(&self, point_size: f32, hdpi: i32, vdpi: i32) -> Result<(), Error> {
+        let ok = unsafe { SetFontSizeDPI(self.raw, point_size, hdpi, vdpi) };
+        if !ok {
+            return Err(get_error());
+        }
+        return Ok(());
+    }
+
+    /// Get the font weight.
+    #[doc(alias = "TTF_GetFontWeight")]
+    pub fn get_weight(&self) -> i32 {
+        return unsafe { GetFontWeight(self.raw) } as i32;
+    }
+
+    /// Return true if SDF rendering is enabled.
+    #[doc(alias = "TTF_GetFontSDF")]
+    pub fn is_sdf(&self) -> bool {
+        return unsafe { GetFontSDF(self.raw) };
+    }
+
+    /// Enable or disable SDF rendering.
+    #[doc(alias = "TTF_SetFontSDF")]
+    pub fn set_sdf(&self, enabled: bool) -> Result<(), Error> {
+        let ok = unsafe { SetFontSDF(self.raw, enabled) };
+        if !ok {
+            return Err(get_error());
+        }
+        return Ok(());
+    }
+
+    /// Get the properties associated with this font.
+    #[doc(alias = "TTF_GetFontProperties")]
+    pub fn properties(&self) -> crate::properties::Properties {
+        let id = unsafe { GetFontProperties(self.raw) };
+        return crate::properties::Properties::const_from_ll(id);
+    }
+}
+
+/// A builder for rendering text with a font.
+#[must_use]
+pub struct PartialRendering<'f, 'text> {
+    text: RenderableText<'text>,
+    font: &'f Font<'f>,
+}
+
+impl<'f, 'text> PartialRendering<'f, 'text> {
+    /// Render text in solid mode.
+    #[doc(alias = "TTF_RenderText_Solid")]
+    pub fn solid<'b, T>(self, color: T) -> FontResult<crate::surface::Surface<'b>>
+    where
+        T: Into<crate::pixels::Color>,
+    {
+        let source = match self.text.convert() {
+            Ok(value) => value,
+            Err(error) => return Err(error),
+        };
+        let color_value: crate::pixels::Color = color.into();
+        let raw = unsafe {
+            RenderText_Solid(
+                self.font.raw,
+                source.as_ptr() as *mut u8,
+                0,
+                raw_color(color_value),
+            )
+        };
+        let surface = match surface_from_ll::<'b>(raw) {
+            Ok(value) => value,
+            Err(error) => return Err(FontError::SdlError(error)),
+        };
+        return Ok(surface);
+    }
+
+    /// Render text in shaded mode.
+    #[doc(alias = "TTF_RenderText_Shaded")]
+    pub fn shaded<'b, T>(self, color: T, background: T) -> FontResult<crate::surface::Surface<'b>>
+    where
+        T: Into<crate::pixels::Color>,
+    {
+        let source = match self.text.convert() {
+            Ok(value) => value,
+            Err(error) => return Err(error),
+        };
+        let foreground: crate::pixels::Color = color.into();
+        let background_value: crate::pixels::Color = background.into();
+        let raw = unsafe {
+            RenderText_Shaded(
+                self.font.raw,
+                source.as_ptr() as *mut u8,
+                0,
+                raw_color(foreground),
+                raw_color(background_value),
+            )
+        };
+        let surface = match surface_from_ll::<'b>(raw) {
+            Ok(value) => value,
+            Err(error) => return Err(FontError::SdlError(error)),
+        };
+        return Ok(surface);
+    }
+
+    /// Render text in blended mode.
+    #[doc(alias = "TTF_RenderText_Blended")]
+    pub fn blended<'b, T>(self, color: T) -> FontResult<crate::surface::Surface<'b>>
+    where
+        T: Into<crate::pixels::Color>,
+    {
+        let source = match self.text.convert() {
+            Ok(value) => value,
+            Err(error) => return Err(error),
+        };
+        let color_value: crate::pixels::Color = color.into();
+        let raw = unsafe {
+            RenderText_Blended(
+                self.font.raw,
+                source.as_ptr() as *mut u8,
+                0,
+                raw_color(color_value),
+            )
+        };
+        let surface = match surface_from_ll::<'b>(raw) {
+            Ok(value) => value,
+            Err(error) => return Err(FontError::SdlError(error)),
+        };
+        return Ok(surface);
+    }
+
+    /// Render wrapped text in blended mode.
+    #[doc(alias = "TTF_RenderText_Blended_Wrapped")]
+    pub fn blended_wrapped<'b, T>(
+        self,
+        color: T,
+        wrap_max_width: i32,
+    ) -> FontResult<crate::surface::Surface<'b>>
+    where
+        T: Into<crate::pixels::Color>,
+    {
+        let source = match self.text.convert() {
+            Ok(value) => value,
+            Err(error) => return Err(error),
+        };
+        let color_value: crate::pixels::Color = color.into();
+        let raw = unsafe {
+            RenderText_Blended_Wrapped(
+                self.font.raw,
+                source.as_ptr() as *mut u8,
+                0,
+                raw_color(color_value),
+                wrap_max_width,
+            )
+        };
+        let surface = match surface_from_ll::<'b>(raw) {
+            Ok(value) => value,
+            Err(error) => return Err(FontError::SdlError(error)),
+        };
+        return Ok(surface);
+    }
+
+    /// Render text in LCD subpixel mode.
+    #[doc(alias = "TTF_RenderText_LCD")]
+    pub fn lcd<'b, T>(self, foreground: T, background: T) -> FontResult<crate::surface::Surface<'b>>
+    where
+        T: Into<crate::pixels::Color>,
+    {
+        let source = match self.text.convert() {
+            Ok(value) => value,
+            Err(error) => return Err(error),
+        };
+        let foreground_value: crate::pixels::Color = foreground.into();
+        let background_value: crate::pixels::Color = background.into();
+        let raw = unsafe {
+            RenderText_LCD(
+                self.font.raw,
+                source.as_ptr() as *mut u8,
+                0,
+                raw_color(foreground_value),
+                raw_color(background_value),
+            )
+        };
+        let surface = match surface_from_ll::<'b>(raw) {
+            Ok(value) => value,
+            Err(error) => return Err(FontError::SdlError(error)),
+        };
+        return Ok(surface);
+    }
+
+    /// Render wrapped text in LCD subpixel mode.
+    #[doc(alias = "TTF_RenderText_LCD_Wrapped")]
+    pub fn lcd_wrapped<'b, T>(
+        self,
+        foreground: T,
+        background: T,
+        wrap_max_width: i32,
+    ) -> FontResult<crate::surface::Surface<'b>>
+    where
+        T: Into<crate::pixels::Color>,
+    {
+        let source = match self.text.convert() {
+            Ok(value) => value,
+            Err(error) => return Err(error),
+        };
+        let foreground_value: crate::pixels::Color = foreground.into();
+        let background_value: crate::pixels::Color = background.into();
+        let raw = unsafe {
+            RenderText_LCD_Wrapped(
+                self.font.raw,
+                source.as_ptr() as *mut u8,
+                0,
+                raw_color(foreground_value),
+                raw_color(background_value),
+                wrap_max_width,
+            )
+        };
+        let surface = match surface_from_ll::<'b>(raw) {
+            Ok(value) => value,
+            Err(error) => return Err(FontError::SdlError(error)),
+        };
+        return Ok(surface);
+    }
+}
+
+#[cfg(test)]
+mod ttf_safe_test {
+    use super::*;
+
+    #[test]
+    fn test_font_style_bits() {
+        assert_eq!(FontStyle::NORMAL.bits(), 0, "got/want normal bits");
+        assert_eq!(FontStyle::BOLD.bits(), 1, "got/want bold bits");
+        assert_eq!(FontStyle::ITALIC.bits(), 2, "got/want italic bits");
+        assert_eq!(FontStyle::UNDERLINE.bits(), 4, "got/want underline bits");
+        assert_eq!(
+            FontStyle::STRIKETHROUGH.bits(),
+            8,
+            "got/want strikethrough bits"
+        );
+        let combined = FontStyle::BOLD | FontStyle::UNDERLINE;
+        assert_eq!(combined.bits(), 5, "got/want combined bits");
+        assert!(combined.contains(FontStyle::BOLD), "contains bold");
+        assert!(
+            combined.intersects(FontStyle::UNDERLINE),
+            "intersects underline"
+        );
+        assert!(!combined.contains(FontStyle::ITALIC), "not contains italic");
+        assert_eq!(
+            FontStyle::from_bits_truncate(0xFF).bits(),
+            0x0F,
+            "got/want truncated bits"
+        );
+        assert!(FontStyle::empty().is_empty(), "empty style");
+        return;
+    }
+
+    #[test]
+    fn test_glyph_metrics_default() {
+        let metrics = GlyphMetrics::default();
+        assert_eq!(metrics.minx, 0, "got/want minx");
+        assert_eq!(metrics.maxx, 0, "got/want maxx");
+        assert_eq!(metrics.miny, 0, "got/want miny");
+        assert_eq!(metrics.maxy, 0, "got/want maxy");
+        assert_eq!(metrics.advance, 0, "got/want advance");
+        let other = GlyphMetrics {
+            minx: 1,
+            maxx: 2,
+            miny: 3,
+            maxy: 4,
+            advance: 5,
+        };
+        assert_eq!(other.advance, 5, "got/want advance field");
+        return;
+    }
+
+    #[test]
+    fn test_safe_ttf_signatures_compile() {
+        assert_eq!(
+            core::mem::size_of::<Sdl3TtfContext>(),
+            0,
+            "got/want context size"
+        );
+        assert_eq!(FONT_WEIGHT_BOLD, 700, "got/want bold weight");
+        assert_eq!(FONT_WEIGHT_BLACK, 900, "got/want black weight");
+        assert_eq!(ImageType::SDF as i32, 3, "got/want SDF image type");
+        return;
+    }
 }

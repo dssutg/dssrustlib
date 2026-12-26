@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-exclude = ["encoding/json"]
+exclude = ["encoding/json", "data/podbytes/derive"]
 members = [
   "math/aabb",
   "crypto/aead",
@@ -15,6 +15,7 @@ members = [
   "math/big",
   "data/binary_builder",
   "data/binobj",
+  "data/podbytes",
   "data/pool",
   "crypto/blake2b",
   "crypto/blake2s",

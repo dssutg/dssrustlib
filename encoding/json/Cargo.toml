@@ -5,6 +5,9 @@ edition = "2021"
 description = "A tiny JSON parser, printer and path selector"
 license = "MIT OR Unlicense"
 
+[dependencies]
+tinyjson_derive = { path = "derive" }
+
 [lints.rust]
 # `coverage_nightly`/`coverage` are set by scripts/coverage (see AGENTS.md);
 # they are intentionally applied only to nightly coverage builds.

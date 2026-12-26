@@ -759,3 +759,386 @@ fn sha512_transf(ctx: &mut Context_512, data: &[u8]) {
     }
     return;
 }
+
+fn zero_bytes(data: &mut [u8]) {
+    let mut i = 0usize;
+    while i < data.len() {
+        data[i] = 0;
+        i += 1;
+    }
+    std::hint::black_box(data);
+    return;
+}
+
+/// sha224 returns the one-shot SHA-224 digest of `data`.
+pub fn sha224(data: &[u8]) -> [u8; DIGEST_SIZE_224] {
+    let mut ctx = Context_256::default();
+    init_224(&mut ctx);
+    update(&mut ctx, data);
+    let mut out = [0u8; DIGEST_SIZE_224];
+    r#final(&mut ctx, &mut out);
+    return out;
+}
+
+/// sha256 returns the one-shot SHA-256 digest of `data`.
+pub fn sha256(data: &[u8]) -> [u8; DIGEST_SIZE_256] {
+    let mut ctx = Context_256::default();
+    init_256(&mut ctx);
+    update(&mut ctx, data);
+    let mut out = [0u8; DIGEST_SIZE_256];
+    r#final(&mut ctx, &mut out);
+    return out;
+}
+
+/// sha384 returns the one-shot SHA-384 digest of `data`.
+pub fn sha384(data: &[u8]) -> [u8; DIGEST_SIZE_384] {
+    let mut ctx = Context_512::default();
+    init_384(&mut ctx);
+    update(&mut ctx, data);
+    let mut out = [0u8; DIGEST_SIZE_384];
+    r#final(&mut ctx, &mut out);
+    return out;
+}
+
+/// sha512 returns the one-shot SHA-512 digest of `data`.
+pub fn sha512(data: &[u8]) -> [u8; DIGEST_SIZE_512] {
+    let mut ctx = Context_512::default();
+    init_512(&mut ctx);
+    update(&mut ctx, data);
+    let mut out = [0u8; DIGEST_SIZE_512];
+    r#final(&mut ctx, &mut out);
+    return out;
+}
+
+/// sha512_256 returns the one-shot SHA-512/256 digest of `data`.
+pub fn sha512_256(data: &[u8]) -> [u8; DIGEST_SIZE_512_256] {
+    let mut ctx = Context_512::default();
+    init_512_256(&mut ctx);
+    update(&mut ctx, data);
+    let mut out = [0u8; DIGEST_SIZE_512_256];
+    r#final(&mut ctx, &mut out);
+    return out;
+}
+
+/// Sha224 is an incremental SHA-224 hasher.
+#[derive(Clone, Copy, Debug)]
+pub struct Sha224 {
+    ctx: Context_256,
+}
+
+impl Default for Sha224 {
+    fn default() -> Self {
+        return Sha224::new();
+    }
+}
+
+impl Sha224 {
+    /// new creates an initialized SHA-224 hasher.
+    pub fn new() -> Sha224 {
+        let mut ctx = Context_256::default();
+        init_224(&mut ctx);
+        return Sha224 { ctx: ctx };
+    }
+
+    /// update appends `data` to the hasher.
+    pub fn update(&mut self, data: &[u8]) {
+        update(&mut self.ctx, data);
+        return;
+    }
+
+    /// finalize consumes the hasher and returns the SHA-224 digest.
+    pub fn finalize(mut self) -> [u8; DIGEST_SIZE_224] {
+        let mut out = [0u8; DIGEST_SIZE_224];
+        r#final(&mut self.ctx, &mut out);
+        return out;
+    }
+}
+
+impl std::io::Write for Sha224 {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.update(buf);
+        return Ok(buf.len());
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        return Ok(());
+    }
+}
+
+/// Sha256 is an incremental SHA-256 hasher.
+#[derive(Clone, Copy, Debug)]
+pub struct Sha256 {
+    ctx: Context_256,
+}
+
+impl Default for Sha256 {
+    fn default() -> Self {
+        return Sha256::new();
+    }
+}
+
+impl Sha256 {
+    /// new creates an initialized SHA-256 hasher.
+    pub fn new() -> Sha256 {
+        let mut ctx = Context_256::default();
+        init_256(&mut ctx);
+        return Sha256 { ctx: ctx };
+    }
+
+    /// update appends `data` to the hasher.
+    pub fn update(&mut self, data: &[u8]) {
+        update(&mut self.ctx, data);
+        return;
+    }
+
+    /// finalize consumes the hasher and returns the SHA-256 digest.
+    pub fn finalize(mut self) -> [u8; DIGEST_SIZE_256] {
+        let mut out = [0u8; DIGEST_SIZE_256];
+        r#final(&mut self.ctx, &mut out);
+        return out;
+    }
+}
+
+impl std::io::Write for Sha256 {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.update(buf);
+        return Ok(buf.len());
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        return Ok(());
+    }
+}
+
+/// Sha384 is an incremental SHA-384 hasher.
+#[derive(Clone, Copy, Debug)]
+pub struct Sha384 {
+    ctx: Context_512,
+}
+
+impl Default for Sha384 {
+    fn default() -> Self {
+        return Sha384::new();
+    }
+}
+
+impl Sha384 {
+    /// new creates an initialized SHA-384 hasher.
+    pub fn new() -> Sha384 {
+        let mut ctx = Context_512::default();
+        init_384(&mut ctx);
+        return Sha384 { ctx: ctx };
+    }
+
+    /// update appends `data` to the hasher.
+    pub fn update(&mut self, data: &[u8]) {
+        update(&mut self.ctx, data);
+        return;
+    }
+
+    /// finalize consumes the hasher and returns the SHA-384 digest.
+    pub fn finalize(mut self) -> [u8; DIGEST_SIZE_384] {
+        let mut out = [0u8; DIGEST_SIZE_384];
+        r#final(&mut self.ctx, &mut out);
+        return out;
+    }
+}
+
+impl std::io::Write for Sha384 {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.update(buf);
+        return Ok(buf.len());
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        return Ok(());
+    }
+}
+
+/// Sha512 is an incremental SHA-512 hasher.
+#[derive(Clone, Copy, Debug)]
+pub struct Sha512 {
+    ctx: Context_512,
+}
+
+impl Default for Sha512 {
+    fn default() -> Self {
+        return Sha512::new();
+    }
+}
+
+impl Sha512 {
+    /// new creates an initialized SHA-512 hasher.
+    pub fn new() -> Sha512 {
+        let mut ctx = Context_512::default();
+        init_512(&mut ctx);
+        return Sha512 { ctx: ctx };
+    }
+
+    /// update appends `data` to the hasher.
+    pub fn update(&mut self, data: &[u8]) {
+        update(&mut self.ctx, data);
+        return;
+    }
+
+    /// finalize consumes the hasher and returns the SHA-512 digest.
+    pub fn finalize(mut self) -> [u8; DIGEST_SIZE_512] {
+        let mut out = [0u8; DIGEST_SIZE_512];
+        r#final(&mut self.ctx, &mut out);
+        return out;
+    }
+}
+
+impl std::io::Write for Sha512 {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.update(buf);
+        return Ok(buf.len());
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        return Ok(());
+    }
+}
+
+/// Sha512_256 is an incremental SHA-512/256 hasher.
+#[derive(Clone, Copy, Debug)]
+pub struct Sha512_256 {
+    ctx: Context_512,
+}
+
+impl Default for Sha512_256 {
+    fn default() -> Self {
+        return Sha512_256::new();
+    }
+}
+
+impl Sha512_256 {
+    /// new creates an initialized SHA-512/256 hasher.
+    pub fn new() -> Sha512_256 {
+        let mut ctx = Context_512::default();
+        init_512_256(&mut ctx);
+        return Sha512_256 { ctx: ctx };
+    }
+
+    /// update appends `data` to the hasher.
+    pub fn update(&mut self, data: &[u8]) {
+        update(&mut self.ctx, data);
+        return;
+    }
+
+    /// finalize consumes the hasher and returns the SHA-512/256 digest.
+    pub fn finalize(mut self) -> [u8; DIGEST_SIZE_512_256] {
+        let mut out = [0u8; DIGEST_SIZE_512_256];
+        r#final(&mut self.ctx, &mut out);
+        return out;
+    }
+}
+
+impl std::io::Write for Sha512_256 {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.update(buf);
+        return Ok(buf.len());
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        return Ok(());
+    }
+}
+
+/// Hasher224 is an alias for [Sha224].
+pub type Hasher224 = Sha224;
+/// Hasher256 is an alias for [Sha256].
+pub type Hasher256 = Sha256;
+/// Hasher384 is an alias for [Sha384].
+pub type Hasher384 = Sha384;
+/// Hasher512 is an alias for [Sha512].
+pub type Hasher512 = Sha512;
+/// Hasher512_256 is an alias for [Sha512_256].
+pub type Hasher512_256 = Sha512_256;
+
+/// hmac_sha256 computes RFC 2104 HMAC-SHA-256 over `data` with `key`, returning the 32-byte tag.
+/// Keys longer than the 64-byte SHA-256 block size are hashed first with SHA-256.
+///
+/// ```
+/// use sha2::hmac_sha256;
+///
+/// // RFC 4231 test case 1.
+/// let key = [0x0b; 20];
+/// let tag = hmac_sha256(&key, b"Hi There");
+/// assert_eq!(tag[0], 0xb0);
+/// assert_eq!(tag[31], 0xf7);
+/// ```
+pub fn hmac_sha256(key: &[u8], data: &[u8]) -> [u8; DIGEST_SIZE_256] {
+    let parts: [&[u8]; 1] = [data];
+    return hmac_sha256_parts(key, &parts);
+}
+
+/// hmac_sha256_parts computes RFC 2104 HMAC-SHA-256 over the concatenation of `parts`, in order,
+/// without requiring the caller to join the parts into one buffer. The key handling matches
+/// [hmac_sha256].
+pub fn hmac_sha256_parts(key: &[u8], parts: &[&[u8]]) -> [u8; DIGEST_SIZE_256] {
+    let mut k0 = [0u8; BLOCK_SIZE_256];
+    if key.len() > BLOCK_SIZE_256 {
+        let hashed_key = sha256(key);
+        let mut i = 0usize;
+        while i < DIGEST_SIZE_256 {
+            k0[i] = hashed_key[i];
+            i += 1;
+        }
+    } else {
+        let mut i = 0usize;
+        while i < key.len() {
+            k0[i] = key[i];
+            i += 1;
+        }
+    }
+
+    let mut ipad = [0u8; BLOCK_SIZE_256];
+    let mut opad = [0u8; BLOCK_SIZE_256];
+    let mut i = 0usize;
+    while i < BLOCK_SIZE_256 {
+        ipad[i] = k0[i] ^ 0x36;
+        opad[i] = k0[i] ^ 0x5c;
+        i += 1;
+    }
+
+    let mut inner = Sha256::new();
+    inner.update(&ipad);
+    let mut pi = 0usize;
+    while pi < parts.len() {
+        inner.update(parts[pi]);
+        pi += 1;
+    }
+    let mut inner_digest = inner.finalize();
+
+    let mut outer = Sha256::new();
+    outer.update(&opad);
+    outer.update(&inner_digest);
+    let out = outer.finalize();
+
+    zero_bytes(&mut k0);
+    zero_bytes(&mut ipad);
+    zero_bytes(&mut opad);
+    zero_bytes(&mut inner_digest);
+    return out;
+}
+
+/// verify_hmac_sha256 recomputes HMAC-SHA-256 over `data` with `key` and compares it to `tag`
+/// with a constant-time accumulation over the 32 tag bytes. It returns false if `tag` is not
+/// 32 bytes long.
+pub fn verify_hmac_sha256(key: &[u8], data: &[u8], tag: &[u8]) -> bool {
+    if tag.len() != DIGEST_SIZE_256 {
+        return false;
+    }
+    let expected = hmac_sha256(key, data);
+    let mut diff = 0u8;
+    let mut i = 0usize;
+    while i < DIGEST_SIZE_256 {
+        diff |= expected[i] ^ tag[i];
+        i += 1;
+    }
+    if diff == 0 {
+        return true;
+    }
+    return false;
+}

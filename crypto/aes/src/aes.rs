@@ -633,3 +633,296 @@ pub fn reset_gcm(ctx: &mut Context_GCM) {
     ctx._is_initialized = false;
     return;
 }
+
+/// Cbc_Error reports why a safe AES-CBC/PKCS#7 operation was rejected.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Cbc_Error {
+    /// The key is not 16, 24 or 32 bytes long.
+    InvalidKeySize,
+    /// The ciphertext is empty or its length is not a multiple of [BLOCK_SIZE].
+    InvalidCiphertextLength,
+    /// The decrypted plaintext does not end with valid PKCS#7 padding.
+    InvalidPadding,
+}
+
+impl std::fmt::Display for Cbc_Error {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Cbc_Error::InvalidKeySize => return write!(f, "invalid AES key size"),
+            Cbc_Error::InvalidCiphertextLength => {
+                return write!(f, "invalid AES-CBC ciphertext length");
+            }
+            Cbc_Error::InvalidPadding => return write!(f, "invalid PKCS#7 padding"),
+        }
+    }
+}
+
+impl std::error::Error for Cbc_Error {}
+
+fn is_valid_aes_key(key: &[u8]) -> bool {
+    if key.len() == KEY_SIZE_128 || key.len() == KEY_SIZE_192 || key.len() == KEY_SIZE_256 {
+        return true;
+    }
+    return false;
+}
+
+/// pkcs7_padding_len returns the number of padding bytes PKCS#7 appends to `data` with `block_size`.
+/// `block_size` must be in the range 1..=255 because each padding byte stores the padding length.
+pub fn pkcs7_padding_len(data: &[u8], block_size: usize) -> usize {
+    assert!(
+        block_size >= 1 && block_size <= 255,
+        "crypto/aes: invalid PKCS#7 block size"
+    );
+    let rem = data.len() % block_size;
+    return block_size - rem;
+}
+
+/// pkcs7_pad returns `data` followed by PKCS#7 padding for `block_size`.
+/// `block_size` must be in the range 1..=255. An empty input or an input whose length is a
+/// multiple of `block_size` gets one full block of padding.
+pub fn pkcs7_pad(data: &[u8], block_size: usize) -> Vec<u8> {
+    let pad_len = pkcs7_padding_len(data, block_size);
+    let total = data.len() + pad_len;
+    let mut out = Vec::with_capacity(total);
+    out.extend_from_slice(data);
+    let pad = pad_len as u8;
+    let mut i = 0usize;
+    while i < pad_len {
+        out.push(pad);
+        i += 1;
+    }
+    return out;
+}
+
+/// pkcs7_unpad validates and strips PKCS#7 padding from `data`, returning the plaintext on success.
+/// It returns `None` when `block_size` is outside 1..=255, `data` is empty or not a multiple of
+/// `block_size`, or the trailing padding is invalid. Padding bytes are checked without an early
+/// exit once the candidate length is known.
+pub fn pkcs7_unpad(data: &[u8], block_size: usize) -> Option<Vec<u8>> {
+    if block_size == 0 || block_size > 255 {
+        return None;
+    }
+    if data.is_empty() || data.len() % block_size != 0 {
+        return None;
+    }
+    let last = data[data.len() - 1];
+    let pad = last as usize;
+    if pad == 0 || pad > block_size || pad > data.len() {
+        return None;
+    }
+    let start = data.len() - pad;
+    let mut diff = 0u8;
+    let mut i = start;
+    while i < data.len() {
+        diff |= data[i] ^ last;
+        i += 1;
+    }
+    if diff != 0 {
+        return None;
+    }
+    let mut out = Vec::with_capacity(start);
+    out.extend_from_slice(&data[..start]);
+    return Some(out);
+}
+
+/// Context_CBC is a keyed AES-CBC instance. It stores the cipher and the chaining IV used by
+/// cbc_encrypt_update/cbc_decrypt_update; one-shot callers can use encrypt_cbc_pkcs7 and
+/// decrypt_cbc_pkcs7 instead.
+#[derive(Default)]
+pub struct Context_CBC {
+    _impl: ct64::Context,
+    _iv: [u8; BLOCK_SIZE],
+    _is_initialized: bool,
+}
+
+/// init_cbc initializes a [Context_CBC] with the provided key and IV.
+/// The key must be 16, 24 or 32 bytes and the IV must be [BLOCK_SIZE] bytes.
+pub fn init_cbc(ctx: &mut Context_CBC, key: &[u8], iv: &[u8], impl_kind: Implementation) {
+    assert!(is_valid_aes_key(key), "crypto/aes: invalid AES key size");
+    assert!(iv.len() == BLOCK_SIZE, "crypto/aes: invalid CBC IV size");
+    let _ = impl_kind;
+    ctx._impl = ct64::Context::default();
+    ctx._impl.init(key);
+    ctx._iv = [0u8; BLOCK_SIZE];
+    ctx._iv.copy_from_slice(iv);
+    ctx._is_initialized = true;
+    return;
+}
+
+/// reset_cbc sanitizes the [Context_CBC]. The [Context_CBC] must be re-initialized to be used again.
+pub fn reset_cbc(ctx: &mut Context_CBC) {
+    ctx._impl.reset();
+    zero_explicit(&mut ctx._iv);
+    ctx._is_initialized = false;
+    return;
+}
+
+fn cbc_encrypt_core(ctx: &mut Context_CBC, dst: &mut [u8], src: &[u8], iv: &[u8]) {
+    assert!(ctx._is_initialized);
+    assert!(dst.len() == src.len(), "crypto/aes: invalid dst size");
+    assert!(
+        src.len() % BLOCK_SIZE == 0,
+        "crypto/aes: invalid CBC data length"
+    );
+    assert!(iv.len() == BLOCK_SIZE, "crypto/aes: invalid CBC IV size");
+
+    let mut chain = [0u8; BLOCK_SIZE];
+    chain.copy_from_slice(iv);
+    let mut off = 0usize;
+    while off < src.len() {
+        let mut block = [0u8; BLOCK_SIZE];
+        let mut i = 0usize;
+        while i < BLOCK_SIZE {
+            block[i] = src[off + i] ^ chain[i];
+            i += 1;
+        }
+        ctx._impl
+            .encrypt_block(&mut dst[off..off + BLOCK_SIZE], &block);
+        chain.copy_from_slice(&dst[off..off + BLOCK_SIZE]);
+        zero_explicit(&mut block);
+        off += BLOCK_SIZE;
+    }
+    ctx._iv = chain;
+    zero_explicit(&mut chain);
+    return;
+}
+
+fn cbc_decrypt_core(ctx: &mut Context_CBC, dst: &mut [u8], src: &[u8], iv: &[u8]) {
+    assert!(ctx._is_initialized);
+    assert!(dst.len() == src.len(), "crypto/aes: invalid dst size");
+    assert!(
+        src.len() % BLOCK_SIZE == 0,
+        "crypto/aes: invalid CBC data length"
+    );
+    assert!(iv.len() == BLOCK_SIZE, "crypto/aes: invalid CBC IV size");
+
+    let mut chain = [0u8; BLOCK_SIZE];
+    chain.copy_from_slice(iv);
+    let mut off = 0usize;
+    while off < src.len() {
+        let mut ciphertext_block = [0u8; BLOCK_SIZE];
+        ciphertext_block.copy_from_slice(&src[off..off + BLOCK_SIZE]);
+        let mut block = [0u8; BLOCK_SIZE];
+        ctx._impl.decrypt_block(&mut block, &ciphertext_block);
+        let mut i = 0usize;
+        while i < BLOCK_SIZE {
+            block[i] ^= chain[i];
+            i += 1;
+        }
+        dst[off..off + BLOCK_SIZE].copy_from_slice(&block);
+        chain = ciphertext_block;
+        zero_explicit(&mut block);
+        zero_explicit(&mut ciphertext_block);
+        off += BLOCK_SIZE;
+    }
+    ctx._iv = chain;
+    zero_explicit(&mut chain);
+    return;
+}
+
+/// cbc_encrypt encrypts every [BLOCK_SIZE] block of `src` into `dst` with CBC chaining starting
+/// from `iv`, which must be [BLOCK_SIZE] bytes. `dst` and `src` must have the same length, a
+/// multiple of [BLOCK_SIZE]. The final chaining value is retained in `ctx` for
+/// cbc_encrypt_update.
+pub fn cbc_encrypt(ctx: &mut Context_CBC, dst: &mut [u8], src: &[u8], iv: &[u8]) {
+    cbc_encrypt_core(ctx, dst, src, iv);
+    return;
+}
+
+/// cbc_decrypt decrypts every [BLOCK_SIZE] block of `src` into `dst` with CBC chaining starting
+/// from `iv`, which must be [BLOCK_SIZE] bytes. `dst` and `src` must have the same length, a
+/// multiple of [BLOCK_SIZE]. The final ciphertext block is retained in `ctx` as the next
+/// chaining value for cbc_decrypt_update.
+pub fn cbc_decrypt(ctx: &mut Context_CBC, dst: &mut [u8], src: &[u8], iv: &[u8]) {
+    cbc_decrypt_core(ctx, dst, src, iv);
+    return;
+}
+
+/// cbc_encrypt_update continues CBC encryption from the chaining value retained in `ctx`.
+pub fn cbc_encrypt_update(ctx: &mut Context_CBC, dst: &mut [u8], src: &[u8]) {
+    assert!(ctx._is_initialized);
+    let iv = ctx._iv;
+    cbc_encrypt_core(ctx, dst, src, &iv);
+    return;
+}
+
+/// cbc_decrypt_update continues CBC decryption from the chaining value retained in `ctx`.
+pub fn cbc_decrypt_update(ctx: &mut Context_CBC, dst: &mut [u8], src: &[u8]) {
+    assert!(ctx._is_initialized);
+    let iv = ctx._iv;
+    cbc_decrypt_core(ctx, dst, src, &iv);
+    return;
+}
+
+/// encrypt_cbc_pkcs7 pads `plaintext` with PKCS#7 and encrypts it in AES-CBC mode.
+/// Returns [Cbc_Error::InvalidKeySize] if `key` is not 16, 24 or 32 bytes; other inputs are safe
+/// and never panic. An empty plaintext produces one ciphertext block.
+pub fn encrypt_cbc_pkcs7(
+    key: &[u8],
+    iv: &[u8; BLOCK_SIZE],
+    plaintext: &[u8],
+) -> Result<Vec<u8>, Cbc_Error> {
+    if !is_valid_aes_key(key) {
+        return Err(Cbc_Error::InvalidKeySize);
+    }
+    let mut padded = pkcs7_pad(plaintext, BLOCK_SIZE);
+    let mut out = vec![0u8; padded.len()];
+    let mut ctx = Context_CBC::default();
+    init_cbc(&mut ctx, key, &iv[..], Implementation::Portable);
+    cbc_encrypt(&mut ctx, &mut out, &padded, &iv[..]);
+    reset_cbc(&mut ctx);
+    zero_explicit(&mut padded);
+    return Ok(out);
+}
+
+/// decrypt_cbc_pkcs7 decrypts AES-CBC ciphertext and validates/removes its PKCS#7 padding.
+/// Returns [Cbc_Error::InvalidKeySize] for a key that is not 16, 24 or 32 bytes,
+/// [Cbc_Error::InvalidCiphertextLength] for an empty or non-block-multiple ciphertext, and
+/// [Cbc_Error::InvalidPadding] when the padding is malformed. Other inputs are safe and never
+/// panic; the plaintext buffer is zeroed when padding validation fails.
+pub fn decrypt_cbc_pkcs7(
+    key: &[u8],
+    iv: &[u8; BLOCK_SIZE],
+    ciphertext: &[u8],
+) -> Result<Vec<u8>, Cbc_Error> {
+    if !is_valid_aes_key(key) {
+        return Err(Cbc_Error::InvalidKeySize);
+    }
+    if ciphertext.is_empty() || ciphertext.len() % BLOCK_SIZE != 0 {
+        return Err(Cbc_Error::InvalidCiphertextLength);
+    }
+    let mut out = vec![0u8; ciphertext.len()];
+    let mut ctx = Context_CBC::default();
+    init_cbc(&mut ctx, key, &iv[..], Implementation::Portable);
+    cbc_decrypt(&mut ctx, &mut out, ciphertext, &iv[..]);
+    reset_cbc(&mut ctx);
+    let unpadded = pkcs7_unpad(&out, BLOCK_SIZE);
+    match unpadded {
+        Some(plaintext) => {
+            zero_explicit(&mut out);
+            return Ok(plaintext);
+        }
+        None => {
+            zero_explicit(&mut out);
+            return Err(Cbc_Error::InvalidPadding);
+        }
+    }
+}
+
+/// One-shot aliases for CBC with PKCS#7 padding.
+pub fn encrypt_cbc(
+    key: &[u8],
+    iv: &[u8; BLOCK_SIZE],
+    plaintext: &[u8],
+) -> Result<Vec<u8>, Cbc_Error> {
+    return encrypt_cbc_pkcs7(key, iv, plaintext);
+}
+
+/// One-shot aliases for CBC with PKCS#7 padding.
+pub fn decrypt_cbc(
+    key: &[u8],
+    iv: &[u8; BLOCK_SIZE],
+    ciphertext: &[u8],
+) -> Result<Vec<u8>, Cbc_Error> {
+    return decrypt_cbc_pkcs7(key, iv, ciphertext);
+}

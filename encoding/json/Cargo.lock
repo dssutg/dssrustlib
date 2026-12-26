@@ -5,3 +5,10 @@ version = 4
 [[package]]
 name = "tinyjson"
 version = "0.1.0"
+dependencies = [
+ "tinyjson_derive",
+]
+
+[[package]]
+name = "tinyjson_derive"
+version = "0.1.0"

@@ -1,5 +1,5 @@
 //! Float scalar abstraction and the software binary16 type used by `linalg`.
-//! The half type supplies the bit layout, conversion and arithmetic needed by the f16-suffixed paths and the HLSL `half` aliases.
+//! The half type supplies a software binary16 bit layout, conversion to and from `f64`, and arithmetic.
 
 use std::fmt;
 use std::ops::{Add, Div, Mul, Neg, Sub};
