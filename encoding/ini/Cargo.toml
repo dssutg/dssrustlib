@@ -1,0 +1,6 @@
+[package]
+name = "ini"
+version = "0.1.0"
+edition = "2021"
+description = "Reader and writer for INI-style key/value sections"
+license = "MIT OR Unlicense"

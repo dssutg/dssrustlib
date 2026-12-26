@@ -1,0 +1,6 @@
+[package]
+name = "hxa"
+version = "0.1.0"
+edition = "2021"
+description = "Reader and writer for Eskil Steenberg's HxA 3D asset format"
+license = "MIT OR Unlicense"

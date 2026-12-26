@@ -1,0 +1,8 @@
+Noise protocol test vectors used by src/noise_test.rs.
+
+  snow.txt          (Noise/snow test vectors; MIT/Apache-2.0 licensed by the snow authors)
+  noise-c-basic.txt (noise-c basic test vectors; MIT licensed by the noise-c authors)
+  cacophony.txt     (Cacophony test vectors; MIT licensed by the cacophony authors)
+
+They are copied verbatim from the upstream repositories so the test harness runs
+the same deterministic vectors.

@@ -4,19 +4,20 @@
 
 A collection of standalone Rust utility crates, one Cargo workspace at the repo
 root. The crates are independent: **no crate depends on another crate in this
-workspace**, and none of them has an external dependency. Each top-level
-directory is one crate (`aabb/`, `binary_builder/`, `binobj/`, …), and the
-workspace `members` list in `Cargo.toml` is the index of them.
+workspace**, and none of them has an external dependency. Crates are grouped
+under category directories (`math/aabb/`, `data/binobj/`, `crypto/sha2/`,
+`encoding/entity/`, …), and the workspace `members` list in `Cargo.toml` is the
+index of them.
 
-Every crate is a port of an earlier implementation, so the code keeps the
-original API's flat, free-function shape (`rect_grow(r, m)`, `box_intersects(a, b)`,
-`btree_clone(t)`) instead of turning everything into methods. Type and constant
-names also keep the original spelling, which is why most crates start with
+Crates keep a flat, free-function API shape (`rect_grow(r, m)`,
+`box_intersects(a, b)`, `btree_clone(t)`) instead of turning everything into
+methods. Type and constant names keep their established spelling, which is why
+most crates start with
 `#![allow(non_camel_case_types, non_upper_case_globals)]`.
 
 ## Coding style
 
-All code in this repository, including ports and tests, must follow
+All code in this repository, including tests, must follow
 [ORTHODOX-RUST.md](ORTHODOX-RUST.md). Read it before writing or reviewing code.
 
 ## Commands
@@ -34,31 +35,34 @@ There is no Makefile, no CI, and no code generation. `cargo` is usually at
 
 ## Layout
 
-- `<crate>/Cargo.toml`, `<crate>/src/*.rs`.
+- `<category>/<crate>/Cargo.toml`, `<category>/<crate>/src/*.rs`.
+- Do not duplicate a category and crate name. When they are the same, the crate
+  files live directly in the category directory (`terminal/Cargo.toml`,
+  `image/Cargo.toml`), while sibling crates stay below it (`terminal/ansi/`,
+  `image/png/`).
 - Tests live next to the code they exercise, as `#[cfg(test)] mod <name>_test;`
   in `src/lib.rs`, with the actual tests in `src/<name>_test.rs`. Some crates
-  also have tests directly in `src/lib.rs` (e.g. `filepos`).
-- `dxt/SPEC.md` and `diamond_square/SPEC.md` document their algorithms;
-  `tilemap/docs/isometric_tile_map_culling.png` is the culling diagram the
-  isometric row-window math refers to.
-- `rect_pack` and `btree` are ports from C libraries, and `textedit` is a port
-  of `stb_textedit.h`; their headers carry the attribution.
+  also have tests directly in `src/lib.rs` (e.g. `text/filepos`).
+- `graphics/dxt/SPEC.md` and `math/diamond_square/SPEC.md` document their
+  algorithms; `graphics/tilemap/docs/isometric_tile_map_culling.png` is the
+  culling diagram the isometric row-window math refers to.
+- Third-party material and attribution notices live in crate headers and license
+  files where applicable.
 
-## Port conventions
+## Compatibility conventions
 
-- Comments beginning `[port]` record where the Rust code deliberately differs
-  from the original (ownership replacing allocators, descriptor-driven walking
-  replacing runtime reflection, dropped allocator tests, …). Keep them accurate
-  when you change the code; they are the map for anyone comparing the two.
-- `unsafe` appears only where the port must reproduce raw-memory behaviour
-  (`binobj`'s typed encode/decode and its mirrored runtime records). Everything
-  else is safe Rust, and the managed shapes own their memory.
+- Implementation notes record deliberate design choices (ownership replacing
+  allocators, descriptor-driven walking replacing runtime reflection, omitted
+  allocator tests, …). Keep them accurate when changing code.
+- `unsafe` appears only where raw-memory or FFI behaviour requires it (`binobj`'s
+  typed encode/decode, the TLSF allocator, SDL3 bindings, and a few platform
+  calls). Everything else is safe Rust, and managed values own their memory.
 - The typed `binobj` surface is descriptor-driven: because Rust has no runtime
   reflection, `marshal`/`unmarshal`/`decode` take the value's address plus the
   mirrored `alias::Type_Info` record instead of a compile-time type parameter.
-- Names that mirror the original's are intentional (`Vec2`, `Type_Info`,
-  `File_State`, `Undo_State`, …). Do not rename them to idiomatic Rust casing
-  without a reason; the lint allows at the crate roots exist for this.
+- Established names (`Vec2`, `Type_Info`, `File_State`, `Undo_State`, …) are
+  intentional. Do not rename them to idiomatic Rust casing without a reason; the
+  crate-root lint allows exist for this.
 
 ## Behaviour contracts (do not break)
 
@@ -67,7 +71,7 @@ read the crate's module docs and tests before changing them.
 
 - **`aabb`**: intervals are closed; every normal is the direction that
   separates (the direction a caller adds); an MTV resolves exactly one axis;
-  `sweep_*_pair` normals are in the first body's frame. `aabb/src/lib.rs` and
+  `sweep_*_pair` normals are in the first body's frame. `math/aabb/src/lib.rs` and
   the test file spell the full contract out.
 - **`binobj`**: descriptors are transmitted once per type and keyed by the
   identity of the type record; structs match fields by name, and zero-valued
@@ -106,12 +110,10 @@ read the crate's module docs and tests before changing them.
 - `diamond_square`'s allocator test installs a thread-local tracking wrapper
   around `System`; the counting is opt-in per test thread, so it does not affect
   the rest of the suite.
-- Two original allocator-accounting tests are intentionally not ported:
-  `binobj`'s `test_allocator_is_used` and `dxt`'s `test_no_allocations` (Rust
-  ownership replaces the allocator bookkeeping). The behaviour they covered is
-  asserted by the round-trip tests. `frame_rater` and `tilemap` have one extra
-  test each (`test_clock` and `test_run_for_each`) that the original did not
-  have.
+- Allocator-accounting tests are intentionally omitted for `binobj` and `dxt`
+  because Rust ownership replaces the allocator bookkeeping; round-trip tests
+  assert the same behaviour. `frame_rater` and `tilemap` include `test_clock` and
+  `test_run_for_each` as additional coverage.
 
 ## Adding a crate
 

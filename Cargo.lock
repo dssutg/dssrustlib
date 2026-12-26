@@ -7,7 +7,43 @@ name = "aabb"
 version = "0.1.0"
 
 [[package]]
+name = "aead"
+version = "0.1.0"
+
+[[package]]
+name = "aegis"
+version = "0.1.0"
+
+[[package]]
+name = "aes"
+version = "0.1.0"
+
+[[package]]
+name = "ansi"
+version = "0.1.0"
+
+[[package]]
 name = "arena"
+version = "0.1.0"
+
+[[package]]
+name = "argon2id"
+version = "0.1.0"
+
+[[package]]
+name = "asn1"
+version = "0.1.0"
+
+[[package]]
+name = "base32"
+version = "0.1.0"
+
+[[package]]
+name = "base64"
+version = "0.1.0"
+
+[[package]]
+name = "big"
 version = "0.1.0"
 
 [[package]]
@@ -19,7 +55,23 @@ name = "binobj"
 version = "0.1.0"
 
 [[package]]
+name = "blake2b"
+version = "0.1.0"
+
+[[package]]
+name = "blake2s"
+version = "0.1.0"
+
+[[package]]
+name = "bmp"
+version = "0.1.0"
+
+[[package]]
 name = "bnf"
+version = "0.1.0"
+
+[[package]]
+name = "bng"
 version = "0.1.0"
 
 [[package]]
@@ -27,7 +79,43 @@ name = "btree"
 version = "0.1.0"
 
 [[package]]
+name = "bzip2"
+version = "0.1.0"
+
+[[package]]
+name = "cbor"
+version = "0.1.0"
+
+[[package]]
+name = "cert_store"
+version = "0.1.0"
+
+[[package]]
+name = "chacha20"
+version = "0.1.0"
+
+[[package]]
+name = "chacha20poly1305"
+version = "0.1.0"
+
+[[package]]
+name = "cmplx"
+version = "0.1.0"
+
+[[package]]
 name = "colors"
+version = "0.1.0"
+
+[[package]]
+name = "csv"
+version = "0.1.0"
+
+[[package]]
+name = "deflate"
+version = "0.1.0"
+
+[[package]]
+name = "deoxysii"
 version = "0.1.0"
 
 [[package]]
@@ -35,11 +123,47 @@ name = "diamond_square"
 version = "0.1.0"
 
 [[package]]
+name = "diff"
+version = "0.1.0"
+
+[[package]]
 name = "dxt"
 version = "0.1.0"
 
 [[package]]
+name = "ease"
+version = "0.1.0"
+
+[[package]]
+name = "ecdh"
+version = "0.1.0"
+
+[[package]]
+name = "ecdsa"
+version = "0.1.0"
+
+[[package]]
+name = "ed25519"
+version = "0.1.0"
+
+[[package]]
+name = "entity"
+version = "0.1.0"
+
+[[package]]
 name = "filepos"
+version = "0.1.0"
+
+[[package]]
+name = "filters"
+version = "0.1.0"
+
+[[package]]
+name = "fixed"
+version = "0.1.0"
+
+[[package]]
+name = "flags"
 version = "0.1.0"
 
 [[package]]
@@ -51,7 +175,43 @@ name = "grid_buckets"
 version = "0.1.0"
 
 [[package]]
+name = "gzip"
+version = "0.1.0"
+
+[[package]]
+name = "hash"
+version = "0.1.0"
+
+[[package]]
+name = "hex"
+version = "0.1.0"
+
+[[package]]
+name = "hkdf"
+version = "0.1.0"
+
+[[package]]
+name = "hmac"
+version = "0.1.0"
+
+[[package]]
+name = "hxa"
+version = "0.1.0"
+
+[[package]]
 name = "i18n"
+version = "0.1.0"
+
+[[package]]
+name = "image"
+version = "0.1.0"
+
+[[package]]
+name = "ini"
+version = "0.1.0"
+
+[[package]]
+name = "jpeg"
 version = "0.1.0"
 
 [[package]]
@@ -59,7 +219,19 @@ name = "jsonc"
 version = "0.1.0"
 
 [[package]]
+name = "keccak"
+version = "0.1.0"
+
+[[package]]
+name = "kmac"
+version = "0.1.0"
+
+[[package]]
 name = "kvcfg"
+version = "0.1.0"
+
+[[package]]
+name = "linalg"
 version = "0.1.0"
 
 [[package]]
@@ -67,7 +239,79 @@ name = "logger"
 version = "0.1.0"
 
 [[package]]
+name = "lru"
+version = "0.1.0"
+
+[[package]]
+name = "lz4"
+version = "0.1.0"
+
+[[package]]
+name = "lzma"
+version = "0.1.0"
+
+[[package]]
+name = "math_noise"
+version = "0.1.0"
+
+[[package]]
+name = "md5"
+version = "0.1.0"
+
+[[package]]
+name = "mldsa"
+version = "0.1.0"
+
+[[package]]
+name = "mlkem"
+version = "0.1.0"
+
+[[package]]
+name = "netpbm"
+version = "0.1.0"
+
+[[package]]
+name = "noise"
+version = "0.1.0"
+
+[[package]]
 name = "octree"
+version = "0.1.0"
+
+[[package]]
+name = "pbkdf2"
+version = "0.1.0"
+
+[[package]]
+name = "pem"
+version = "0.1.0"
+
+[[package]]
+name = "pkzip_legacy"
+version = "0.1.0"
+
+[[package]]
+name = "png"
+version = "0.1.0"
+
+[[package]]
+name = "poly1305"
+version = "0.1.0"
+
+[[package]]
+name = "pool"
+version = "0.1.0"
+
+[[package]]
+name = "ppmd"
+version = "0.1.0"
+
+[[package]]
+name = "qoi"
+version = "0.1.0"
+
+[[package]]
+name = "rand"
 version = "0.1.0"
 
 [[package]]
@@ -75,7 +319,67 @@ name = "rect_pack"
 version = "0.1.0"
 
 [[package]]
+name = "regex"
+version = "0.1.0"
+
+[[package]]
+name = "ristretto255"
+version = "0.1.0"
+
+[[package]]
+name = "rsa"
+version = "0.1.0"
+
+[[package]]
+name = "sdl3"
+version = "0.1.0"
+
+[[package]]
+name = "sevenz"
+version = "0.1.0"
+
+[[package]]
+name = "sha1"
+version = "0.1.0"
+
+[[package]]
+name = "sha2"
+version = "0.1.0"
+
+[[package]]
+name = "sha3"
+version = "0.1.0"
+
+[[package]]
+name = "shake"
+version = "0.1.0"
+
+[[package]]
+name = "shoco"
+version = "0.1.0"
+
+[[package]]
+name = "siphash"
+version = "0.1.0"
+
+[[package]]
+name = "sm3"
+version = "0.1.0"
+
+[[package]]
+name = "tar"
+version = "0.1.0"
+
+[[package]]
+name = "terminal"
+version = "0.1.0"
+
+[[package]]
 name = "textedit"
+version = "0.1.0"
+
+[[package]]
+name = "tga"
 version = "0.1.0"
 
 [[package]]
@@ -83,5 +387,65 @@ name = "tilemap"
 version = "0.1.0"
 
 [[package]]
+name = "time"
+version = "0.1.0"
+
+[[package]]
+name = "tls"
+version = "0.1.0"
+
+[[package]]
+name = "tlsf"
+version = "0.1.0"
+
+[[package]]
+name = "tuplehash"
+version = "0.1.0"
+
+[[package]]
+name = "turboshake"
+version = "0.1.0"
+
+[[package]]
+name = "unicode"
+version = "0.1.0"
+
+[[package]]
 name = "utils"
+version = "0.1.0"
+
+[[package]]
+name = "uuid"
+version = "0.1.0"
+
+[[package]]
+name = "varint"
+version = "0.1.0"
+
+[[package]]
+name = "x25519"
+version = "0.1.0"
+
+[[package]]
+name = "x448"
+version = "0.1.0"
+
+[[package]]
+name = "x509"
+version = "0.1.0"
+
+[[package]]
+name = "xml"
+version = "0.1.0"
+
+[[package]]
+name = "xz"
+version = "0.1.0"
+
+[[package]]
+name = "zip"
+version = "0.1.0"
+
+[[package]]
+name = "zlib"
 version = "0.1.0"
