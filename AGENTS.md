@@ -14,6 +14,11 @@ original API's flat, free-function shape (`rect_grow(r, m)`, `box_intersects(a, 
 names also keep the original spelling, which is why most crates start with
 `#![allow(non_camel_case_types, non_upper_case_globals)]`.
 
+## Coding style
+
+All code in this repository, including ports and tests, must follow
+[ORTHODOX-RUST.md](ORTHODOX-RUST.md). Read it before writing or reviewing code.
+
 ## Commands
 
 ```bash
