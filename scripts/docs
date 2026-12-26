@@ -81,7 +81,7 @@ html = """<!doctype html>
 <body>
   <h1>dssrustlib</h1>
   <p>Massive zero-dependency, batteries-included library for Rust.</p>
-  <p><a href="https://github.com/dssrustlib/dssrustlib">Source repository</a></p>
+  <p><a href="https://github.com/dssutg/dssrustlib">Source repository</a></p>
 {sections}
 </body>
 </html>
