@@ -247,6 +247,20 @@ diff = { path = "path/to/dssrustlib/text/diff" }
 utils = { path = "path/to/dssrustlib/util/utils" }
 ```
 
+## Documentation
+
+Generate API documentation for every crate plus a local landing page:
+
+```bash
+./scripts/docs
+# open target/doc/index.html (or $CARGO_TARGET_DIR/doc/index.html)
+```
+
+CI runs on every push and pull request in `.github/workflows/ci.yml`. The
+`Docs` workflow (`.github/workflows/docs.yml`) builds the same documentation and
+deploys it to GitHub Pages on pushes to `main` (enable GitHub Pages with
+"GitHub Actions" as the source in the repository settings).
+
 ## Testing
 
 ```bash

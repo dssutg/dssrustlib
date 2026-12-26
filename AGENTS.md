@@ -28,10 +28,12 @@ cargo test -p btree             # one crate
 cargo test -p utils string      # one crate, tests matching a substring
 cargo check --workspace         # typecheck only
 cargo fmt                       # format (rustfmt, edition 2021)
+./scripts/docs                  # build docs and target/doc/index.html
 ```
 
-There is no Makefile, no CI, and no code generation. `cargo` is usually at
-`~/.cargo/bin/cargo`; if it is not on `PATH`, call it by that path.
+CI lives in `.github/workflows/`; there is no Makefile and no code generation.
+`cargo` is usually at `~/.cargo/bin/cargo`; if it is not on `PATH`, call it by
+that path.
 
 ## Layout
 

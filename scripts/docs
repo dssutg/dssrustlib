@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+cargo doc --workspace --no-deps --locked "$@"
+
+python3 - <<'PY'
+import json
+import os
+import subprocess
+from collections import defaultdict
+from pathlib import Path
+
+root = Path.cwd()
+metadata = json.loads(
+    subprocess.check_output(
+        ["cargo", "metadata", "--no-deps", "--format-version", "1", "--locked"],
+        text=True,
+    )
+)
+
+categories = defaultdict(list)
+for package in metadata["packages"]:
+    name = package["name"]
+    manifest = Path(package["manifest_path"]).resolve()
+    relative = manifest.relative_to(root)
+    parts = relative.parts
+    if len(parts) == 2:
+        category = parts[0]
+    else:
+        category = parts[0] if len(parts) > 1 else "root"
+    categories[category].append((name, package.get("description") or ""))
+
+def escape(value):
+    return (
+        value.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace('"', "&quot;")
+    )
+
+sections = []
+for category in sorted(categories):
+    cards = []
+    for name, description in sorted(categories[category]):
+        cards.append(
+            '      <a class="crate" href="{}/index.html">'
+            '<strong>{}</strong>'
+            '<span>{}</span>'
+            '</a>'.format(escape(name), escape(name), escape(description))
+        )
+    sections.append(
+        '    <section>\n'
+        '      <h2>{}</h2>\n'
+        '      <div class="grid">\n{}\n      </div>\n'
+        '    </section>'.format(escape(category), "\n".join(cards))
+    )
+
+docs = Path(metadata["target_directory"]) / "doc"
+docs.mkdir(parents=True, exist_ok=True)
+(docs / ".nojekyll").write_text("")
+
+html = """<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>dssrustlib documentation</title>
+  <style>
+    :root {{ color-scheme: light dark; font-family: system-ui, sans-serif; }}
+    body {{ margin: 0 auto; max-width: 1100px; padding: 2rem 1.25rem 4rem; line-height: 1.4; }}
+    h1 {{ margin-bottom: 0.25rem; }}
+    h2 {{ margin-top: 2rem; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); padding-bottom: 0.25rem; }}
+    .grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0.75rem; }}
+    .crate {{ display: flex; flex-direction: column; gap: 0.2rem; padding: 0.75rem; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 0.5rem; text-decoration: none; color: inherit; }}
+    .crate:hover {{ border-color: Highlight; }}
+    .crate span {{ font-size: 0.85rem; opacity: 0.8; }}
+  </style>
+</head>
+<body>
+  <h1>dssrustlib</h1>
+  <p>Massive zero-dependency, batteries-included library for Rust.</p>
+  <p><a href="https://github.com/dssrustlib/dssrustlib">Source repository</a></p>
+{sections}
+</body>
+</html>
+""".format(sections="\n".join(sections))
+(docs / "index.html").write_text(html)
+print("Documentation written to {}".format(docs))
+PY
